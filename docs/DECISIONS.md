@@ -150,7 +150,6 @@ Newest at the bottom. Each entry: what was decided, why, and the date.
 4. Brand polish, then UI tests.
 
 Each step gets its own branch and PR. Brand work (palette, icon) can run in parallel through a subagent.
-<<<<<<< HEAD
 
 ## 2026-11-30 — Pour prototype implementation choices
 
@@ -160,5 +159,3 @@ Each step gets its own branch and PR. Brand work (palette, icon) can run in para
 - **Shaders are compiled at runtime with `mathMode = .safe`** so results are deterministic. They can move to a `.metal` file once `MTL_FAST_MATH` is set to NO.
 - **The foam catch haptic fires once per pour.** The landing point is kept inside 0.97 of the rim.
 - **In the Simulator, a sticky tilt pad stands in for motion.** The Simulator has only one pointer, and you need it to pour.
-=======
->>>>>>> origin/main

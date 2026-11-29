@@ -50,8 +50,8 @@ Newest at the bottom. Each entry: what was decided, why, and the date.
 
 ## 2026-11-29 — Gallery tap behavior
 
-- **What:** Mastered pattern → a drill pour for that exact pattern, with a faint guide outline, scored on how closely it matches. A different pattern counts as a miss. No new unlock, but a higher score can replace your best pour. Locked silhouette → a "how to pour it" card (the moves in order), no target pour. Patterns unlock only through free pours on Home.
-- **Why:** Drills keep mastered patterns useful, and beginners need to know what moves make a tulip.
+- **What:** Mastered tile → a detail card: your best pour at full size, best score, mastery date, pour count, a big **Practice** button (a drill of that exact pattern with a faint guide outline; a different pattern counts as a miss; no new unlock, but a higher score can replace your best pour), and one **Share** button (the system share sheet, which includes Save Image). Long-pressing a tile opens a context menu: Practice / Save to Photos / Share. Nothing is saved to Photos automatically. Locked silhouette → a "how to pour it" card (the moves in order), no target pour. Patterns unlock only through free pours on Home.
+- **Why:** Drills keep mastered patterns useful, saving is obvious without extra effort, and beginners need to know what moves make a tulip.
 
 ## 2026-11-29 — Open ladder, no gating
 
@@ -66,12 +66,14 @@ Newest at the bottom. Each entry: what was decided, why, and the date.
 ## 2026-11-29 — Platform
 
 - **What:** iPhone only, portrait. Minimum iOS 18. iOS 26+ features (for example Liquid Glass) are used behind `#available`, with iOS 18 fallbacks. Data is saved on the device with SwiftData. No account, no iCloud for now.
+- **Test devices:** iPhone 15 (A16, 60 Hz) is the primary target and must be smooth first. iPhone XR (A12, the iOS 18 floor) is checked after.
 
 ## 2026-11-29 — Daily habit: streak + at most one reminder a day
 
 - **What:** Home shows a streak (consecutive days with at least one pour). An optional reminder fires at most once a day, and only if the user hasn't poured yet that day. Reminders can be turned on or off in Settings.
 - **Timing:** a fixed time set in Settings (default 7:00 PM). The app schedules the next 7 days of reminders ahead of time and removes today's as soon as the user pours (iOS can't check conditions when a notification fires).
 - **Permission:** asked during onboarding, with an explanation first.
+- **Copy and limits:** neutral, rotating wording, never guilt. Normal interruption level, never Time Sensitive. After 7 ignored reminders in a row, reminders pause and Home shows a note to turn them back on.
 
 ## 2026-11-29 — What counts
 
@@ -80,7 +82,7 @@ Newest at the bottom. Each entry: what was decided, why, and the date.
 
 ## 2026-11-29 — Onboarding on first launch
 
-- **What:** A first-launch onboarding flow. It includes the notification permission ask (with an explanation). The rest of its contents are open.
+- **What:** A first-launch onboarding flow, kept as short as possible (the author finds onboarding annoying). No guided first pour. It contains "hold it like a cup" (live tilt, hand choice, tilt calibration) and the reminder step (time picker + permission ask). Final shape: see the open questions.
 
 ## 2026-11-29 — Haptics and sound
 
@@ -98,12 +100,33 @@ Newest at the bottom. Each entry: what was decided, why, and the date.
 
 - **Home enthusiast (primary, the author):** drinks coffee daily and has no espresso machine or pitcher (microwaved milk + frother, Rok-style manual espresso). Has never poured latte art. Wants it to be **fun**.
 - **Professional barista:** currently practices with soapy water to avoid wasting milk. Wants **realistic, efficient practice** that transfers to a real cup.
-- **Implication:** the physics is equally realistic for both. Onboarding, how-to cards and encouragement serve the beginner. Drills and rigorous scoring serve the pro.
+- **Design for the author.** The primary user is the author. Everyone, pros included, should have fun. There is **no Barista mode** and no separate pro rules. The bar for pros is realism alone: practicing in the app should transfer to a real cup. Revisit only once the simulation feels real.
+- A barista friend will try the app later, informally, as a realism check. No formal reference footage or playtests.
 
 ## 2026-11-29 — Make it game-like and habit-forming
 
-- **What:** The app should feel like a game you want to come back to. Mechanics come from the engagement psychology research (`docs/research/engagement-psychology.md`), staying on the humane side (no guilt or shame patterns).
+- **What:** The app should feel like a game you want to come back to, through the core loop only: pour → honest score + one tip → progress → pour again. **No extra layers:** no near-miss messages, next-target suggestions, personal-best banners or stopping-point prompts. Keep it intuitive and simple. Practicing is the point.
+- **Never:** loot boxes or random rewards, energy limits or cooldowns, paid streak saves, limited-time events, leaderboards, fake near-misses or nudged scores, rating prompts during onboarding, guilt or shame wording.
+- **Research:** `docs/research/engagement-psychology.md`.
 
 ## 2026-11-29 — Repo
 
 - **What:** Git repo on `main`, remote `origin` = private GitHub repo `ghifarij/Pourfect`. It becomes public before the portfolio application. GitHub Actions CI (build + fast tests) gets added early.
+- **Workflow:** after the initial setup, all work happens on feature branches. Claude pushes the branch and opens a PR, and the author always **squash-merges** it.
+
+## 2026-11-30 — Navigation (Fuely pattern)
+
+- **What:** Home is the root of a navigation stack and always opens first. The streak sits top-left. Top-right has two toolbar buttons, **Gallery** and **Settings**, and both push with a back button. During a pour the bars hide and the cup fills the screen.
+
+## 2026-11-30 — Streak with earned rest days
+
+- **What:** Pouring 7 days earns 1 rest day, at most 2 held, used automatically on a missed day. Rest days are never bought. Home shows the current streak, longest streak and total days practiced. A broken streak restarts without blame.
+
+## 2026-11-30 — Simulation and recognition approach
+
+- **What:** A surface-only, layered 2D simulation on Metal (no 3D fluid). Stam stable-fluids velocity at 256², foam and crema fields at higher resolution, a small height-field for fill, tilt and slosh, and a modeled stream (impact speed decides sinking vs. floating). Physics is identical on every device. Only visual detail and touch sampling scale.
+- **Recognition:** reads the final foam field (shape features + templates from scripted reference pours). The touch and tilt log only breaks ties and drives tips. Low confidence → "Unrecognized — closest to X": it counts for the streak but not for mastery.
+- **Stream position:** lands about a finger-width above the fingertip, with a visible spout and stream. Fallback: under the finger with a magnifier.
+- **Pattern realism:** stick to well-known pattern shapes. Advanced patterns are kept only if their exact shape can be defined precisely.
+- **Risk to test:** continuous haptics may disturb the gyroscope. Test this in the first prototype.
+- **Research:** `docs/research/latte-art-simulation.md`.

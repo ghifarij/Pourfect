@@ -8,6 +8,7 @@
 
 /* Begin PBXFileReference section */
 		FE7EE24230BC86930022FF63 /* Pourfect.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Pourfect.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		FED3C88030BC97CF00327D53 /* PourfectTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = PourfectTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -16,10 +17,20 @@
 			path = Pourfect;
 			sourceTree = "<group>";
 		};
+		FED3C88130BC97CF00327D53 /* PourfectTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = PourfectTests;
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
 		FE7EE23F30BC86930022FF63 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			files = (
+			);
+		};
+		FED3C87D30BC97CF00327D53 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			files = (
 			);
@@ -31,6 +42,7 @@
 			isa = PBXGroup;
 			children = (
 				FE7EE24430BC86930022FF63 /* Pourfect */,
+				FED3C88130BC97CF00327D53 /* PourfectTests */,
 				FE7EE24330BC86930022FF63 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -39,6 +51,7 @@
 			isa = PBXGroup;
 			children = (
 				FE7EE24230BC86930022FF63 /* Pourfect.app */,
+				FED3C88030BC97CF00327D53 /* PourfectTests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -64,6 +77,24 @@
 			productReference = FE7EE24230BC86930022FF63 /* Pourfect.app */;
 			productType = "com.apple.product-type.application";
 		};
+		FED3C87F30BC97CF00327D53 /* PourfectTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = FED3C88430BC97CF00327D53 /* Build configuration list for PBXNativeTarget "PourfectTests" */;
+			buildPhases = (
+				FED3C87C30BC97CF00327D53 /* Sources */,
+				FED3C87D30BC97CF00327D53 /* Frameworks */,
+				FED3C87E30BC97CF00327D53 /* Resources */,
+			);
+			buildRules = (
+			);
+			fileSystemSynchronizedGroups = (
+				FED3C88130BC97CF00327D53 /* PourfectTests */,
+			);
+			name = PourfectTests;
+			productName = PourfectTests;
+			productReference = FED3C88030BC97CF00327D53 /* PourfectTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -75,6 +106,9 @@
 				LastUpgradeCheck = 2710;
 				TargetAttributes = {
 					FE7EE24130BC86930022FF63 = {
+						CreatedOnToolsVersion = 27.1;
+					};
+					FED3C87F30BC97CF00327D53 = {
 						CreatedOnToolsVersion = 27.1;
 					};
 				};
@@ -94,6 +128,7 @@
 			projectRoot = "";
 			targets = (
 				FE7EE24130BC86930022FF63 /* Pourfect */,
+				FED3C87F30BC97CF00327D53 /* PourfectTests */,
 			);
 		};
 /* End PBXProject section */
@@ -104,10 +139,20 @@
 			files = (
 			);
 		};
+		FED3C87E30BC97CF00327D53 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			files = (
+			);
+		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		FE7EE23E30BC86930022FF63 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			files = (
+			);
+		};
+		FED3C87C30BC97CF00327D53 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			files = (
 			);
@@ -250,7 +295,7 @@
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPortrait;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -282,7 +327,7 @@
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPortrait;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -297,6 +342,56 @@
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		FED3C88530BC97CF00327D53 /* Debug configuration for PBXNativeTarget "PourfectTests" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				MACOSX_DEPLOYMENT_TARGET = 27.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.yourcompany.PourfectTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Pourfect.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Pourfect";
+				XROS_DEPLOYMENT_TARGET = 27.0;
+			};
+			name = Debug;
+		};
+		FED3C88630BC97CF00327D53 /* Release configuration for PBXNativeTarget "PourfectTests" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				MACOSX_DEPLOYMENT_TARGET = 27.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.yourcompany.PourfectTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Pourfect.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Pourfect";
+				XROS_DEPLOYMENT_TARGET = 27.0;
 			};
 			name = Release;
 		};
@@ -316,6 +411,14 @@
 			buildConfigurations = (
 				FE7EE24E30BC86930022FF63 /* Debug configuration for PBXNativeTarget "Pourfect" */,
 				FE7EE24F30BC86930022FF63 /* Release configuration for PBXNativeTarget "Pourfect" */,
+			);
+			defaultConfigurationName = Release;
+		};
+		FED3C88430BC97CF00327D53 /* Build configuration list for PBXNativeTarget "PourfectTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				FED3C88530BC97CF00327D53 /* Debug configuration for PBXNativeTarget "PourfectTests" */,
+				FED3C88630BC97CF00327D53 /* Release configuration for PBXNativeTarget "PourfectTests" */,
 			);
 			defaultConfigurationName = Release;
 		};

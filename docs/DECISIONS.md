@@ -150,3 +150,12 @@ Newest at the bottom. Each entry: what was decided, why, and the date.
 4. Brand polish, then UI tests.
 
 Each step gets its own branch and PR. Brand work (palette, icon) can run in parallel through a subagent.
+
+## 2026-11-30 — Pour prototype implementation choices
+
+- **Bulk/tilt layer is a modal model, not shallow water.** Fill height comes from an ellipsoidal bowl volume. Tilt keeps the surface level in the world. Slosh is the cup's first sloshing mode (about 3 Hz, damped), and spin adds swirl. **Why:** it's stable, deterministic and has the correct slosh frequency, at a fraction of the cost. Revisit if slosh looks wrong on a real device.
+- **Float vs. sink uses impact pressure ρv² against a 750 Pa foam-retention threshold**, blended over ±35%. The stream area cancels out because the foam's holding force scales with the same area. In practice everything floats below about 2.5 cm and dives above about 5 cm, and around 3.7 cm the pour is muddy.
+- **`floatFraction` is a share, not a literal volume.** White foam builds through an effective 22 mm foam layer thickness, so the art grows at a realistic rate.
+- **Shaders are compiled at runtime with `mathMode = .safe`** so results are deterministic. They can move to a `.metal` file once `MTL_FAST_MATH` is set to NO.
+- **The foam catch haptic fires once per pour.** The landing point is kept inside 0.97 of the rim.
+- **In the Simulator, a sticky tilt pad stands in for motion.** The Simulator has only one pointer, and you need it to pour.

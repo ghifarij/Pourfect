@@ -26,4 +26,5 @@ An iOS app for practicing latte art every day. The user simulates pouring milk i
 ## Testing
 
 - During development, write and run **fast tests only** (unit tests for pure logic: pattern recognition, mastery counting, unlock rules, persistence).
-- **UI tests are written at the end**, once the app is feature-complete. Don't add UI tests before then.
+- **UI tests are written at the end**, once the app is feature-complete. Don't add UI tests before then. This holds even if a skill (for example axiom-xcode-mcp or swift-testing-pro) suggests UI or simulator-driven tests.
+- **Verification split:** Claude builds through the Xcode MCP and checks visuals in the Simulator (a debug-only drag control stands in for tilt). The author judges the feel on a real iPhone.

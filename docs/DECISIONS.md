@@ -58,10 +58,11 @@ Newest at the bottom. Each entry: what was decided, why, and the date.
 - **What:** Any pattern counts toward mastery whenever you pour it, from day one. Tiers only organize the gallery.
 - **Why:** Gating would punish people who already pour well.
 
-## 2026-11-29 — Version 1 pattern set (12)
+## 2026-11-30 — Version 1 pattern set (10)
 
-- **What:** Tier 1: Monk's head, Heart, Ripple heart. Tier 2: Simple tulip, Winged heart, Rosetta. Tier 3: Stacked tulip (3-layer), Multi-layer tulip (5-layer), Stacked hearts, Basic swan. Tier 4: Winged rosetta, Swan with ripple base.
-- **Deferred:** Phoenix, Peacock, Scorpion, Multi-rosetta, inverted/vortex tulip, all of Tier 5, etching/3D/stencils.
+- **What:** Tier 1 (3 pours to master): Monk's head, Heart, Ripple heart. Tier 2 (5): Simple tulip, Winged heart, Rosetta. Tier 3 (7): 3-layer tulip, 5-layer tulip, Stacked hearts. Tier 4 (10): Basic swan.
+- **Why:** Only patterns whose exact shape can be defined precisely. Winged rosetta and Swan with ripple base were dropped (2026-11-30) because their shapes aren't standard enough to define confidently. They can return once the simulation can show them.
+- **Deferred:** Winged rosetta, Swan with ripple base, Phoenix, Peacock, Scorpion, Multi-rosetta, inverted/vortex tulip, all of Tier 5, etching/3D/stencils.
 
 ## 2026-11-29 — Platform
 
@@ -82,7 +83,7 @@ Newest at the bottom. Each entry: what was decided, why, and the date.
 
 ## 2026-11-29 — Onboarding on first launch
 
-- **What:** A first-launch onboarding flow, kept as short as possible (the author finds onboarding annoying). No guided first pour. It contains "hold it like a cup" (live tilt, hand choice, tilt calibration) and the reminder step (time picker + permission ask). Final shape: see the open questions.
+- **What:** A first-launch onboarding flow, kept as short as possible (the author finds onboarding annoying). No guided first pour. It contains "hold it like a cup" (live tilt, hand choice, tilt calibration) and the reminder step (time picker + permission ask). Final shape (2026-11-30), two screens: (1) **Hold it like a cup**: app name, a live tilting espresso cup, "Which hand holds the cup?", one tap to set level. (2) **Reminder**: "Nudge me if I haven't poured by", a time picker (default 7:00 PM), **Turn on** (iOS permission prompt) / **Not now**. Then Home.
 
 ## 2026-11-29 — Haptics and sound
 
@@ -130,3 +131,22 @@ Newest at the bottom. Each entry: what was decided, why, and the date.
 - **Pattern realism:** stick to well-known pattern shapes. Advanced patterns are kept only if their exact shape can be defined precisely.
 - **Risk to test:** continuous haptics may disturb the gyroscope. Test this in the first prototype.
 - **Research:** `docs/research/latte-art-simulation.md`.
+
+## 2026-11-30 — Settings contents
+
+- **What:** Reminder on/off + time, Haptics on/off, Sound on/off, Cup hand (left/right), Recalibrate tilt. Nothing else.
+
+## 2026-11-30 — Tooling and verification split
+
+- **Skills (project-level, in `.claude/skills/`):** swiftui-pro, axiom-graphics, core-motion, swiftui-liquid-glass, swift-testing-pro, axiom-xcode-mcp. Lockfile: `skills-lock.json`.
+- **Xcode MCP:** Apple's built-in server (`xcrun mcpbridge`), configured in `.mcp.json`.
+- **Who verifies what:** Claude builds through the Xcode MCP, runs the fast tests, and checks visuals in the Simulator, using a debug-only drag control for tilt (the Simulator has no motion sensors or haptics). The author runs pour builds on the iPhone 15 (later the XR), signed with a free Apple ID, and judges the feel.
+
+## 2026-11-30 — Build order
+
+1. Pour prototype: tilt + finger stream, the fluid simulation, rendering, and the haptics-vs-gyro test, on one bare screen. Smooth on iPhone 15 and convincing to the author.
+2. Recognition and scoring, with fast tests.
+3. Home, Gallery, Settings, onboarding, streak, reminders.
+4. Brand polish, then UI tests.
+
+Each step gets its own branch and PR. Brand work (palette, icon) can run in parallel through a subagent.

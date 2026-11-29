@@ -1,0 +1,53 @@
+{
+  "version": 2,
+  "skills": {
+    "axiom-graphics": {
+      "source": "CharlesWiltgen/Axiom",
+      "commit": "ffafd3b3e0dbaaa60b753ca4a835ae6603b873e1",
+      "sourceType": "github",
+      "skillPath": ".claude-plugin/plugins/axiom/skills/axiom-graphics/SKILL.md",
+      "computedHash": "c95e2ff2b8f1e3129ebf152dfd9d8c079168cf95a8d00972e2b19a19ad22af5a",
+      "installMode": "copy"
+    },
+    "axiom-xcode-mcp": {
+      "source": "CharlesWiltgen/Axiom",
+      "commit": "ffafd3b3e0dbaaa60b753ca4a835ae6603b873e1",
+      "sourceType": "github",
+      "skillPath": ".claude-plugin/plugins/axiom/skills/axiom-xcode-mcp/SKILL.md",
+      "computedHash": "469aabef7ade693f7a214385b1acca470f36e95187f3335e7569e591f6280a2e",
+      "installMode": "copy"
+    },
+    "core-motion": {
+      "source": "dpearson2699/swift-ios-skills",
+      "commit": "8d90fd121a263355a4fb44fd082af1416a5c1c2a",
+      "sourceType": "github",
+      "skillPath": "skills/core-motion/SKILL.md",
+      "computedHash": "ed6b14747269c327024003a398965260ccb4a2edd39e47ce85544eee006dd1b6",
+      "installMode": "copy"
+    },
+    "swift-testing-pro": {
+      "source": "twostraws/Swift-Testing-Agent-Skill",
+      "commit": "2d6bba14a3c8bf3694f218b92fffe617c41ae43e",
+      "sourceType": "github",
+      "skillPath": "swift-testing-pro/SKILL.md",
+      "computedHash": "9b4907e1b8fe535b8626a2bf40e7b2857d76f61cec9b2e112e186f62d4a05e20",
+      "installMode": "copy"
+    },
+    "swiftui-liquid-glass": {
+      "source": "Dimillian/Skills",
+      "commit": "05ba982bfeb0d77d3c97d4542b0ee15034d05f84",
+      "sourceType": "github",
+      "skillPath": "swiftui-liquid-glass/SKILL.md",
+      "computedHash": "873b95095a16fb2acfa6dfbf0a5aa3fa24916b9bc2228829352b4c98554d8da4",
+      "installMode": "copy"
+    },
+    "swiftui-pro": {
+      "source": "twostraws/SwiftUI-Agent-Skill",
+      "commit": "f2920b63995263f57b3e198674e89a602efba6d2",
+      "sourceType": "github",
+      "skillPath": "swiftui-pro/SKILL.md",
+      "computedHash": "5ae476da16f2b0af60385b856cdcb121a4f4675ddc06c27e81259f12e987aeb1",
+      "installMode": "copy"
+    }
+  }
+}

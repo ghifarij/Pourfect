@@ -120,6 +120,16 @@ extension SimulationPlayground {
         let summary = String(format: "%d² foam %.1f%% centroid (%.2f, %.2f)", s.width,
                              s.foamCoverage() * 100, c?.x ?? .nan, c?.y ?? .nan)
         snapshotSummary = summary
+        // Leaf profile: foam along vertical lines either side of the axis (# = white). Each
+        // run of # crossed is one leaf, so this counts rosetta leaves without eyeballing.
+        for x: Float in [-0.3, -0.18, 0.18, 0.3] {
+            let line = (0..<80).map { i -> Character in
+                s.foam(at: SIMD2(x, -0.8 + 1.6 * Float(i) / 79)) > 0.5 ? "#" : "."
+            }
+            let runs = zip(line, [Character(".")] + line).filter { $0 == "#" && $1 == "." }.count
+            Logger(subsystem: "Pourfect", category: "Simulation")
+                .notice("FoamProfile x=\(x, privacy: .public) runs=\(runs, privacy: .public) \(String(line), privacy: .public)")
+        }
         Logger(subsystem: "Pourfect", category: "Simulation").notice("FoamSnapshot \(summary, privacy: .public)")
     }
 

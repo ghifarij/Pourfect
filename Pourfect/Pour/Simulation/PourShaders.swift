@@ -493,7 +493,7 @@ kernel void initMaterials(texture2d<half, access::write> outMat [[texture(0)]],
     float2 p = cellToCup(gid, float(outMat.get_width()));
     float seed = U.jetM.y;
     // Fresh crema: thick, with large soft variations in concentration.
-    float c = 1.0 + 0.10 * fbm3(p * 2.6 + seed) + 0.05 * fbm3(p * 7.0 - seed);
+    float c = 1.0 + 0.03 * fbm3(p * 2.0 + seed);
     outMat.write(half4(0.0h, half(c), 0.0h, 0.0h), gid);
 }
 
@@ -616,9 +616,11 @@ inline float bowlAO(float r, float z, float rim) {
     return ao;
 }
 
-inline float cremaPattern(float2 x) {
-    float2 w = float2(fbm3(x * 5.0), fbm3(x * 5.0 + float2(5.2, 1.3)));
-    return fbm3(x * 12.0 + w * 2.4);
+// Fine tiger flecks: small dark specks, slightly elongated by the gentle warp, mostly absent.
+inline float cremaFleck(float2 x) {
+    float2 w = float2(gnoise(x * 14.0), gnoise(x * 14.0 + float2(5.2, 1.3)));
+    float n = gnoise(x * float2(55.0, 70.0) + w * 0.8);
+    return smoothstep(0.25, 0.75, n);
 }
 
 inline float3 shadeSurface(float3 albedo, float3 N, float3 V, float3 P, float2 p, float rough, float f0,
@@ -630,7 +632,7 @@ inline float3 shadeSurface(float3 albedo, float3 N, float3 V, float3 P, float2 p
     float3 diffuse = albedo * (ambient(N, rig) * ao * bounce + rig.c1 * d1 * s1 + rig.c2 * d2 * s2);
     float NoV = max(dot(N, V), 1e-3);
     // Lights are small and bright compared with their diffuse contribution (HDR soft boxes).
-    float3 spec = rig.c1 * 8.0 * specGGX(N, V, rig.L1, rough, rig.r1, f0) * s1
+    float3 spec = rig.c1 * 3.5 * specGGX(N, V, rig.L1, rough, rig.r1, f0) * s1
                 + rig.c2 * 12.0 * specGGX(N, V, rig.L2, rough, rig.r2, f0) * s2
                 + envReflect(reflect(-V, N), rig) * schlick(NoV, f0) * ao;
     return diffuse + spec;
@@ -660,22 +662,27 @@ inline float3 shadeLiquid(float2 p, float eta, float edge, float2 outward, float
     N.xy -= outward * men * 0.85;
     N = normalize(N);
 
-    // Crema with tiger mottling on advected texture coordinates (two phase-offset sets).
+    // Crema: an even hazelnut brown. Tiger flecking is fine (~1 mm) and low contrast, on
+    // advected texture coordinates (two phase-offset sets) so it drifts with the surface.
     float4 X = float4(tc.sample(linearClamp, uv));
-    float tiger = R.blend.x * cremaPattern(X.xy) + R.blend.y * cremaPattern(X.zw);
-    float speck = gnoise(X.xy * 70.0) * R.blend.x + gnoise(X.zw * 70.0) * R.blend.y;
-    float3 cremaLight = srgb(176.0, 112.0, 64.0);
-    float3 cremaBase = srgb(140.0, 82.0, 44.0);
-    float3 tigerDark = srgb(88.0, 46.0, 24.0);
-    float3 crema = mix(cremaLight, cremaBase, smoothstep(-0.45, 0.25, tiger));
-    crema = mix(crema, tigerDark, smoothstep(0.18, 0.6, tiger) * 0.6);
-    crema *= 1.0 + 0.06 * speck;
-    crema *= 1.0 - 0.38 * saturate(C - 1.0);           // compressed crema: deeper brown
-    float3 espresso = srgb(58.0, 30.0, 16.0);
-    float3 canvas = mix(espresso, crema, saturate(C));
-    // Milk that went under lightens the canvas toward a milky caramel; it also softens the stripes.
-    float3 milky = srgb(172.0, 116.0, 72.0) * (1.0 + 0.05 * tiger);
-    canvas = mix(canvas, milky, smoothstep(0.0, 1.0, M) * 0.7);
+    float fleck = R.blend.x * cremaFleck(X.xy) + R.blend.y * cremaFleck(X.zw);
+    float soft = R.blend.x * gnoise(X.xy * 9.0) + R.blend.y * gnoise(X.zw * 9.0);
+    float3 crema = srgb(160.0, 100.0, 54.0);
+    crema *= 1.0 + 0.035 * soft;                         // soft, broad variation
+    crema = mix(crema, srgb(122.0, 70.0, 36.0), fleck * 0.38);
+    // Older, compressed crema at the wall: a darker reddish-brown ring.
+    float ring = exp(-max(edge, 0.0) / 0.07);
+    crema = mix(crema, srgb(112.0, 56.0, 30.0), saturate(ring * 0.55 + 0.6 * saturate(C - 1.0)));
+    float3 espresso = srgb(70.0, 38.0, 20.0);
+    float3 canvas = mix(espresso, crema, saturate(0.35 + 0.65 * C));
+    // Milk that went under lightens the canvas toward caramel and evens out the flecks.
+    float3 milky = srgb(178.0, 124.0, 78.0);
+    canvas = mix(canvas, milky, smoothstep(0.0, 1.0, M) * 0.55);
+    // Where foam meets crema they mix: a thin lighter-brown halo around fresh white.
+    float oh = 10.0 * R.blend.z;
+    float near = 0.25 * (float(mat.sample(linearClamp, uv + float2(oh, 0.0)).x) + float(mat.sample(linearClamp, uv - float2(oh, 0.0)).x)
+                       + float(mat.sample(linearClamp, uv + float2(0.0, oh)).x) + float(mat.sample(linearClamp, uv - float2(0.0, oh)).x));
+    canvas = mix(canvas, srgb(196.0, 150.0, 108.0), saturate(near * 1.6) * (1.0 - saturate(F * 4.0)) * 0.45);
 
     float k = R.gravity.w;
     float alpha = 1.0 - exp(-k * F);

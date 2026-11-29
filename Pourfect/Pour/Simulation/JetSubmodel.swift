@@ -58,28 +58,35 @@ nonisolated enum JetSubmodel {
         let radius = max(jet.streamRadius, 0.01)   // cup radii
         let sink = min(max(jet.sinkStrength, 0), 1)
 
+        // A stream sweeping across the surface spreads the same foam over a longer path: the
+        // deposit per area drops below the float threshold, so it mixes and dives instead.
+        // A wiggle therefore lays foam at its slow turning points (crescents) and drags crema
+        // in at the fast centre crossing.
+        let moving = simd_length(jet.impactVelocity)
+        let sweep = moving / max(t.sweepFloatSpeed, 0.05)
+        let sweepFloat = 1 / (1 + sweep * sweep)
+
         // Float: foam volume reaching the surface spreads into a layer of fixed thickness.
-        let floatRate = q * 1000 * phi / max(t.foamLayerThickness, 0.5) / cupRadiusSquaredMM
+        let floatRate = q * 1000 * phi * sweepFloat / max(t.foamLayerThickness, 0.5) / cupRadiusSquaredMM
         let floatSigma = max(radius * t.floatRadiusScale, 0.015)
 
         // Plunge strength: share that dives × flow × impact speed (1 at a 10 cm, 8 mL/s pour).
         let plunge = (1 - phi) * (q / 8) * (speed / 1.4)
         // Even a floating stream dips at the impact and entrains the surface around it, more so
         // when it moves (wiggle): the surface converges behind it while foam surfaces ahead.
-        let moving = simd_length(jet.impactVelocity)
-        let entrain = t.floatEntrainment * phi * (q / 12) * (0.3 + moving)
+        let entrain = t.floatEntrainment * phi * (q / 12) * (0.1 + 0.5 * moving)
         let sinkRate = t.plungeSink * plunge + t.cutSink * sink * (q / 4).squareRoot() + entrain
         let sinkSigma = max(radius * t.sinkRadiusScale, 0.012)
 
         let dragRate = t.dragRate * speed * (q / 8).squareRoot()
         let dragSigma = radius + t.dragRadiusPad
 
-        let pushSpeed = t.pushSpeed * phi * min(q / 12, 1.5)
+        let pushSpeed = t.pushSpeed * phi * min(q / 12, 1.5) * sweepFloat
         let dir = simd_length(t.pushDirection) > 0 ? simd_normalize(t.pushDirection) : SIMD2<Float>(0, 1)
 
         // Mixing peaks when the stream sits right at the float/sink threshold.
         let nearThreshold = 4 * phi * (1 - phi)
-        let mixRate = t.mixRate * nearThreshold * nearThreshold * (q / 10)
+        let mixRate = t.mixRate * (nearThreshold * nearThreshold + phi * (1 - sweepFloat)) * (q / 10)
 
         return JetParameters(
             isPouring: true,
@@ -89,7 +96,8 @@ nonisolated enum JetSubmodel {
             foamTarget: t.foamTarget,
             sinkRate: sinkRate,
             sinkSigma: sinkSigma,
-            sinkConsume: t.sinkConsume,
+            // A thick stream sweeping fast across foam cuts a groove through it.
+            sinkConsume: t.sinkConsume + t.sweepCut * phi * (1 - sweepFloat),
             dragRate: dragRate,
             dragSigma: dragSigma,
             push: dir * pushSpeed,

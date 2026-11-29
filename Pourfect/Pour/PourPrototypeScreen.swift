@@ -132,8 +132,8 @@ struct PourPrototypeScreen: View {
             row("Sink", state.sinkStrength, unit: "", digits: 2)
             Text(session.gestureLog.summary.isEmpty ? "–" : session.gestureLog.summary)
                 .font(.caption2.monospaced())
-                .lineLimit(2)
-                .frame(maxWidth: 220, alignment: .leading)
+                .lineLimit(4)
+                .fixedSize(horizontal: false, vertical: true)
             if session.isFull {
                 Text("Cup full").font(.caption.bold())
             }

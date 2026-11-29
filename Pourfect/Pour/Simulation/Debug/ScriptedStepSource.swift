@@ -77,7 +77,7 @@ nonisolated struct ScriptedPour: Sendable {
         switch pattern {
         case .monksHead: (SIMD2(0, -0.12), 12)
         case .heart: (SIMD2(0, -0.18), 12)
-        case .rosetta: (SIMD2(0, 0.05), 11)
+        case .rosetta: (SIMD2(0, 0.12), 14)
         }
     }
 
@@ -85,9 +85,9 @@ nonisolated struct ScriptedPour: Sendable {
     private static let monkHold = 4.0
     private static let heartHold = 3.6
     private static let rosettaSettle = 0.5
-    private static let rosettaWiggle = 4.2
-    private static let rosettaRetreat: Float = 0.14   // cup radii/s
-    private static let wiggleHz: Float = 3.2
+    private static let rosettaWiggle = 3.2
+    private static let rosettaRetreat: Float = 0.2    // cup radii/s
+    private static let wiggleHz: Float = 4.0
     private static let lift = 0.15                     // transition into the cut
     private static let cutSpeed: Float = 1.5           // cup radii/s
     private static let cutEndY: Float = 0.62
@@ -96,9 +96,9 @@ nonisolated struct ScriptedPour: Sendable {
     var duration: Double {
         switch pattern {
         case .monksHead: lowStart + Self.monkHold + 0.25
-        case .heart: lowStart + Self.heartHold + Self.lift + Double((Self.cutEndY - lowSetup.start.y) / Self.cutSpeed)
+        case .heart: lowStart + Self.heartHold + 0.5 * Self.lift + Double((Self.cutEndY - lowSetup.start.y) / Self.cutSpeed)
         case .rosetta:
-            lowStart + Self.rosettaSettle + Self.rosettaWiggle + Self.lift
+            lowStart + Self.rosettaSettle + Self.rosettaWiggle + 0.5 * Self.lift
                 + Double((Self.cutEndY - rosettaEndY) / Self.cutSpeed)
         }
     }
@@ -161,7 +161,7 @@ nonisolated struct ScriptedPour: Sendable {
             } else if tl < Self.rosettaSettle + Self.rosettaWiggle {
                 let tw = Float(tl - Self.rosettaSettle)
                 let progress = tw / Float(Self.rosettaWiggle)
-                let amp = (0.16 - 0.07 * progress) * smooth(min(tw / 0.3, 1))
+                let amp = (0.19 - 0.07 * progress) * smooth(min(tw / 0.3, 1))
                 out.impact = SIMD2(amp * sin(2 * .pi * Self.wiggleHz * tw), start.y - Self.rosettaRetreat * tw)
                 out.flowRate = flow - 2 * progress
             } else {
@@ -177,11 +177,15 @@ nonisolated struct ScriptedPour: Sendable {
         var low = Self.low(flow: flow)
         low.impact = start
         var cut = Self.cut
+        // The pitcher lifts and starts moving in one motion.
         if tc < Self.lift {
-            cut.impact = start
-            return mix(low, cut, smooth(Float(tc / Self.lift)))
+            let k = smooth(Float(tc / Self.lift))
+            cut.impact = start + SIMD2(0, Self.cutSpeed * 0.5 * Float(tc))
+            var out = mix(low, cut, k)
+            out.impact = cut.impact
+            return out
         }
-        let y = min(start.y + Self.cutSpeed * Float(tc - Self.lift), Self.cutEndY)
+        let y = min(start.y + Self.cutSpeed * Float(0.5 * Self.lift + (tc - Self.lift)), Self.cutEndY)
         cut.impact = SIMD2(0, y)
         return cut
     }

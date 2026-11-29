@@ -65,7 +65,7 @@ final class PourSimulation {
     static let maxTimedStepsPerFrame = 8
     private static let framesInFlight = 3
     private static let ringSlotBytes = 64 * 1024
-    private static let texcoordPeriod = 5.0
+    private static let texcoordPeriod = 3.0
     private static let lipWidth: Float = 0.085
     private static let eyeHeight: Float = 7.0
 

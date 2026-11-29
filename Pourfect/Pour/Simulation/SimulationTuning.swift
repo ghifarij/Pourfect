@@ -16,10 +16,14 @@ nonisolated struct SimulationTuning: Sendable, Equatable {
     /// Float source radius as a multiple of the stream radius.
     var floatRadiusScale: Float = 0.55
     /// How far ahead of the impact (toward the push) the foam resurfaces (cup radii).
-    var floatLead: Float = 0.03
+    var floatLead: Float = 0.025
     /// Surface entrainment sink of a floating stream (cup radii²/s at 12 mL/s, per cup radius/s
-    /// of stream motion, plus a 0.3 floor for a still stream).
+    /// of stream motion, ×0.5, plus a 0.1 floor for a still stream).
     var floatEntrainment: Float = 0.05
+    /// Stream speed across the surface (cup radii/s) at which only half the foam floats.
+    var sweepFloatSpeed: Float = 4.0
+    /// Extra foam consumption under a fast-sweeping stream (scales with 1 − sweep float share).
+    var sweepCut: Float = 10
     /// Foam thickness the float source converges to (1 = opaque white).
     var foamTarget: Float = 1.0
     /// Forward push of a floating stream (cup radii/s at 12 mL/s, floatFraction 1).

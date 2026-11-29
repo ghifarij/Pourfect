@@ -235,6 +235,18 @@ struct JetSubmodelTests {
         #expect(muddy.mixRate > clean.mixRate * 10)
     }
 
+    @Test func sweepingStreamFloatsLessAndCutsMore() {
+        var still = jet(height: 0.015, flow: 12, float: 0.9, radius: 0.08, sink: 0)
+        var sweeping = still
+        sweeping.impactVelocity = SIMD2(4, 0)
+        still.impactVelocity = .zero
+        let a = JetSubmodel.parameters(for: still, tuning: .standard)
+        let b = JetSubmodel.parameters(for: sweeping, tuning: .standard)
+        #expect(b.floatRate < a.floatRate * 0.6)
+        #expect(b.sinkConsume > a.sinkConsume * 5)
+        #expect(simd_length(b.push) < simd_length(a.push))
+    }
+
     @Test func idleStreamDoesNothing() {
         var j = jet(height: 0.1, flow: 8, float: 0.05, radius: 0.04, sink: 0)
         j.isPouring = false

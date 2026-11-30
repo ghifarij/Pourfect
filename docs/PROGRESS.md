@@ -7,7 +7,12 @@
   - **Simulation half (done, first pass):** a 2.5D Metal surface solver (256² velocity, 1024²/512² materials), a modal bulk/tilt model, and rendering of crema, foam, the ceramic cup, specular highlights and the meniscus. Scripted monk's head, heart and rosetta pours. Screenshots are in `docs/prototype/`.
   - **Integration (done):** `PourPrototypeScreen` is the app's root for now. A real finger pour in the Simulator works end to end: fill rises, the pitcher drops, foam blooms, and a fast swipe makes a heart.
   - **Realism pass (first round done):** the crema is calm and even (hazelnut with fine flecks, a darker ring at the wall). The heart is clean. The rosetta folds real leaves out of the sweep, but it still reads as a wing or fan: the lower trunk is swept away, it's too small, and the cut leaves two curls at the base. Further rosetta tuning waits for real finger input from the device check.
-- All 152 fast tests pass through the Xcode MCP.
+- **Step 2 (recognition and scoring) is built** on `feat/recognition-scoring`, stacked on the step 1 branch. No PR yet.
+  - Pattern catalog (10 patterns, tiers, thresholds), a pure recognizer and scorer (`Pourfect/Recognition/`), reference-pour fixtures for all 10 patterns, and pour-end detection.
+  - The prototype screen shows a minimal result overlay: name or "Unrecognized — closest to X", score with band, one tip, **Pour again**. See `docs/prototype/result-heart.png`.
+  - Honest scores on the sim references: clean monk's head, heart, simple tulip 100; 3-layer tulip 93; 5-layer tulip 85; ripple heart, stacked hearts 80; winged heart 76. The rosetta (42) and swan (43) are recognized, but the sim can't draw them well yet. Muddy pours are unrecognized, 36–41.
+  - Details are in DECISIONS "Recognition and scoring implementation choices".
+- All 311 fast tests pass through the Xcode MCP (152 from step 1, 159 new).
 
 ## Needs the author
 
@@ -16,12 +21,13 @@
   2. Run.
   3. Hold the phone like a cup, tap **Set level**, and pour: hold a finger below the cup centre until about half full while tilted, level the phone, then draw.
 - **Run the haptic–gyro probe:** the waveform button. Keep the phone still for about 7 s, once on a table and once in your hand.
+- **Judge the result on the phone:** does the pour end at the right moment (lift after the cut)? Do real-finger pours get recognized and scored fairly? Are the tips useful?
 - **Report:** how it feels (realism, stream offset, haptics), plus the FPS / p95 / thermal numbers from the stats panel after about 60 s of pouring.
 
 ## Next
 
-1. The author's device check on iPhone 15 (then XR), then tune the rosetta and feel to real input.
-2. The author squash-merges the step 1 PR.
-3. Step 2: recognition and scoring, with fast tests.
+1. The author's device check on iPhone 15 (then XR), then tune the rosetta, swan wing and ripples to real input. Re-export the reference fixtures after sim changes (`-exportReferencePours YES`).
+2. The author squash-merges the step 1 PR, then the step 2 PR.
+3. Recalibrate recognition thresholds against real-finger pours if the device check shows misreads.
 4. Step 3: Home, Gallery, Settings, onboarding, streak, reminders.
 5. Step 4: brand polish, then UI tests (only at the end).

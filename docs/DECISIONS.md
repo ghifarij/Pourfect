@@ -159,3 +159,47 @@ Each step gets its own branch and PR. Brand work (palette, icon) can run in para
 - **Shaders are compiled at runtime with `mathMode = .safe`** so results are deterministic. They can move to a `.metal` file once `MTL_FAST_MATH` is set to NO.
 - **The foam catch haptic fires once per pour.** The landing point is kept inside 0.97 of the rim.
 - **In the Simulator, a sticky tilt pad stands in for motion.** The Simulator has only one pointer, and you need it to pour.
+
+## 2026-11-30 — Recognition and scoring implementation choices
+
+- **Pattern catalog (`Recognition/Pattern.swift`):** the 10 version 1 patterns in 4 tiers, with mastery thresholds 3/5/7/10, display names and short how-to-pour moves.
+- **Input is the visible foam.** The final foam snapshot is resampled to a fixed grid (64² for template fits, 128² for shape features) and turned into whiteness with the renderer's opacity curve, so recognition sees what the user sees. The wall band (r > 0.95) is ignored. Results don't depend on the device's material resolution.
+- **Two kinds of evidence:**
+  1. A soft-IoU fit against canonical shapes. The shapes are drawn with a small SDF language, not taken from the simulation, so a better sim can only score better. The fit search starts at moment alignment, then tries rotation ±24°, scale ±12% and offset ±0.06. Only the swan may be mirrored.
+  2. Shape features measured along the art's best symmetry axis: symmetry, tip width, cleft, lobes, neck, outline indents, layer lines, wrap, tail, taper, haze texture, components.
+  - Per-pattern rules turn the features into a structure score.
+  - **Evidence** = 0.45·IoU term + 0.55·structure.
+- **The gesture log only nudges.** Each pattern gets a bounded ±0.15 for how well the log agrees with it: pauses for tulips, wiggle for ripple/rosetta, wiggle-then-push for the winged heart. It never turns a clear shape into another pattern; tests check this. It does decide near-ties such as heart vs. ripple heart, or a tulip whose thin layer lines are borderline.
+- **Unrecognized** means the chosen pattern's evidence is below 0.55, or white coverage is outside 3–70% of the cup (nothing poured, or a flood). It shows as "Unrecognized — closest to X".
+- **Score 0–100** = round(100 × weighted sum). No curve, no floor, no nudge.
+
+  | Component | Weight | 0 at → 1 at |
+  |---|---|---|
+  | Shape | 0.35 | canonical-fit IoU 0.45 → 0.85; 0 when unrecognized |
+  | Symmetry | 0.15 | 0.75 → 0.97 (for the swan, its fit) |
+  | Centering | 0.20 | centroid 0.35 → 0.10 cup radii from centre |
+  | Size | 0.15 | half-span 0.30 → 0.50, falling off past 0.82 |
+  | Definition | 0.15 | crisp-edge share 0.55 → 0.95, × contrast (falls as coverage goes 55% → 80%) |
+
+- **Bands:** Excellent 90–100, Good 70–89, Fair 40–69, Early 0–39. Only a recognized pour scoring 70 or more counts toward mastery.
+- **Exactly one tip** for the biggest weighted shortfall. Ties go in the order shape, definition, size, centering, symmetry. Special cases:
+  - no art → start low;
+  - flood → keep the pour inside;
+  - a hazy, unrecognized pour → float sooner (crisp foam comes first).
+  - Shape tips are pattern-specific and use the log (add a cut, quicker cut, pause between layers, even wiggle, wings then heart, …).
+  - All tips use fixed, neutral wording. A test bans near-miss and blame phrases.
+- **Pour end:**
+  - The pour ends when the finger lifts after a cut-through, or when the cup is full (`PourEndDetector`, exposed as `PourSession.endReason`). A lift without a cut is a pause.
+  - After the end, the stream stays off until reset.
+  - Reset never produces a result. A recognition still running for a reset cup is dropped.
+- **Cost:** about 5–10 ms per pour in a release build on a Mac. Hot loops use scalar math on raw buffers, so a Debug build stays at about 40 ms. Recognition runs in a detached task off the main actor.
+- **Reference pours:**
+  - Scripted pours for all 10 patterns run headless through the real simulation (DEBUG `-exportReferencePours YES`). They are stored as 128² fixtures in `PourfectTests/Fixtures/ReferencePours` and shown in `docs/prototype/reference-pours*.png`.
+  - Sim physics were not retuned.
+- **Simulation gaps (recognized, but below Good against the canonical shapes):**
+  - **Rosetta:** reads as a fan with curls at the base (42).
+  - **Swan:** the wing is a solid mass, not separate leaves (43).
+  - **Also weak:**
+    - The ripple heart shows no visible ripples; it is recognized from the outline plus the wiggle in the log.
+    - The 3-layer tulip is compact; it needs the log to tell it from a simple tulip.
+    - The winged heart's wings don't wrap, so it leans on edge texture. A messy wiggle-then-push blob can read as a Fair winged heart (see `docs/prototype/result-messy-fair.png`).

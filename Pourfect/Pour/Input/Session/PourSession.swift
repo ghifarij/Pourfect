@@ -46,6 +46,9 @@ final class PourSession: PourStepSource {
     private(set) var gestureLog = GestureLog()
     /// The cup is full; the pour has stopped until `reset()`.
     private(set) var isFull = false
+    /// Set once when the pour is over (lift after the cut, or a full cup). The stream stays
+    /// off until `reset()`, so the result describes exactly what was poured.
+    private(set) var endReason: PourEndReason?
 
     @ObservationIgnored let motion: any CupMotionSource
     @ObservationIgnored var haptics: (any PourHapticsOutput)?
@@ -108,6 +111,7 @@ final class PourSession: PourStepSource {
         stepIndex = 0
         liquidVolume = PourPhysics.espressoVolume
         isFull = false
+        endReason = nil
         gestureLog = GestureLog()
         debugState = PourDebugState()
         latestStep = PourStep(jet: .idle, pose: motion.currentPose, fillFraction: Self.espressoFill, time: 0)
@@ -134,7 +138,7 @@ final class PourSession: PourStepSource {
             PitcherInput(
                 fillFraction: fillFraction,
                 tiltAngle: tilt,
-                isPressed: tracker.isTouching && isFull == false,
+                isPressed: tracker.isTouching && isFull == false && endReason == nil,
                 touchRadiusRatio: tracker.touchRadiusRatio,
                 surfaceSpeed: surfaceSpeed
             ),
@@ -176,6 +180,9 @@ final class PourSession: PourStepSource {
         ))
         if logger.log != gestureLog {
             gestureLog = logger.log
+        }
+        if endReason == nil, let reason = PourEndDetector.reason(log: gestureLog, isFull: isFull) {
+            endReason = reason
         }
 
         if let haptics {

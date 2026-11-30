@@ -18,6 +18,10 @@ struct PourPrototypeScreen: View {
     @State private var stats: SimulationStats = .zero
     @State private var fingertip: CGPoint?
     @State private var showsHUD = true
+    @State private var result: PourResult?
+    /// Bumped by every reset, so a recognition still running for an old cup is dropped.
+    @State private var cupGeneration = 0
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     #if DEBUG
     @State private var probe = HapticGyroProbe()
     #endif
@@ -70,7 +74,15 @@ struct PourPrototypeScreen: View {
                         .padding()
                 }
                 #endif
+
+                if let result {
+                    PourResultOverlay(result: result, pourAgain: resetCup)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
+                        .padding(.bottom, 40)
+                        .transition(reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
+                }
             }
+            .animation(reduceMotion ? nil : .smooth, value: result)
             .onAppear { session.geometry = .fitting(proxy.size) }
             .onChange(of: proxy.size) { session.geometry = .fitting(proxy.size) }
         }
@@ -78,6 +90,9 @@ struct PourPrototypeScreen: View {
         .statusBarHidden()
         .persistentSystemOverlays(.hidden)
         .onAppear { session.start() }
+        .onChange(of: session.endReason) { _, reason in
+            if reason != nil { recognizePour() }
+        }
         .onDisappear {
             session.stop()
             haptics.shutDown()
@@ -109,8 +124,25 @@ struct PourPrototypeScreen: View {
     }
 
     private func resetCup() {
+        cupGeneration += 1
+        result = nil
         session.reset()
         simulation?.reset()
+    }
+
+    /// Reads the final foam field and recognises it off the main actor.
+    private func recognizePour() {
+        guard let simulation else { return }
+        let generation = cupGeneration
+        let log = session.gestureLog
+        Task {
+            let snapshot = await simulation.snapshotFoam()
+            let evaluated = await Task.detached(priority: .userInitiated) {
+                PatternRecognizer.evaluate(snapshot, log: log)
+            }.value
+            guard generation == cupGeneration else { return }
+            result = evaluated
+        }
     }
 
     private var readout: some View {

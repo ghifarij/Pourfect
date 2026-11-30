@@ -291,6 +291,8 @@
 				DEVELOPMENT_TEAM = 2835P8Z43C;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Pourfect-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = Pourfect;
 				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "Pourfect saves a picture of your cup to Photos only when you tap Save to Photos.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
@@ -324,6 +326,8 @@
 				DEVELOPMENT_TEAM = 2835P8Z43C;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Pourfect-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = Pourfect;
 				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "Pourfect saves a picture of your cup to Photos only when you tap Save to Photos.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;

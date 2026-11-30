@@ -34,6 +34,8 @@ struct PourScreen: View {
     /// PNG of the finished cup, for Save to Photos.
     @State private var cupImage: Data?
     @State private var photoState: PhotoSaveState = .idle
+    /// How far down the floating buttons reach, so the result card never covers Close.
+    @State private var topBarBottom: CGFloat = 0
     /// Bumped by every reset, so work still running for an old cup is dropped.
     @State private var cupGeneration = 0
     #if DEBUG
@@ -99,6 +101,10 @@ struct PourScreen: View {
                                hapticsEnabled: store.settings.hapticsEnabled,
                                pourAgain: resetCup, saveToPhotos: saveToPhotos)
                     .padding(.bottom, 8)
+                    // Always sit at the bottom, under the cup, and stop below Close; a card
+                    // taller than that (the largest text sizes) scrolls.
+                    .frame(maxHeight: .infinity, alignment: .bottom)
+                    .padding(.top, topBarBottom + 8)
                     // Centre under the cup, which spans the full width; on iPhone Duo the
                     // right inset is the camera column, clear of the card at the bottom.
                     .ignoresSafeArea(.container, edges: .horizontal)
@@ -121,7 +127,7 @@ struct PourScreen: View {
     // MARK: Chrome
 
     private var topBar: some View {
-        HStack(alignment: .top) {
+        HStack {
             Button("Close", systemImage: "xmark", action: router.endPour)
                 .pourChromeButton()
 
@@ -133,7 +139,7 @@ struct PourScreen: View {
                     .font(.subheadline.weight(.semibold))
                     .padding(.horizontal, 14)
                     .padding(.vertical, 8)
-                    .background(.regularMaterial, in: .capsule)
+                    .brandFloatingCapsule()
                     .accessibilityAddTraits(.isHeader)
             }
 
@@ -146,6 +152,7 @@ struct PourScreen: View {
         }
         .padding(.horizontal)
         .padding(.top, 8)
+        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { topBarBottom = $0 }
         .overlay(alignment: .topLeading) {
             #if DEBUG
             if showsDebugTools {

@@ -46,8 +46,7 @@ struct ReminderStepView: View {
                     .font(.headline)
                     .frame(maxWidth: .infinity)
             }
-            .buttonStyle(.borderedProminent)
-            .controlSize(.large)
+            .brandProminentButton()
             .disabled(isAsking)
 
             Button("Not Now", action: onFinish)

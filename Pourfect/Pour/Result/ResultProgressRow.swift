@@ -14,11 +14,13 @@ struct ResultProgressRow: View {
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var shown: Double?
+    /// The ring grows with the text beside it.
+    @ScaledMetric(relativeTo: .subheadline) private var ringSide: CGFloat = 24
 
     var body: some View {
         HStack(spacing: 10) {
             ProgressRing(fraction: shown ?? from, lineWidth: 3.5)
-                .frame(width: 24, height: 24)
+                .frame(width: ringSide, height: ringSide)
             Text(line)
                 .font(.subheadline.weight(.semibold))
                 .monospacedDigit()

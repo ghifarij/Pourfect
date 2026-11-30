@@ -303,3 +303,19 @@ Each step gets its own branch and PR. Brand work (palette, icon) can run in para
   - Cards close with the system close button on iOS 26+, "Done" before.
 - **VoiceOver:** each tile is one button labelled "Heart, mastered on 30 November, best score 96", "Rosetta, locked, 2 of 5 good pours" or "Basic swan, locked", with a hint for what tapping shows. Section headers are headers; steps read "Step 1: …".
 - **DEBUG launch arguments:** `-seedPractice YES` fills an **empty** store with Heart and Monk's head mastered (stand-in pictures: the canonical shape in milk, framed like a real cup picture), Ripple heart mastered without a picture, Rosetta at 2 / 5 plus a Fair pour, and one unrecognised pour, and marks onboarding done. `-resetGalleryReveals YES` plays every reveal again.
+
+## 2026-11-30 — Brand polish pass
+
+- **Colour tokens (WCAG AA checked in both modes):**
+  - AccentColor dark changed from a mid brown to **latte caramel** (0.831, 0.620, 0.443). The old dark accent was 3.7:1 as text on the background and 3.2:1 on cards, so links, "Not Now", Share and the photo button failed 4.5:1. The latte is 7.8:1 on the background and 6.7:1 on cards. Light accent is unchanged (7.7:1 on the background).
+  - New `Brand.onAccent` for text on an accent fill: milk paper on espresso brown (7.7:1) in light mode, espresso night on latte (7.8:1) in dark mode. White on the old dark accent was 4.9:1; white on latte would fail.
+  - Crema light darkened a touch to (0.706, 0.482, 0.169) so its icons, seals and rings reach 3:1 on the background (was 2.9:1). Crema stays an icon colour, never body text.
+  - Not changed: the system secondary text is about 3.3:1 on the light background, close to what Apple's own secondary label gives on white. It stays the system style so Increase Contrast keeps working.
+- **One prominent button:** `brandProminentButton()` (bordered prominent, large, `onAccent` label) for Pour again, Practice, Set level and Turn On. Home's Pour capsule uses `onAccent` too.
+- **Shared shapes:** `Brand.Radius.card` (20) for every card on the screen background (gallery tiles, stats, steps, the reminders note) via `brandCard()`, and `Brand.Radius.large` (28) for the result card and a full-size pour. Floating capsules over content (the drill chip, the gallery's photo note) use `brandFloatingCapsule()`: Liquid Glass on iOS 26+, like the pour buttons beside them, a material before.
+- **Serif:** only pattern names and the app name. "Unrecognized — closest to X" on the result card is now SF.
+- **Settings:** rows sit on `Brand.surface` and switches use the accent instead of the system green.
+- **Home toolbar:** on iPhone Duo (iOS 27.1) the system moves toolbar actions into the vertical bar beside the status items. Gallery and Settings go there, as intended, and we keep that adaptation (no opt-out). The odd part was the streak: a status label, not a button, sitting in its own Liquid Glass capsule in what was left of the top bar, so it read as a third control. On iOS 26+ the streak item now has no shared glass background (`sharedBackgroundVisibility(.hidden)`, in `StreakToolbarItem`). On a regular iPhone the bar reads streak · Pourfect · one glass group with Gallery and Settings.
+- **Result card:** always anchored at the bottom and kept below Close. At the largest text sizes it scrolls instead of covering the close button. The progress ring and the mastery seal grow with Dynamic Type.
+- **Pour screen:** Close and Start over are centre-aligned in their row.
+- **Launch screen:** a partial `Pourfect-Info.plist` (at the repo root, outside the synchronized folder so it isn't copied as a resource) sets `UILaunchScreen` → `UIColorName = BrandBackground`, so launch shows milk paper or espresso night and never flashes white in dark mode. The rest of the Info.plist is still generated. The display name is set explicitly to "Pourfect".

@@ -51,8 +51,7 @@ struct HoldCupStepView: View {
                     .font(.headline)
                     .frame(maxWidth: .infinity)
             }
-            .buttonStyle(.borderedProminent)
-            .controlSize(.large)
+            .brandProminentButton()
             .disabled(isSettingLevel)
             Text("Hold the phone the way you'd hold the cup, then tap.")
                 .font(.footnote)

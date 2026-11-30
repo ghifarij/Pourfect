@@ -24,7 +24,7 @@ struct PourResultActions: View {
                         .font(.headline)
                         .frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.borderedProminent)
+                .brandProminentButton()
 
                 Button(photoState.buttonTitle, systemImage: photoState.buttonSymbol, action: saveToPhotos)
                     .labelStyle(.iconOnly)

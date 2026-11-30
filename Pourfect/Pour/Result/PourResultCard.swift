@@ -27,7 +27,7 @@ struct PourResultCard: View {
             }
             .scrollBounceBehavior(.basedOnSize)
         }
-        .background(Brand.surface, in: .rect(cornerRadius: 28))
+        .brandCard(Brand.Radius.large)
         .shadow(color: .black.opacity(0.18), radius: 18, y: 6)
         .frame(maxWidth: 440)
         .padding(.horizontal, 16)
@@ -50,8 +50,10 @@ struct PourResultCard: View {
                     .foregroundStyle(.secondary)
             }
 
+            // Serif only for a pattern's name; "Unrecognized — closest to X" is a sentence.
             Text(model.title)
-                .brandTitle(model.isRecognized ? .title2 : .title3)
+                .font(model.isRecognized ? .title2.bold() : .title3.bold())
+                .fontDesign(model.isRecognized ? .serif : .default)
                 .foregroundStyle(Brand.espresso)
                 .multilineTextAlignment(.center)
 

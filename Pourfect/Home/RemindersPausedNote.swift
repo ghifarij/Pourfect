@@ -25,7 +25,7 @@ struct RemindersPausedNote: View {
         }
         .padding()
         .frame(maxWidth: 520)
-        .background(Brand.surface, in: .rect(cornerRadius: 16))
+        .brandCard()
     }
 
     private var message: some View {

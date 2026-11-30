@@ -142,7 +142,7 @@ struct GalleryView: View {
             }
             .padding(.horizontal, 18)
             .padding(.vertical, 12)
-            .background(.regularMaterial, in: .capsule)
+            .brandFloatingCapsule()
             .padding()
             .transition(.opacity)
             .task(id: photoSave) {

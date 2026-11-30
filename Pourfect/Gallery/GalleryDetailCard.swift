@@ -66,7 +66,7 @@ struct GalleryDetailCard: View {
             Image(uiImage: picture)
                 .resizable()
                 .scaledToFit()
-                .clipShape(.rect(cornerRadius: 28))
+                .clipShape(.rect(cornerRadius: Brand.Radius.large))
                 .frame(maxWidth: 420)
                 .accessibilityLabel(model.pictureLabel)
                 .accessibilityAddTraits(.isImage)
@@ -109,7 +109,7 @@ struct GalleryDetailCard: View {
         }
         .padding(.vertical, 14)
         .frame(maxWidth: .infinity)
-        .background(Brand.surface, in: .rect(cornerRadius: 20))
+        .brandCard()
     }
 
     private func stat(value: String, caption: String, spoken: String) -> some View {
@@ -138,7 +138,7 @@ struct GalleryDetailCard: View {
                     .font(.headline)
                     .frame(maxWidth: .infinity)
             }
-            .buttonStyle(.borderedProminent)
+            .brandProminentButton()
             .accessibilityHint("Pours a \(model.title) drill with a faint guide.")
 
             if let png {

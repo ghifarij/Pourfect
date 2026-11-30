@@ -18,7 +18,7 @@ struct HomeCupButton: View {
                     .padding(.horizontal, 8)
                 Label("Pour", systemImage: "drop.fill")
                     .font(.title3.bold())
-                    .foregroundStyle(.white)
+                    .foregroundStyle(Brand.onAccent)
                     .padding(.horizontal, 36)
                     .padding(.vertical, 14)
                     .background(.tint, in: .capsule)

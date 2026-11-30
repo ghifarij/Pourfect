@@ -88,7 +88,7 @@ struct GalleryHowToCard: View {
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Brand.surface, in: .rect(cornerRadius: 20))
+        .brandCard()
     }
 }
 

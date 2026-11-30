@@ -18,6 +18,8 @@ struct MasteryMoment: View {
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var hasAppeared = false
+    /// The seal grows with its symbol at large text sizes.
+    @ScaledMetric(relativeTo: .title) private var sealSide: CGFloat = 52
 
     var body: some View {
         HStack(spacing: 14) {
@@ -48,7 +50,7 @@ struct MasteryMoment: View {
                 .font(.title)
                 .foregroundStyle(Brand.crema)
         }
-        .frame(width: 52, height: 52)
+        .frame(width: sealSide, height: sealSide)
     }
 
     @ViewBuilder private var seal: some View {

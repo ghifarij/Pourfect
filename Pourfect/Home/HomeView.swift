@@ -36,9 +36,7 @@ struct HomeView: View {
         .background(Brand.background)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            ToolbarItem(placement: .topBarLeading) {
-                StreakToolbarLabel(streak: streak)
-            }
+            StreakToolbarItem(streak: streak)
             ToolbarItem(placement: .principal) {
                 Text("Pourfect")
                     .brandTitle(.headline)

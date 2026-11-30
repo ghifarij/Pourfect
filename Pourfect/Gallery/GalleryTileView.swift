@@ -55,9 +55,9 @@ struct GalleryTileView: View {
             }
             .padding(12)
             .frame(maxHeight: .infinity, alignment: .top)
-            .background(Brand.surface, in: .rect(cornerRadius: 22))
-            .contentShape(.rect(cornerRadius: 22))
-            .contentShape(.contextMenuPreview, .rect(cornerRadius: 22))
+            .brandCard()
+            .contentShape(.rect(cornerRadius: Brand.Radius.card))
+            .contentShape(.contextMenuPreview, .rect(cornerRadius: Brand.Radius.card))
         }
         .buttonStyle(.plain)
         .accessibilityLabel(tile.accessibilityLabel(text))

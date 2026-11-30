@@ -40,6 +40,7 @@ struct SettingsView: View {
             } footer: {
                 reminderFooter
             }
+            .listRowBackground(Brand.surface)
 
             Section {
                 Toggle("Haptics", isOn: $settings.hapticsEnabled)
@@ -49,6 +50,7 @@ struct SettingsView: View {
             } footer: {
                 Text("Pour sounds arrive in a later update. Your choice is kept for then.")
             }
+            .listRowBackground(Brand.surface)
 
             Section {
                 Picker("Cup hand", selection: $settings.cupHand) {
@@ -73,7 +75,10 @@ struct SettingsView: View {
             } footer: {
                 Text("Hold the phone the way you hold your cup, then tap Recalibrate tilt.")
             }
+            .listRowBackground(Brand.surface)
         }
+        // Switches take the brand accent rather than the system green.
+        .tint(.accentColor)
         .scrollContentBackground(.hidden)
         .background(Brand.background)
         .navigationTitle("Settings")

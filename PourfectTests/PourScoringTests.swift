@@ -14,7 +14,10 @@ import Testing
 struct PourScoringTests {
     // MARK: Honest score
 
-    @Test(arguments: ScriptedPattern.allCases.filter { ReferenceFixtures.simulationGaps.contains($0) == false })
+    @Test(arguments: ScriptedPattern.allCases.filter {
+        ReferenceFixtures.simulationGaps.contains($0) == false
+            && ReferenceFixtures.unrecognisedSimulationGaps.contains($0) == false
+    })
     func aCleanReferencePourScoresGood(pattern: ScriptedPattern) throws {
         let result = PatternRecognizer.evaluate(try ReferenceFixtures.snapshot(pattern), log: ReferenceFixtures.log(pattern))
         #expect(result.score >= PourResult.goodScore, "\(pattern): \(result.score) \(result.breakdown)")

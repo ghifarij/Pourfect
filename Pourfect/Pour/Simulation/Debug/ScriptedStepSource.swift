@@ -137,6 +137,10 @@ nonisolated enum ReferenceVariant: String, CaseIterable, Sendable {
     case offCentre
     /// Pushes and wiggles last half as long: a small pattern.
     case small
+    /// A rough first attempt: every wiggle becomes a few big, slow swings across the cup, so
+    /// the foam ends as a ragged blob instead of folded leaves or wings. Negative cases for the
+    /// wiggle-built patterns.
+    case ragged
 }
 
 /// Pure, time-indexed script for one pattern.
@@ -177,6 +181,15 @@ nonisolated struct ScriptedPour: Sendable {
                 case .push, .wiggle: m.duration *= 0.5
                 default: break
                 }
+                return m
+            }
+        }
+        if variant == .ragged {
+            moves = moves.map { move in
+                guard case let .wiggle(start, retreat, _, _, _, _, endFlow) = move.kind else { return move }
+                var m = move
+                m.kind = .wiggle(start: start, retreat: retreat, startAmplitude: 0.42, endAmplitude: 0.36,
+                                 hertz: 1.25, rampIn: 0.1, endFlow: endFlow)
                 return m
             }
         }
@@ -318,7 +331,7 @@ nonisolated struct ScriptedPour: Sendable {
         var out = cleanHand(at: t)
         guard out.pouring, t >= Self.highEnd else { return out }
         switch variant {
-        case .clean, .small:
+        case .clean, .small, .ragged:
             break
         case .muddy:
             if out.height < 0.03 {

@@ -10,9 +10,10 @@
 - **Step 2 (recognition and scoring) is built** on `feat/recognition-scoring`, stacked on the step 1 branch. No PR yet.
   - Pattern catalog (10 patterns, tiers, thresholds), a pure recognizer and scorer (`Pourfect/Recognition/`), reference-pour fixtures for all 10 patterns, and pour-end detection.
   - The prototype screen shows a minimal result overlay: name or "Unrecognized — closest to X", score with band, one tip, **Pour again**. See `docs/prototype/result-heart.png`.
-  - Honest scores on the sim references: clean monk's head, heart, simple tulip 100; 3-layer tulip 93; 5-layer tulip 85; ripple heart, stacked hearts 80; winged heart 76. The rosetta (42) and swan (43) are recognized, but the sim can't draw them well yet. Muddy pours are unrecognized, 36–41.
+  - Honest scores on the sim references: clean monk's head, heart, simple tulip 100; 3-layer tulip 93; 5-layer tulip 85; stacked hearts 80; winged heart 76. The rosetta (42) and swan (43) are recognized, but the sim can't draw them well yet. The ripple heart isn't recognized until the sim draws visible ripples. Muddy pours are unrecognized, 36–41.
+  - Each pattern's structure must show in the foam (wing pockets, ripples, mirrored leaves, swan neck). Ragged blobs captured in the Simulator are regression fixtures.
   - Details are in DECISIONS "Recognition and scoring implementation choices".
-- All 311 fast tests pass through the Xcode MCP (152 from step 1, 159 new).
+- 320 fast tests through the Xcode MCP: 317 pass, 3 expected failures (the ripple heart sim gap, marked `withKnownIssue`).
 
 ## Needs the author
 
@@ -26,7 +27,7 @@
 
 ## Next
 
-1. The author's device check on iPhone 15 (then XR), then tune the rosetta, swan wing and ripples to real input. Re-export the reference fixtures after sim changes (`-exportReferencePours YES`).
+1. The author's device check on iPhone 15 (then XR), then tune the rosetta, swan wing and ripples to real input (the ripple heart can't be recognized until ripples show). Re-export the reference fixtures after sim changes (`-exportReferencePours YES`).
 2. The author squash-merges the step 1 PR, then the step 2 PR.
 3. Recalibrate recognition thresholds against real-finger pours if the device check shows misreads.
 4. Step 3: Home, Gallery, Settings, onboarding, streak, reminders.

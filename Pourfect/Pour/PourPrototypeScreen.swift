@@ -130,6 +130,17 @@ struct PourPrototypeScreen: View {
         simulation?.reset()
     }
 
+    #if DEBUG
+    /// Keeps the last ended pour as Documents/last-pour.pfoam (same format as the test
+    /// fixtures), so real pours can be pulled off a device or the Simulator to calibrate recognition.
+    private static func saveForCalibration(_ snapshot: FoamSnapshot) {
+        guard let documents = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first else { return }
+        let small = snapshot.width % ReferencePourExporter.fixtureResolution == 0
+            ? snapshot.downsampled(by: snapshot.width / ReferencePourExporter.fixtureResolution) : snapshot
+        try? small.encoded().write(to: documents.appending(path: "last-pour.pfoam"))
+    }
+    #endif
+
     /// Reads the final foam field and recognises it off the main actor.
     private func recognizePour() {
         guard let simulation else { return }
@@ -137,6 +148,9 @@ struct PourPrototypeScreen: View {
         let log = session.gestureLog
         Task {
             let snapshot = await simulation.snapshotFoam()
+            #if DEBUG
+            Self.saveForCalibration(snapshot)
+            #endif
             let evaluated = await Task.detached(priority: .userInitiated) {
                 PatternRecognizer.evaluate(snapshot, log: log)
             }.value

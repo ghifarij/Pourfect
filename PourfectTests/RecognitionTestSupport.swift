@@ -17,12 +17,22 @@ private final class FixtureBundleToken {}
 enum ReferenceFixtures {
     /// Clean pours of every scripted pattern, plus a few deliberately sloppy variants.
     static let sloppy = ["monksHead-muddy", "heart-muddy", "heart-offCentre", "heart-small",
-                         "simpleTulip-muddy", "rosetta-offCentre"]
+                         "simpleTulip-muddy", "rosetta-offCentre",
+                         "wingedHeart-ragged", "rippleHeart-ragged", "rosetta-ragged", "basicSwan-ragged"]
+
+    /// Real finger pours captured in the Simulator (DEBUG Documents/last-pour.pfoam): a few
+    /// big swings, then a push and a cut. Both logged `highFill push wiggle×3 push cutThrough lift`.
+    static let captured = ["captured-messy-wiggle-push", "captured-lumpy-wiggle-push"]
+    static let capturedLog = GestureLog.of([.highFill, .push, .wiggle(count: 3), .push, .cutThrough, .lift])
 
     /// The simulation can't yet draw these convincingly (DECISIONS / PROGRESS): the rosetta
     /// reads as a fan with curls and the swan's wing has no separate leaves, so their clean
     /// reference pours are recognised but score below Good against the canonical shapes.
     static let simulationGaps: Set<ScriptedPattern> = [.rosetta, .basicSwan]
+
+    /// The simulation draws no visible ripples, and ripples must show in the foam to count, so
+    /// the ripple heart reference isn't recognised yet. Tests mark it as a known issue.
+    static let unrecognisedSimulationGaps: Set<ScriptedPattern> = [.rippleHeart]
 
     static func snapshot(_ name: String) throws -> FoamSnapshot {
         let bundle = Bundle(for: FixtureBundleToken.self)

@@ -107,8 +107,9 @@ nonisolated enum PatternRecognizer {
         case .heart:
             return heartBody * atMost(layers, 1.4, 0.6) * smoothOutline * symmetric * crisp * (1 - 0.2 * ripples)
         case .rippleHeart:
-            // Looser outline: a ripple heart's point is often softer.
-            return atMost(f.tipWidth, 0.55, 0.15) * smoothOutline * symmetric * crisp * (0.8 + 0.2 * ripples)
+            // Looser outline: a ripple heart's point is often softer. The ripples must show in the
+            // foam: a wiggle in the log can't stand in for them.
+            return atMost(f.tipWidth, 0.55, 0.15) * smoothOutline * symmetric * crisp * ripples
         case .simpleTulip:
             return tulipFamily * layerMatch(2, 0.5) * atMost(f.texture, 0.15, 0.05)
         case .threeLayerTulip:
@@ -118,15 +119,23 @@ nonisolated enum PatternRecognizer {
         case .stackedHearts:
             return atLeast(layers, 2.5, 0.8) * symmetric * crisp * atMost(f.neckWidth, 0.3, 0.15) * atLeast(f.taper, 1.1, 0.4)
         case .wingedHeart:
-            let wings = max(atLeast(f.wrap, 0.25, 0.15), atLeast(f.texture, 0.16, 0.04))
+            // Wings are white bands beside the heart with brown between them and it, on both
+            // sides (side pockets). Wrap or rippled edges then tell them from a tulip's crescent;
+            // neither counts without the pockets.
+            let wings = atLeast(f.sidePockets, 0.007, 0.004)
+                * max(atLeast(f.wrap, 0.25, 0.15), atLeast(f.texture, 0.16, 0.04))
             return wings * atLeast(f.symmetry, 0.82, 0.12) * atMost(layers, 3.2, 0.8)
                 * atMost(f.texture, 0.28, 0.08) * atMost(f.taper, 1.25, 0.2)
         case .rosetta:
             // Fine leaves read as part-white texture next to solid white, or as many lines.
             let leaves = max(atLeast(f.texture, 0.3, 0.1) * atMost(f.texture, 0.6, 0.15), atLeast(f.layerLines, 4, 2))
-            return leaves * atLeast(f.symmetry, 0.8, 0.12) * atLeast(f.taper, 1.2, 0.3)
+            // Leaves fold out mirrored on both sides of the stem: a lopsided mass of swings isn't one.
+            return leaves * atLeast(f.symmetry, 0.87, 0.05) * atLeast(f.taper, 1.2, 0.3)
         case .basicSwan:
+            // Lopsided and tall is not enough: the neck must show as a thin band split from the
+            // wing by brown.
             return atMost(f.symmetry, 0.8, 0.12) * atLeast(f.height, 0.9, 0.3) * atLeast(f.texture, 0.12, 0.1)
+                * atLeast(f.sideBand, 0.15, 0.07)
         }
     }
 

@@ -112,7 +112,7 @@ struct FoamSnapshotCodecTests {
         #expect(throws: (any Error).self) { try FoamSnapshot(encoded: Data("hello".utf8)) }
     }
 
-    @Test(arguments: ScriptedPattern.allCases.map(\.rawValue) + ReferenceFixtures.sloppy)
+    @Test(arguments: ScriptedPattern.allCases.map(\.rawValue) + ReferenceFixtures.sloppy + ReferenceFixtures.captured)
     func everyFixtureLoads(name: String) throws {
         let snapshot = try ReferenceFixtures.snapshot(name)
         #expect(snapshot.width == ReferencePourExporter.fixtureResolution)

@@ -30,6 +30,7 @@ enum ReferencePourExporter {
     static let sloppyReferences: [(ScriptedPattern, ReferenceVariant)] = [
         (.monksHead, .muddy), (.heart, .muddy), (.heart, .offCentre), (.heart, .small),
         (.simpleTulip, .muddy), (.rosetta, .offCentre),
+        (.wingedHeart, .ragged), (.rippleHeart, .ragged), (.rosetta, .ragged), (.basicSwan, .ragged),
     ]
 
     static func directory() throws -> URL {

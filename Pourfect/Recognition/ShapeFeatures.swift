@@ -45,6 +45,13 @@ nonisolated struct ShapeFeatures: Sendable, Equatable {
     /// Share of body rows that cross three or more separate white runs (wings or a neck
     /// beside a body).
     var wrap: Float
+    /// Brown enclosed within the art's rows away from the axis, on the side that has less of
+    /// it (cup radii²). Wings, tulip crescents and the gap beside a swan's neck leave brown
+    /// pockets between a white band and the body on both sides; a solid blob leaves none.
+    var sidePockets: Float
+    /// Longest run of rows (relative to `height`) with a thin white band at one edge, split
+    /// from the body by a brown gap: a swan's neck.
+    var sideBand: Float
     /// Share of the art's rows below the main body that are only a thin line (stem/tail).
     var tail: Float
     /// Width of the top third relative to the bottom third of the body (fan > 1).
@@ -86,7 +93,7 @@ nonisolated enum ShapeAnalyzer {
         let empty = ShapeFeatures(
             coverage: 0, centroid: .zero, area: 0, equivalentRadius: 0, axisAngle: 0, symmetry: 0,
             height: 0, maxWidth: 0, tipWidth: 1, cleftDepth: 0, lobes: 0, neckWidth: 1, topLobeSpread: 1,
-            indents: 0, layerLines: 0, wrap: 0, tail: 0, taper: 1, texture: 0, components: 0, sideBalance: 0
+            indents: 0, layerLines: 0, wrap: 0, sidePockets: 0, sideBand: 0, tail: 0, taper: 1, texture: 0, components: 0, sideBalance: 0
         )
         guard total > 4 else { return empty }
 
@@ -94,7 +101,7 @@ nonisolated enum ShapeAnalyzer {
         var bestAngle: Float = 0
         var bestSymmetry: Float = -1
         for angle in axisAngles {
-            let s = symmetry(of: field, centroid: centroid, angle: angle, total: total)
+            let s = symmetry(of: field, centroid: centroid, angle: angle)
             if s > bestSymmetry + 1e-4 || (abs(s - bestSymmetry) <= 1e-4 && abs(angle) < abs(bestAngle)) {
                 bestSymmetry = s
                 bestAngle = angle
@@ -120,27 +127,31 @@ nonisolated enum ShapeAnalyzer {
 
     // Scalar math on raw buffers throughout: these loops must stay quick in unoptimised builds.
 
-    private static func symmetry(of field: FoamField, centroid: SIMD2<Float>, angle: Float, total: Float) -> Float {
+    private static func symmetry(of field: FoamField, centroid: SIMD2<Float>, angle: Float) -> Float {
         let n = field.n
         let nx = cos(angle), ny = sin(angle)   // normal to the axis
         let cx = centroid.x, cy = centroid.y
         let step = 2 / Float(n)
+        let haze: Float = 0.15
         var overlap: Float = 0
+        var total: Float = 0
         field.white.withUnsafeBufferPointer { white in
             var i = 0
             while i < n * n {
                 let w = white[i]
-                if w > 0.02 {
+                // Faint haze (below 0.15) isn't part of the drawing; leave it out on both sides.
+                if w > haze {
                     let px = (Float(i % n) + 0.5) * step - 1
                     let py = (Float(i / n) + 0.5) * step - 1
                     let d = (px - cx) * nx + (py - cy) * ny
                     let m = bilinear(white, n: n, x: px - 2 * d * nx, y: py - 2 * d * ny)
-                    overlap += min(w, m)
+                    total += w
+                    if m > haze { overlap += min(w, m) }
                 }
                 i += 1
             }
         }
-        return overlap / total
+        return total > 0 ? overlap / total : 0
     }
 
     private static func artFrame(_ field: FoamField, centroid: SIMD2<Float>, angle: Float) -> [Float] {
@@ -290,28 +301,63 @@ nonisolated enum ShapeAnalyzer {
         lineCounts.sort()
         f.layerLines = Float(lineCounts[2] + lineCounts[3]) / 2
 
-        // Wrap: rows with three or more white runs.
+        let centre = n / 2
+        // Wrap: rows with three or more white runs. Side pockets: brown enclosed between white
+        // runs of a row, away from the axis. Side band: a thin edge run split off by brown.
+        let brown: Float = 0.3
+        let axisMargin = max(Int((maxWidth / cell * 0.5 * 0.15).rounded()), 2)
+        let thinBand = Int((0.22 / cell).rounded())
+        let minimumGap = max(Int((0.05 / cell).rounded()), 2)
         var wrapped = 0
+        var pocketLeft = 0, pocketRight = 0
+        var bandRun = 0, longestBand = 0
         a.withUnsafeBufferPointer { a in
             var r = bodyBottom
             while r <= bodyTop {
-                var runs = 0
+                // White runs of this row.
+                var starts: [Int] = [], ends: [Int] = []
                 var inside = false
                 var column = 0
                 while column < n {
                     let white = a[r * n + column] >= threshold
-                    if white, inside == false { runs += 1 }
+                    if white, inside == false { starts.append(column) }
+                    if white == false, inside { ends.append(column - 1) }
                     inside = white
                     column += 1
                 }
-                if runs >= 3 { wrapped += 1 }
+                if inside { ends.append(n - 1) }
+                if starts.count >= 3 { wrapped += 1 }
+                if starts.count >= 2 {
+                    var c = ends[0] + 1
+                    while c < starts[starts.count - 1] {
+                        if a[r * n + c] < brown {
+                            if c < centre - axisMargin { pocketLeft += 1 } else if c > centre + axisMargin { pocketRight += 1 }
+                        }
+                        c += 1
+                    }
+                }
+                // A thin band at either edge, split off by a clear brown gap.
+                var band = false
+                if starts.count >= 2 {
+                    for (outer, next, gapRange) in [
+                        (ends[0] - starts[0] + 1, ends[1] - starts[1] + 1, (ends[0] + 1)..<starts[1]),
+                        (ends[ends.count - 1] - starts[starts.count - 1] + 1, ends[ends.count - 2] - starts[starts.count - 2] + 1,
+                         (ends[ends.count - 2] + 1)..<starts[starts.count - 1]),
+                    ] where outer <= thinBand && next > outer {
+                        let gap = gapRange.filter { a[r * n + $0] < brown }.count
+                        if gap >= minimumGap { band = true }
+                    }
+                }
+                bandRun = band ? bandRun + 1 : 0
+                longestBand = max(longestBand, bandRun)
                 r += 1
             }
         }
         f.wrap = Float(wrapped) / Float(max(bodyTop - bodyBottom + 1, 1))
+        f.sidePockets = Float(min(pocketLeft, pocketRight)) * cell * cell
+        f.sideBand = Float(longestBand) * cell / max(f.height, 1e-6)
 
         // Cleft: bottom edge on the axis vs the lobes at ±35% of the half width.
-        let centre = n / 2
         let halfWidthCells = Int((maxWidth / cell / 2).rounded())
         let offset = max(Int((Float(halfWidthCells) * 0.4).rounded()), 2)
         func lowestWhite(column: Int) -> Int? {

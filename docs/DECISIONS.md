@@ -166,9 +166,15 @@ Each step gets its own branch and PR. Brand work (palette, icon) can run in para
 - **Input is the visible foam.** The final foam snapshot is resampled to a fixed grid (64² for template fits, 128² for shape features) and turned into whiteness with the renderer's opacity curve, so recognition sees what the user sees. The wall band (r > 0.95) is ignored. Results don't depend on the device's material resolution.
 - **Two kinds of evidence:**
   1. A soft-IoU fit against canonical shapes. The shapes are drawn with a small SDF language, not taken from the simulation, so a better sim can only score better. The fit search starts at moment alignment, then tries rotation ±24°, scale ±12% and offset ±0.06. Only the swan may be mirrored.
-  2. Shape features measured along the art's best symmetry axis: symmetry, tip width, cleft, lobes, neck, outline indents, layer lines, wrap, tail, taper, haze texture, components.
+  2. Shape features measured along the art's best symmetry axis: symmetry (faint haze below 0.15 whiteness is ignored), tip width, cleft, lobes, neck, outline indents, layer lines, wrap, side pockets, side band, tail, taper, haze texture, components.
   - Per-pattern rules turn the features into a structure score.
   - **Evidence** = 0.45·IoU term + 0.55·structure.
+- **Each pattern's defining structure must be visible in the foam.** Edge texture or the gesture log can't stand in for it:
+  - **Winged heart:** brown pockets between wing bands and the heart on *both* sides (side pockets ≥ 0.007 cup radii², soft from 0.003).
+  - **Ripple heart:** visible ripple lines (layer lines ≥ 1.5, soft from 0.5).
+  - **Rosetta:** leaves mirrored about the stem (symmetry ≥ 0.87, soft from 0.82).
+  - **Swan:** a neck, i.e. a thin band split from the wing by brown along at least 15% of the height (soft from 8%).
+  - **Why:** real Simulator pours that read wrongly before this change, a ragged blob after a wiggle ("Winged heart" 54) and a lumpy heart-shaped blob ("Ripple heart" 74, Good). Both are now regression fixtures (`captured-*.pfoam`), alongside scripted `ragged` variants.
 - **The gesture log only nudges.** Each pattern gets a bounded ±0.15 for how well the log agrees with it: pauses for tulips, wiggle for ripple/rosetta, wiggle-then-push for the winged heart. It never turns a clear shape into another pattern; tests check this. It does decide near-ties such as heart vs. ripple heart, or a tulip whose thin layer lines are borderline.
 - **Unrecognized** means the chosen pattern's evidence is below 0.55, or white coverage is outside 3–70% of the cup (nothing poured, or a flood). It shows as "Unrecognized — closest to X".
 - **Score 0–100** = round(100 × weighted sum). No curve, no floor, no nudge.
@@ -188,6 +194,7 @@ Each step gets its own branch and PR. Brand work (palette, icon) can run in para
   - a hazy, unrecognized pour → float sooner (crisp foam comes first).
   - Shape tips are pattern-specific and use the log (add a cut, quicker cut, pause between layers, even wiggle, wings then heart, …).
   - All tips use fixed, neutral wording. A test bans near-miss and blame phrases.
+- **Real pours for calibration:** in DEBUG, each ended pour is saved as `Documents/last-pour.pfoam` (fixture format), so device or Simulator pours can be pulled and added as fixtures.
 - **Pour end:**
   - The pour ends when the finger lifts after a cut-through, or when the cup is full (`PourEndDetector`, exposed as `PourSession.endReason`). A lift without a cut is a pause.
   - After the end, the stream stays off until reset.
@@ -196,10 +203,10 @@ Each step gets its own branch and PR. Brand work (palette, icon) can run in para
 - **Reference pours:**
   - Scripted pours for all 10 patterns run headless through the real simulation (DEBUG `-exportReferencePours YES`). They are stored as 128² fixtures in `PourfectTests/Fixtures/ReferencePours` and shown in `docs/prototype/reference-pours*.png`.
   - Sim physics were not retuned.
-- **Simulation gaps (recognized, but below Good against the canonical shapes):**
-  - **Rosetta:** reads as a fan with curls at the base (42).
-  - **Swan:** the wing is a solid mass, not separate leaves (43).
+- **Simulation gaps:**
+  - **Rosetta:** reads as a fan with curls at the base (recognized, 42).
+  - **Swan:** the wing is a solid mass, not separate leaves (recognized, 43).
+  - **Ripple heart: not recognized yet.** The sim draws no visible ripples, and ripples must show to count; its reference reads "Unrecognized — closest to Ripple heart" (65). Tests mark it as a known issue.
   - **Also weak:**
-    - The ripple heart shows no visible ripples; it is recognized from the outline plus the wiggle in the log.
     - The 3-layer tulip is compact; it needs the log to tell it from a simple tulip.
-    - The winged heart's wings don't wrap, so it leans on edge texture. A messy wiggle-then-push blob can read as a Fair winged heart (see `docs/prototype/result-messy-fair.png`).
+    - The winged heart's wings only half separate from the heart (small brown pockets at the sides). That is enough to recognize it (76), with little margin.

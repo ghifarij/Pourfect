@@ -173,10 +173,13 @@ struct PatternRecognitionTests {
 
     @Test func recognitionIsCheapEnoughForTheMainLoop() throws {
         // Generous bound for an unoptimised test build on the Simulator; a release build on an
-        // iPhone XR is far faster (about 5 ms per pour on a Mac in release).
+        // iPhone XR is far faster (about 5 ms per pour on a Mac in release). Tests run in
+        // parallel, so take the fastest of a few runs to measure the work, not the contention.
         let snapshot = try ReferenceFixtures.snapshot(.stackedHearts)
         let clock = ContinuousClock()
-        let elapsed = clock.measure { _ = PatternRecognizer.evaluate(snapshot) }
-        #expect(elapsed < .milliseconds(500))
+        let fastest = (0..<3).map { _ in
+            clock.measure { _ = PatternRecognizer.evaluate(snapshot) }
+        }.min()!
+        #expect(fastest < .milliseconds(500))
     }
 }

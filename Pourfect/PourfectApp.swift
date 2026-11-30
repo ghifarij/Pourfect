@@ -12,6 +12,7 @@ import SwiftUI
 @main
 struct PourfectApp: App {
     @State private var store: PracticeStore
+    @State private var router = AppRouter()
     @Environment(\.scenePhase) private var scenePhase
 
     init() {
@@ -31,11 +32,16 @@ struct PourfectApp: App {
         WindowGroup {
             ContentView()
                 .environment(store)
+                .environment(router)
                 .modelContainer(store.container)
         }
         .onChange(of: scenePhase, initial: true) { _, phase in
-            // Re-plan reminders whenever the app comes forward (a new day, a changed clock).
-            if phase == .active { Task { await store.refreshReminders() } }
+            // Coming forward may mean a new day or a changed clock: refresh the streak and
+            // re-plan reminders.
+            if phase == .active {
+                store.dayMayHaveChanged()
+                Task { await store.refreshReminders() }
+            }
         }
     }
 }

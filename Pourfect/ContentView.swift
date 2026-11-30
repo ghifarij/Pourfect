@@ -51,8 +51,7 @@ struct ContentView: View {
         }
         .task(watchForNewDay)
         #if DEBUG
-        // -startDrill heart: open straight into a drill, to check the guide in the Simulator
-        // until the Gallery starts drills.
+        // -startDrill heart: open straight into a drill, to check the guide in the Simulator.
         .task {
             if let name = UserDefaults.standard.string(forKey: "startDrill"),
                let pattern = Pattern(rawValue: name) {

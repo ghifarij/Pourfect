@@ -235,3 +235,44 @@ Each step gets its own branch and PR. Brand work (palette, icon) can run in para
   - Triggers are one-shot calendar triggers with no time zone (7 PM stays local after travel), interruption level `.active`. Identifiers are `pourfect.reminder.YYYY-MM-DD`; applying a plan replaces only those.
   - Copy: title "Pourfect", 7 neutral bodies rotating by day. A test bans "lose", "miss", "don't break", "shame", "lazy", "streak", "should", "hurry", "!" and similar.
 - **Settings defaults:** reminders off until onboarding turns them on, 7:00 PM, haptics on, sound on, cup in the **left** hand (most people pour with the right), onboarding not done. Stored in `UserDefaults`, injectable for tests.
+
+## 2026-11-30 — App shell and screens implementation choices
+
+- **Navigation:**
+  - `AppRouter` (in the environment) owns a `NavigationStack` path from Home (`.gallery`, `.settings`, both pushed with a back button) and the pour.
+  - The pour is a **full-screen cover**, not a push, so no bar or swipe-back gesture competes with the pouring finger.
+  - API: `startFreePour()`, `startDrill(_ pattern:)`, `endPour()`, `showGallery()`, `showSettings()`, `popToHome()`. Call `startDrill` with no sheet up (dismiss it first, e.g. from `onDismiss`).
+  - A drill opened from the Gallery leaves the Gallery underneath, so closing the pour returns there.
+- **Brand tokens:**
+  - Asset-catalog colours with light and dark variants: AccentColor (espresso brown), BrandBackground (warm milk paper / espresso night), BrandSurface, Crema, Espresso (title ink), Milk.
+  - `brandTitle()` applies the system serif, only to the app name and pattern titles. Everything else is SF Pro with Dynamic Type.
+  - `Brand.Motion` keeps the two shared animations.
+  - Reusable views: `EspressoCupView` (drawn cup, live tilt) and `ProgressRing`.
+- **Home:**
+  - Tapping the cup (or its Pour label) starts a free pour.
+  - The streak count sits top-left. Below the cup, the streak appears in plain words ("5-day streak", "Your first pour starts a streak", "Your next pour starts a new streak"), then "Poured today", rest days held, and quietly the longest run and days practised. No guilt wording.
+  - The paused-reminders note appears only when `showsRemindersPausedNote`, with a Turn On button.
+  - `PracticeStore.dayStamp` is bumped at `NSCalendarDayChanged` and when the scene becomes active, so the streak and reminder plan refresh at midnight without a new pour.
+- **Pour screen:**
+  - Shows only the cup, Close and Start over. The stats HUD, haptic–gyro probe and Set level are DEBUG-only behind a long-press on Start over (or `-pourDebugTools YES`).
+  - The DEBUG tilt pad stays, since the Simulator has no gyro.
+  - The `hapticsEnabled` setting drives `PourHaptics`.
+  - **The level hold is persisted** (`PracticeSettings.cupLevelReference`), set in onboarding or Settings and restored on every pour.
+  - **Cup hand is stored only.** The pour has no left/right asymmetry today (the cup is drawn top-down and the stream follows the finger), so applying it would change nothing visible. It is noted for later, e.g. if the handle or pitcher side ever shows.
+- **Result card:**
+  - The card is anchored at the bottom and centred under the cup, ignoring the iPhone Duo's right camera column. It is compact, so most of the pattern stays visible. At the largest text sizes it scrolls.
+  - Order: drill line, pattern title (serif), score + band, progress ring + line (or the mastery moment), one tip, then **Pour again** (largest, prominent) and an icon Save to Photos button with its status underneath.
+  - The mastery moment is a crema seal with a keyframe pop and ring, plus a success haptic when haptics are on. Under Reduce Motion it fades instead.
+  - Drill pours show "Drill: X". Drills never count toward mastery (see Practice data), so an unmastered drill target reads "X 0 / 3". Real drills come from mastered tiles and read "X · Mastered".
+- **Cup picture:**
+  - On pour end the cup is rendered offscreen to a 768 px PNG and stored with the pour (`record(..., image:)`).
+  - Save to Photos asks for **add-only** access on the first tap and never saves automatically. If refused, the card offers Open Settings.
+- **Drill guide:** a faint white outline with a light fill, built from the pattern's canonical shape (`DrillGuide.mask/image`), drawn over the liquid while pouring and hidden once the card shows. It never takes touches.
+- **Settings:**
+  - Exactly: Daily reminder + Time, Haptics, Sound (stored; sounds come later), Cup hand, Recalibrate tilt.
+  - Turning reminders on asks for permission and reverts to off if refused, with a footer link to the system settings.
+- **Onboarding (first launch only):**
+  1. Hold it like a cup: the live tilting cup from the real motion source, hand choice, and **Set level**, which saves the hold and advances.
+  2. Reminder: "Nudge me if I haven't poured by", 7:00 PM default, Turn On (`enableReminders()`) or Not Now.
+  - Either way it ends on Home with `hasCompletedOnboarding` set. No rating prompt.
+- **DEBUG launch arguments:** `-startDrill <pattern>` opens straight into a drill, to check the guide until the Gallery starts drills.

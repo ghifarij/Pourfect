@@ -13,7 +13,11 @@
   - Honest scores on the sim references: clean monk's head, heart, simple tulip 100; 3-layer tulip 93; 5-layer tulip 85; stacked hearts 80; winged heart 76. The rosetta (42) and swan (43) are recognized, but the sim can't draw them well yet. The ripple heart isn't recognized until the sim draws visible ripples. Muddy pours are unrecognized, 36–41.
   - Each pattern's structure must show in the foam (wing pockets, ripples, mirrored leaves, swan neck). Ragged blobs captured in the Simulator are regression fixtures.
   - Details are in DECISIONS "Recognition and scoring implementation choices".
-- 320 fast tests through the Xcode MCP: 317 pass, 3 expected failures (the ripple heart sim gap, marked `withKnownIssue`).
+- **Step 3 data and rules layer is built** on `feat/app-core`, stacked on the step 2 branch. No screens yet.
+  - `Pourfect/Practice/`: pure mastery, streak (earned rest days) and reminder-plan rules; SwiftData `PourEntry` in a versioned schema; `PracticeStore` (record a pour, progress, best pours, streak, reminder plan); `PracticeSettings` (UserDefaults); `ReminderScheduler` over a notification-center protocol.
+  - The prototype screen records every finished pour, and the result overlay shows mastery progress. Checked with a real Simulator pour: "Heart 95 Excellent, Heart 1 / 3" (`docs/prototype/result-progress.png`).
+  - Edge cases are in DECISIONS "Practice data and rules implementation choices".
+- 412 fast tests through the Xcode MCP: 409 pass, 3 expected failures (the ripple heart sim gap, marked `withKnownIssue`).
 
 ## Needs the author
 
@@ -30,5 +34,5 @@
 1. The author's device check on iPhone 15 (then XR), then tune the rosetta, swan wing and ripples to real input (the ripple heart can't be recognized until ripples show). Re-export the reference fixtures after sim changes (`-exportReferencePours YES`).
 2. The author squash-merges the step 1 PR, then the step 2 PR.
 3. Recalibrate recognition thresholds against real-finger pours if the device check shows misreads.
-4. Step 3: Home, Gallery, Settings, onboarding, streak, reminders.
+4. Step 3 screens on top of `PracticeStore`: Home (streak, paused-reminders note), Gallery (progress rings, best pour reveal, drills), Settings, onboarding (reminder permission via `enableReminders()`), and the full result card (save the cup image with `setImage`).
 5. Step 4: brand polish, then UI tests (only at the end).

@@ -210,3 +210,28 @@ Each step gets its own branch and PR. Brand work (palette, icon) can run in para
   - **Also weak:**
     - The 3-layer tulip is compact; it needs the log to tell it from a simple tulip.
     - The winged heart's wings only half separate from the heart (small brown pockets at the sides). That is enough to recognize it (76), with little margin.
+
+## 2026-11-30 — Practice data and rules implementation choices
+
+- **Where:** `Pourfect/Practice/`. Pure rules (`Mastery.swift`, `Streak.swift`, `ReminderPlan.swift`) take dates and a `Calendar` and never read the clock. `PracticeStore` stores and wires; `PracticeSettings` holds settings; `ReminderScheduler` talks to the notification center.
+- **Only pours are stored.** One SwiftData model, `PourEntry` (date, recognised pattern or nil, closest, confidence, score, breakdown, tip kind and text, drill flag and target, optional cup image in external storage), in a `VersionedSchema` V1 with an empty migration plan. Mastery, best pours and the streak are derived from the pours every time, so they can't drift. Enums are stored as raw strings; a pattern removed later reads back as unrecognised.
+- **Mastery:**
+  - A pour counts when it's a free pour, recognised, and scores ≥ 70. The mastered date is the date of the pour that reached the tier threshold. Later pours never unlock again.
+  - Best pour = the highest score of any pour of that pattern, free or a drill hit, any score. Ties keep the earliest. Unrecognised pours are never a best pour.
+  - **Drills never count toward mastery,** not even a hit on an unmastered pattern ("patterns unlock only through free pours on Home"). A drill that comes out as another pattern, or unrecognised, is a miss and counts for no pattern: not its pour count, not its best pour. It still keeps the streak.
+  - Result line: "Heart 2 / 3", "Heart 3 / 3 · Mastered" on the pour that masters it, "Heart · Mastered" afterwards, nothing for an unrecognised pour.
+- **Streak:**
+  - The streak is the number of **poured** days in the current run. A rest day keeps the run alive but doesn't add a day.
+  - Every **7th poured day of a run** (7, 14, 21…) earns one rest day if fewer than 2 are held. Rest-covered days don't count toward the 7, and a poured day while 2 are held earns nothing (no banked progress).
+  - A day that ended without a pour spends a held rest day automatically. A gap longer than what's held spends them day by day, as it would have in real time, then the run restarts at 0; the spent days stay listed as rest days.
+  - Today is still open: not having poured yet today never breaks or spends anything.
+  - Days are local days in the user's **current** calendar time zone, counted as plain day numbers, so DST (23- and 25-hour days) doesn't matter. Pours are stored as instants, so after travel a pour belongs to whichever local day it falls on now. Pours dated after today (clock moved back) are ignored until their day comes.
+- **Reminders:**
+  - The plan is the **next 7 reminders**, one a day at the set time, starting today unless the user already poured today or the time has passed (so it reaches 7 days out even when today is skipped).
+  - A reminder counts as **ignored** when it fired and its day ended with no pour on or after that day. 7 in a row pause reminders.
+  - While some are already ignored, only the remaining budget (7 − ignored) is planned, so no more than 7 can ever go unanswered, even if the app isn't opened.
+  - **The pause is sticky:** a pour resets the ignored count but doesn't resume paused reminders. Home shows the note (`settings.showsRemindersPausedNote`) until the user turns them back on (`resumeReminders()` or toggling them off and on), which also restarts the count.
+  - Fired reminders are only counted when notifications are allowed, so a denied permission never leads to a pause.
+  - Triggers are one-shot calendar triggers with no time zone (7 PM stays local after travel), interruption level `.active`. Identifiers are `pourfect.reminder.YYYY-MM-DD`; applying a plan replaces only those.
+  - Copy: title "Pourfect", 7 neutral bodies rotating by day. A test bans "lose", "miss", "don't break", "shame", "lazy", "streak", "should", "hurry", "!" and similar.
+- **Settings defaults:** reminders off until onboarding turns them on, 7:00 PM, haptics on, sound on, cup in the **left** hand (most people pour with the right), onboarding not done. Stored in `UserDefaults`, injectable for tests.

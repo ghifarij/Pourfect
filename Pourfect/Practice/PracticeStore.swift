@@ -181,6 +181,16 @@ final class PracticeStore {
         await refreshReminders()
     }
 
+    #if DEBUG
+    /// DEBUG (`-seedPractice YES`): stores a pour dated in the past, without touching
+    /// reminders. Never use it outside debug seeding.
+    func debugInsert(date: Date, result: PourResult, image: Data?) throws {
+        context.insert(PourEntry(date: date, result: result, image: image))
+        try context.save()
+        reload()
+    }
+    #endif
+
     // MARK: Private
 
     private func reload() {

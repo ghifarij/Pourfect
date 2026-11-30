@@ -24,8 +24,12 @@ struct PourfectApp: App {
             Logger(subsystem: "Pourfect", category: "Practice").error("Store failed to open: \(error)")
             container = try! PracticeStore.makeInMemoryContainer()
         }
-        _store = State(initialValue: PracticeStore(container: container, settings: PracticeSettings(),
-                                                   scheduler: ReminderScheduler()))
+        let store = PracticeStore(container: container, settings: PracticeSettings(), scheduler: ReminderScheduler())
+        #if DEBUG
+        // -seedPractice YES, -resetGalleryReveals YES (see PracticeDebugSeed).
+        PracticeDebugSeed.applyLaunchArguments(to: store)
+        #endif
+        _store = State(initialValue: store)
     }
 
     var body: some Scene {

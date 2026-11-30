@@ -276,3 +276,30 @@ Each step gets its own branch and PR. Brand work (palette, icon) can run in para
   2. Reminder: "Nudge me if I haven't poured by", 7:00 PM default, Turn On (`enableReminders()`) or Not Now.
   - Either way it ends on Home with `hasCompletedOnboarding` set. No rating prompt.
 - **DEBUG launch arguments:** `-startDrill <pattern>` opens straight into a drill, to check the guide until the Gallery starts drills.
+
+## 2026-11-30 — Gallery implementation choices
+
+- **Where:** `Pourfect/Gallery/`. Pure rules (`GalleryTile`, `GallerySection`, `GalleryReveal`, `GalleryLayout`, `GalleryText`, `GalleryCardModel`) are derived from `PatternProgress` and tested; views are thin.
+- **Grid:**
+  - All 10 patterns from the start, one section per tier: "Tier 1 · Beginner", "Tier 2 · Easy", "Tier 3 · Intermediate", "Tier 4 · Advanced", each with its rule quietly underneath ("3 good pours to master"). "Easy" is short for the ladder's Easy–Intermediate.
+  - Columns are adaptive from the measured width: tiles at least 150 pt wide (2 columns on an iPhone, more on wide windows), 280 pt at accessibility text sizes (1 column on an iPhone). The cup is capped at 220 pt so a single column stays tile-sized.
+  - Every tile is the brand cup (`EspressoCupView`) with something laid into the liquid, so all states read as the same object.
+- **Tile states:**
+  - **Locked** (no pour of it): the canonical shape as a dark silhouette on the crema, caption "Locked".
+  - **Started** (at least one pour, not mastered): the silhouette plus a crema progress ring around the saucer and "2 / 5". A pour below Good starts it at "0 / 5".
+  - **Mastered:** your best pour (the stored PNG, scaled so its liquid fills the cup's), the name and a crema seal with the date ("30 Nov"; the year only when it isn't this year).
+  - **No stored picture** (older pours): the canonical shape in milk colour; the detail card says "No picture was kept of this pour." and offers no Share.
+  - Silhouettes come from `PatternSilhouette` (filled canonical shape, same cup space as `DrillGuide`), built off the main actor and cached for the session.
+- **Reveal:**
+  - A mastered pattern not yet in `PracticeSettings.revealedPatterns` (UserDefaults) shows its silhouette with the ring one pour short. When its tile appears and its picture has loaded, the ring closes (0.55 s), then the silhouette blurs into your pour and the caption fades to the date (0.9 s). Marking it revealed is the state change that drives the crossfade, so it plays exactly once per pattern.
+  - It runs per tile on appear, so a pattern lower in the grid reveals when you scroll to it, not offscreen.
+  - Reduce Motion: no ring, no blur, a 0.6 s crossfade. No sound, no haptic, no confetti.
+- **Tap and long-press:**
+  - Mastered tile → detail card (sheet): picture full size, name, "Mastered on 30 November 2026", best score and pour count, **Practice** (prominent) and **Share**.
+  - Practice closes the card and starts the drill from the sheet's `onDismiss`, because the pour cover can't present over a sheet. Close returns to the Gallery.
+  - Share is a `ShareLink` with the PNG as a `Transferable` (`PourPicture`, "Heart.png"); the system sheet offers Save Image.
+  - Long-press a mastered tile → Practice / Save to Photos / Share. Save to Photos reuses `CupPhotoSaver` (add-only access, asked on first use) and shows a short self-dismissing note ("Saved to Photos.", or a Settings link when refused), with a success haptic when haptics are on. Nothing saves automatically.
+  - Locked or started tile → "how to pour it" card: the cup with the faint drill-guide outline, tier and threshold, "2 of 5 good pours so far" once there is one, the numbered moves from `Pattern.howToPour`, and one line on how patterns unlock. No target pour and no Practice button.
+  - Cards close with the system close button on iOS 26+, "Done" before.
+- **VoiceOver:** each tile is one button labelled "Heart, mastered on 30 November, best score 96", "Rosetta, locked, 2 of 5 good pours" or "Basic swan, locked", with a hint for what tapping shows. Section headers are headers; steps read "Step 1: …".
+- **DEBUG launch arguments:** `-seedPractice YES` fills an **empty** store with Heart and Monk's head mastered (stand-in pictures: the canonical shape in milk, framed like a real cup picture), Ripple heart mastered without a picture, Rosetta at 2 / 5 plus a Fair pour, and one unrecognised pour, and marks onboarding done. `-resetGalleryReveals YES` plays every reveal again.

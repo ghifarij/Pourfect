@@ -10,6 +10,7 @@
 
 import Foundation
 import Observation
+import simd
 
 nonisolated enum CupHand: String, Sendable, CaseIterable, Identifiable {
     case left, right
@@ -27,6 +28,7 @@ final class PracticeSettings {
         static let soundEnabled = "settings.soundEnabled"
         static let cupHand = "settings.cupHand"
         static let onboardingComplete = "settings.hasCompletedOnboarding"
+        static let cupLevelReference = "settings.cupLevelReference"
         static let remindersPaused = "reminders.paused"
         static let remindersResumedAt = "reminders.resumedAt"
         static let scheduledReminders = "reminders.scheduledFireDates"
@@ -65,6 +67,23 @@ final class PracticeSettings {
         didSet { defaults.set(hasCompletedOnboarding, forKey: Key.onboardingComplete) }
     }
 
+    /// Device-frame gravity of the hold the user set as level (onboarding's **Set level**,
+    /// Settings' **Recalibrate tilt**). nil until it's set, which means "phone flat".
+    var cupLevelReference: SIMD3<Float>? {
+        didSet {
+            if let reference = cupLevelReference {
+                defaults.set([reference.x, reference.y, reference.z].map(Double.init), forKey: Key.cupLevelReference)
+            } else {
+                defaults.removeObject(forKey: Key.cupLevelReference)
+            }
+        }
+    }
+
+    /// The saved level hold, ready for a motion source.
+    var cupLevelCalibration: CupLevelCalibration {
+        cupLevelReference.map(CupLevelCalibration.init(reference:)) ?? .identity
+    }
+
     /// Set by `PracticeStore` after 7 ignored reminders. Home shows a note while this is true
     /// and reminders are enabled.
     private(set) var remindersPaused: Bool {
@@ -91,6 +110,11 @@ final class PracticeSettings {
         // Most people pour with their right hand, so the left holds the cup.
         cupHand = defaults.string(forKey: Key.cupHand).flatMap(CupHand.init(rawValue:)) ?? .left
         hasCompletedOnboarding = defaults.bool(forKey: Key.onboardingComplete)
+        if let stored = defaults.array(forKey: Key.cupLevelReference) as? [Double], stored.count == 3 {
+            cupLevelReference = SIMD3(Float(stored[0]), Float(stored[1]), Float(stored[2]))
+        } else {
+            cupLevelReference = nil
+        }
         remindersPaused = defaults.bool(forKey: Key.remindersPaused)
         remindersResumedAt = defaults.object(forKey: Key.remindersResumedAt) as? Date
         scheduledReminderDates = defaults.array(forKey: Key.scheduledReminders) as? [Date] ?? []

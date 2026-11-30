@@ -27,6 +27,10 @@ final class PracticeStore {
     /// Every finished pour, oldest first.
     private(set) var pours: [PourRecord] = []
 
+    /// Bumped by `dayMayHaveChanged()`. Day-dependent queries read it, so views showing them
+    /// update at midnight and when the app comes back, even with no new pour.
+    private var dayStamp = 0
+
     /// The reminder refresh started by the last `record` call, so tests (or a caller that
     /// cares) can wait for it.
     @ObservationIgnored private(set) var reminderRefresh: Task<Void, Never>?
@@ -109,12 +113,19 @@ final class PracticeStore {
     }
 
     var streak: StreakSummary {
-        StreakRules.summary(pourDates: pours.map(\.date), now: now(), calendar: calendar())
+        _ = dayStamp
+        return StreakRules.summary(pourDates: pours.map(\.date), now: now(), calendar: calendar())
     }
 
     var reminderPlan: ReminderPlan {
-        ReminderPlanner.plan(settings: settings.reminderSettings, now: now(), calendar: calendar(),
+        _ = dayStamp
+        return ReminderPlanner.plan(settings: settings.reminderSettings, now: now(), calendar: calendar(),
                              lastPour: pours.map(\.date).max(), firedReminders: settings.scheduledReminderDates)
+    }
+
+    /// Call at midnight and when the app becomes active: views showing the streak re-read it.
+    func dayMayHaveChanged() {
+        dayStamp &+= 1
     }
 
     // MARK: Reminders
@@ -144,6 +155,30 @@ final class PracticeStore {
         if granted { settings.remindersEnabled = true }
         await refreshReminders()
         return granted
+    }
+
+    /// Settings' reminder switch. Turning it on asks for permission first; if iOS says no,
+    /// reminders stay off. Returns whether reminders are on afterwards.
+    @discardableResult
+    func setRemindersEnabled(_ enabled: Bool) async -> Bool {
+        guard enabled else {
+            settings.remindersEnabled = false
+            await refreshReminders()
+            return false
+        }
+        return await enableReminders()
+    }
+
+    /// A new reminder time from Settings: re-plans the pending reminders.
+    func setReminderTime(_ time: ReminderTime) async {
+        settings.reminderTime = time
+        await refreshReminders()
+    }
+
+    /// Home's "reminders paused" note: turns them back on and re-plans.
+    func resumeReminders() async {
+        settings.resumeReminders()
+        await refreshReminders()
     }
 
     // MARK: Private

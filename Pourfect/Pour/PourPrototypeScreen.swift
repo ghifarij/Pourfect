@@ -19,9 +19,12 @@ struct PourPrototypeScreen: View {
     @State private var fingertip: CGPoint?
     @State private var showsHUD = true
     @State private var result: PourResult?
+    /// "Heart 2 / 3" for the pour just recorded, or nil when it counts for no pattern.
+    @State private var progressLine: String?
     /// Bumped by every reset, so a recognition still running for an old cup is dropped.
     @State private var cupGeneration = 0
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(PracticeStore.self) private var store: PracticeStore?
     #if DEBUG
     @State private var probe = HapticGyroProbe()
     #endif
@@ -76,7 +79,7 @@ struct PourPrototypeScreen: View {
                 #endif
 
                 if let result {
-                    PourResultOverlay(result: result, pourAgain: resetCup)
+                    PourResultOverlay(result: result, progressLine: progressLine, pourAgain: resetCup)
                         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
                         .padding(.bottom, 40)
                         .transition(reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
@@ -126,6 +129,7 @@ struct PourPrototypeScreen: View {
     private func resetCup() {
         cupGeneration += 1
         result = nil
+        progressLine = nil
         session.reset()
         simulation?.reset()
     }
@@ -155,7 +159,18 @@ struct PourPrototypeScreen: View {
                 PatternRecognizer.evaluate(snapshot, log: log)
             }.value
             guard generation == cupGeneration else { return }
+            progressLine = recordPour(evaluated)
             result = evaluated
+        }
+    }
+
+    /// Saves the finished pour (streak, mastery) and returns its progress line.
+    private func recordPour(_ result: PourResult) -> String? {
+        guard let store else { return nil }
+        do {
+            return try store.record(result).progressLine
+        } catch {
+            return nil
         }
     }
 

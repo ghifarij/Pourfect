@@ -3,13 +3,15 @@
 //  Pourfect
 //
 //  Minimal result shown when a pour ends: the pattern (or "Unrecognized — closest to X"),
-//  the score, one tip, and Pour again. The full result card comes in step 3.
+//  the score, mastery progress, one tip, and Pour again. The full result card comes in step 3.
 //
 
 import SwiftUI
 
 struct PourResultOverlay: View {
     let result: PourResult
+    /// "Heart 2 / 3" or "Heart 3 / 3 · Mastered"; nil when the pour counts for no pattern.
+    var progressLine: String? = nil
     let pourAgain: () -> Void
 
     var body: some View {
@@ -26,6 +28,13 @@ struct PourResultOverlay: View {
                         .monospacedDigit()
                     Text(result.band.title)
                         .font(.headline)
+                        .foregroundStyle(.secondary)
+                }
+
+                if let progressLine {
+                    Text(progressLine)
+                        .font(.subheadline.weight(.semibold))
+                        .monospacedDigit()
                         .foregroundStyle(.secondary)
                 }
 
@@ -53,7 +62,8 @@ struct PourResultOverlay: View {
     }
 
     private var accessibilitySummary: String {
-        "\(result.title). Score \(result.score), \(result.band.title). Tip: \(result.tip.text)"
+        let progress = progressLine.map { " \($0)." } ?? ""
+        return "\(result.title). Score \(result.score), \(result.band.title).\(progress) Tip: \(result.tip.text)"
     }
 }
 
@@ -66,6 +76,7 @@ struct PourResultOverlay: View {
                 breakdown: ScoreBreakdown(shape: 0.8, symmetry: 0.9, centering: 0.7, size: 1, definition: 1),
                 tip: PourTip(.aimLeft)
             ),
+            progressLine: "Heart 2 / 3",
             pourAgain: {}
         )
     }

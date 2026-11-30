@@ -32,6 +32,7 @@ final class PracticeSettings {
         static let remindersPaused = "reminders.paused"
         static let remindersResumedAt = "reminders.resumedAt"
         static let scheduledReminders = "reminders.scheduledFireDates"
+        static let revealedPatterns = "gallery.revealedPatterns"
     }
 
     @ObservationIgnored private let defaults: UserDefaults
@@ -99,6 +100,12 @@ final class PracticeSettings {
         didSet { defaults.set(scheduledReminderDates, forKey: Key.scheduledReminders) }
     }
 
+    /// Mastered patterns whose gallery reveal has played (DECISIONS "Gallery = locked
+    /// silhouettes, your own best pour revealed"): it plays once per pattern.
+    private(set) var revealedPatterns: Set<Pattern> {
+        didSet { defaults.set(revealedPatterns.map(\.rawValue).sorted(), forKey: Key.revealedPatterns) }
+    }
+
     init(defaults: UserDefaults = .standard, now: @escaping () -> Date = Date.init) {
         self.defaults = defaults
         self.now = now
@@ -118,6 +125,8 @@ final class PracticeSettings {
         remindersPaused = defaults.bool(forKey: Key.remindersPaused)
         remindersResumedAt = defaults.object(forKey: Key.remindersResumedAt) as? Date
         scheduledReminderDates = defaults.array(forKey: Key.scheduledReminders) as? [Date] ?? []
+        // A pattern removed from the catalog later is simply dropped.
+        revealedPatterns = Set((defaults.stringArray(forKey: Key.revealedPatterns) ?? []).compactMap(Pattern.init(rawValue:)))
     }
 
     /// Reminders are on but paused after 7 ignored: Home shows the note.
@@ -136,6 +145,18 @@ final class PracticeSettings {
         ReminderSettings(isEnabled: remindersEnabled, time: reminderTime,
                          isPaused: remindersPaused, resumedAt: remindersResumedAt)
     }
+
+    /// The gallery played `pattern`'s reveal; it won't play again.
+    func markRevealed(_ pattern: Pattern) {
+        if revealedPatterns.contains(pattern) == false { revealedPatterns.insert(pattern) }
+    }
+
+    #if DEBUG
+    /// DEBUG (`-resetGalleryReveals YES`): play every reveal again.
+    func forgetReveals() {
+        revealedPatterns = []
+    }
+    #endif
 
     // MARK: Bookkeeping, written by PracticeStore
 

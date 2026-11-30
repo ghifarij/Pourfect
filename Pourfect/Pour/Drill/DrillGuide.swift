@@ -45,7 +45,12 @@ nonisolated enum DrillGuide {
 
     /// The mask as a white image with alpha, for template rendering.
     static func image(for pattern: Pattern, side: Int) -> CGImage? {
-        let mask = mask(for: pattern, side: side)
+        whiteImage(mask: mask(for: pattern, side: side), side: side)
+    }
+
+    /// Any `side` × `side` coverage mask as a white image with alpha (also the gallery's
+    /// silhouettes).
+    static func whiteImage(mask: [UInt8], side: Int) -> CGImage? {
         var rgba = [UInt8](repeating: 0, count: side * side * 4)
         for i in 0..<(side * side) {
             let a = mask[i]
@@ -62,7 +67,7 @@ nonisolated enum DrillGuide {
                        provider: provider, decode: nil, shouldInterpolate: true, intent: .defaultIntent)
     }
 
-    private static func smoothstep(_ a: Float, _ b: Float, _ x: Float) -> Float {
+    static func smoothstep(_ a: Float, _ b: Float, _ x: Float) -> Float {
         let t = min(max((x - a) / (b - a), 0), 1)
         return t * t * (3 - 2 * t)
     }

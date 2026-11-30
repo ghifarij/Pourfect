@@ -13,16 +13,22 @@ protocol CupMotionSource: AnyObject {
     func stop()
     /// Treat the way the phone is held right now as a level cup.
     func calibrateLevel()
+    /// The level hold in use. Settable so a saved calibration can be restored; read it after
+    /// `calibrateLevel()` to save one.
+    var calibration: CupLevelCalibration { get set }
 }
 
 enum CupMotionSources {
     /// Core Motion on a device. In a DEBUG Simulator build, the on-screen tilt pad,
     /// because the Simulator has no motion sensors.
-    static func makeDefault(tuning: PourTuning = .standard) -> any CupMotionSource {
+    static func makeDefault(calibration: CupLevelCalibration = .identity,
+                            tuning: PourTuning = .standard) -> any CupMotionSource {
         #if DEBUG && targetEnvironment(simulator)
-        DebugTiltSource(tuning: tuning)
+        let source: any CupMotionSource = DebugTiltSource(tuning: tuning)
         #else
-        CoreMotionCupSource(tuning: tuning)
+        let source: any CupMotionSource = CoreMotionCupSource(tuning: tuning)
         #endif
+        source.calibration = calibration
+        return source
     }
 }

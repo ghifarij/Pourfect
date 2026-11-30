@@ -159,3 +159,147 @@ Each step gets its own branch and PR. Brand work (palette, icon) can run in para
 - **Shaders are compiled at runtime with `mathMode = .safe`** so results are deterministic. They can move to a `.metal` file once `MTL_FAST_MATH` is set to NO.
 - **The foam catch haptic fires once per pour.** The landing point is kept inside 0.97 of the rim.
 - **In the Simulator, a sticky tilt pad stands in for motion.** The Simulator has only one pointer, and you need it to pour.
+
+## 2026-11-30 — Recognition and scoring implementation choices
+
+- **Pattern catalog (`Recognition/Pattern.swift`):** the 10 version 1 patterns in 4 tiers, with mastery thresholds 3/5/7/10, display names and short how-to-pour moves.
+- **Input is the visible foam.** The final foam snapshot is resampled to a fixed grid (64² for template fits, 128² for shape features) and turned into whiteness with the renderer's opacity curve, so recognition sees what the user sees. The wall band (r > 0.95) is ignored. Results don't depend on the device's material resolution.
+- **Two kinds of evidence:**
+  1. A soft-IoU fit against canonical shapes. The shapes are drawn with a small SDF language, not taken from the simulation, so a better sim can only score better. The fit search starts at moment alignment, then tries rotation ±24°, scale ±12% and offset ±0.06. Only the swan may be mirrored.
+  2. Shape features measured along the art's best symmetry axis: symmetry (faint haze below 0.15 whiteness is ignored), tip width, cleft, lobes, neck, outline indents, layer lines, wrap, side pockets, side band, tail, taper, haze texture, components.
+  - Per-pattern rules turn the features into a structure score.
+  - **Evidence** = 0.45·IoU term + 0.55·structure.
+- **Each pattern's defining structure must be visible in the foam.** Edge texture or the gesture log can't stand in for it:
+  - **Winged heart:** brown pockets between wing bands and the heart on *both* sides (side pockets ≥ 0.007 cup radii², soft from 0.003).
+  - **Ripple heart:** visible ripple lines (layer lines ≥ 1.5, soft from 0.5).
+  - **Rosetta:** leaves mirrored about the stem (symmetry ≥ 0.87, soft from 0.82).
+  - **Swan:** a neck, i.e. a thin band split from the wing by brown along at least 15% of the height (soft from 8%).
+  - **Why:** real Simulator pours that read wrongly before this change, a ragged blob after a wiggle ("Winged heart" 54) and a lumpy heart-shaped blob ("Ripple heart" 74, Good). Both are now regression fixtures (`captured-*.pfoam`), alongside scripted `ragged` variants.
+- **The gesture log only nudges.** Each pattern gets a bounded ±0.15 for how well the log agrees with it: pauses for tulips, wiggle for ripple/rosetta, wiggle-then-push for the winged heart. It never turns a clear shape into another pattern; tests check this. It does decide near-ties such as heart vs. ripple heart, or a tulip whose thin layer lines are borderline.
+- **Unrecognized** means the chosen pattern's evidence is below 0.55, or white coverage is outside 3–70% of the cup (nothing poured, or a flood). It shows as "Unrecognized — closest to X".
+- **Score 0–100** = round(100 × weighted sum). No curve, no floor, no nudge.
+
+  | Component | Weight | 0 at → 1 at |
+  |---|---|---|
+  | Shape | 0.35 | canonical-fit IoU 0.45 → 0.85; 0 when unrecognized |
+  | Symmetry | 0.15 | 0.75 → 0.97 (for the swan, its fit) |
+  | Centering | 0.20 | centroid 0.35 → 0.10 cup radii from centre |
+  | Size | 0.15 | half-span 0.30 → 0.50, falling off past 0.82 |
+  | Definition | 0.15 | crisp-edge share 0.55 → 0.95, × contrast (falls as coverage goes 55% → 80%) |
+
+- **Bands:** Excellent 90–100, Good 70–89, Fair 40–69, Early 0–39. Only a recognized pour scoring 70 or more counts toward mastery.
+- **Exactly one tip** for the biggest weighted shortfall. Ties go in the order shape, definition, size, centering, symmetry. Special cases:
+  - no art → start low;
+  - flood → keep the pour inside;
+  - a hazy, unrecognized pour → float sooner (crisp foam comes first).
+  - Shape tips are pattern-specific and use the log (add a cut, quicker cut, pause between layers, even wiggle, wings then heart, …).
+  - All tips use fixed, neutral wording. A test bans near-miss and blame phrases.
+- **Real pours for calibration:** in DEBUG, each ended pour is saved as `Documents/last-pour.pfoam` (fixture format), so device or Simulator pours can be pulled and added as fixtures.
+- **Pour end:**
+  - The pour ends when the finger lifts after a cut-through, or when the cup is full (`PourEndDetector`, exposed as `PourSession.endReason`). A lift without a cut is a pause.
+  - After the end, the stream stays off until reset.
+  - Reset never produces a result. A recognition still running for a reset cup is dropped.
+- **Cost:** about 5–10 ms per pour in a release build on a Mac. Hot loops use scalar math on raw buffers, so a Debug build stays at about 40 ms. Recognition runs in a detached task off the main actor.
+- **Reference pours:**
+  - Scripted pours for all 10 patterns run headless through the real simulation (DEBUG `-exportReferencePours YES`). They are stored as 128² fixtures in `PourfectTests/Fixtures/ReferencePours` and shown in `docs/prototype/reference-pours*.png`.
+  - Sim physics were not retuned.
+- **Simulation gaps:**
+  - **Rosetta:** reads as a fan with curls at the base (recognized, 42).
+  - **Swan:** the wing is a solid mass, not separate leaves (recognized, 43).
+  - **Ripple heart: not recognized yet.** The sim draws no visible ripples, and ripples must show to count; its reference reads "Unrecognized — closest to Ripple heart" (65). Tests mark it as a known issue.
+  - **Also weak:**
+    - The 3-layer tulip is compact; it needs the log to tell it from a simple tulip.
+    - The winged heart's wings only half separate from the heart (small brown pockets at the sides). That is enough to recognize it (76), with little margin.
+
+## 2026-11-30 — Practice data and rules implementation choices
+
+- **Where:** `Pourfect/Practice/`. Pure rules (`Mastery.swift`, `Streak.swift`, `ReminderPlan.swift`) take dates and a `Calendar` and never read the clock. `PracticeStore` stores and wires; `PracticeSettings` holds settings; `ReminderScheduler` talks to the notification center.
+- **Only pours are stored.** One SwiftData model, `PourEntry` (date, recognised pattern or nil, closest, confidence, score, breakdown, tip kind and text, drill flag and target, optional cup image in external storage), in a `VersionedSchema` V1 with an empty migration plan. Mastery, best pours and the streak are derived from the pours every time, so they can't drift. Enums are stored as raw strings; a pattern removed later reads back as unrecognised.
+- **Mastery:**
+  - A pour counts when it's a free pour, recognised, and scores ≥ 70. The mastered date is the date of the pour that reached the tier threshold. Later pours never unlock again.
+  - Best pour = the highest score of any pour of that pattern, free or a drill hit, any score. Ties keep the earliest. Unrecognised pours are never a best pour.
+  - **Drills never count toward mastery,** not even a hit on an unmastered pattern ("patterns unlock only through free pours on Home"). A drill that comes out as another pattern, or unrecognised, is a miss and counts for no pattern: not its pour count, not its best pour. It still keeps the streak.
+  - Result line: "Heart 2 / 3", "Heart 3 / 3 · Mastered" on the pour that masters it, "Heart · Mastered" afterwards, nothing for an unrecognised pour.
+- **Streak:**
+  - The streak is the number of **poured** days in the current run. A rest day keeps the run alive but doesn't add a day.
+  - Every **7th poured day of a run** (7, 14, 21…) earns one rest day if fewer than 2 are held. Rest-covered days don't count toward the 7, and a poured day while 2 are held earns nothing (no banked progress).
+  - A day that ended without a pour spends a held rest day automatically. A gap longer than what's held spends them day by day, as it would have in real time, then the run restarts at 0; the spent days stay listed as rest days.
+  - Today is still open: not having poured yet today never breaks or spends anything.
+  - Days are local days in the user's **current** calendar time zone, counted as plain day numbers, so DST (23- and 25-hour days) doesn't matter. Pours are stored as instants, so after travel a pour belongs to whichever local day it falls on now. Pours dated after today (clock moved back) are ignored until their day comes.
+- **Reminders:**
+  - The plan is the **next 7 reminders**, one a day at the set time, starting today unless the user already poured today or the time has passed (so it reaches 7 days out even when today is skipped).
+  - A reminder counts as **ignored** when it fired and its day ended with no pour on or after that day. 7 in a row pause reminders.
+  - While some are already ignored, only the remaining budget (7 − ignored) is planned, so no more than 7 can ever go unanswered, even if the app isn't opened.
+  - **The pause is sticky:** a pour resets the ignored count but doesn't resume paused reminders. Home shows the note (`settings.showsRemindersPausedNote`) until the user turns them back on (`resumeReminders()` or toggling them off and on), which also restarts the count.
+  - Fired reminders are only counted when notifications are allowed, so a denied permission never leads to a pause.
+  - Triggers are one-shot calendar triggers with no time zone (7 PM stays local after travel), interruption level `.active`. Identifiers are `pourfect.reminder.YYYY-MM-DD`; applying a plan replaces only those.
+  - Copy: title "Pourfect", 7 neutral bodies rotating by day. A test bans "lose", "miss", "don't break", "shame", "lazy", "streak", "should", "hurry", "!" and similar.
+- **Settings defaults:** reminders off until onboarding turns them on, 7:00 PM, haptics on, sound on, cup in the **left** hand (most people pour with the right), onboarding not done. Stored in `UserDefaults`, injectable for tests.
+
+## 2026-11-30 — App shell and screens implementation choices
+
+- **Navigation:**
+  - `AppRouter` (in the environment) owns a `NavigationStack` path from Home (`.gallery`, `.settings`, both pushed with a back button) and the pour.
+  - The pour is a **full-screen cover**, not a push, so no bar or swipe-back gesture competes with the pouring finger.
+  - API: `startFreePour()`, `startDrill(_ pattern:)`, `endPour()`, `showGallery()`, `showSettings()`, `popToHome()`. Call `startDrill` with no sheet up (dismiss it first, e.g. from `onDismiss`).
+  - A drill opened from the Gallery leaves the Gallery underneath, so closing the pour returns there.
+- **Brand tokens:**
+  - Asset-catalog colours with light and dark variants: AccentColor (espresso brown), BrandBackground (warm milk paper / espresso night), BrandSurface, Crema, Espresso (title ink), Milk.
+  - `brandTitle()` applies the system serif, only to the app name and pattern titles. Everything else is SF Pro with Dynamic Type.
+  - `Brand.Motion` keeps the two shared animations.
+  - Reusable views: `EspressoCupView` (drawn cup, live tilt) and `ProgressRing`.
+- **Home:**
+  - Tapping the cup (or its Pour label) starts a free pour.
+  - The streak count sits top-left. Below the cup, the streak appears in plain words ("5-day streak", "Your first pour starts a streak", "Your next pour starts a new streak"), then "Poured today", rest days held, and quietly the longest run and days practised. No guilt wording.
+  - The paused-reminders note appears only when `showsRemindersPausedNote`, with a Turn On button.
+  - `PracticeStore.dayStamp` is bumped at `NSCalendarDayChanged` and when the scene becomes active, so the streak and reminder plan refresh at midnight without a new pour.
+- **Pour screen:**
+  - Shows only the cup, Close and Start over. The stats HUD, haptic–gyro probe and Set level are DEBUG-only behind a long-press on Start over (or `-pourDebugTools YES`).
+  - The DEBUG tilt pad stays, since the Simulator has no gyro.
+  - The `hapticsEnabled` setting drives `PourHaptics`.
+  - **The level hold is persisted** (`PracticeSettings.cupLevelReference`), set in onboarding or Settings and restored on every pour.
+  - **Cup hand is stored only.** The pour has no left/right asymmetry today (the cup is drawn top-down and the stream follows the finger), so applying it would change nothing visible. It is noted for later, e.g. if the handle or pitcher side ever shows.
+- **Result card:**
+  - The card is anchored at the bottom and centred under the cup, ignoring the iPhone Duo's right camera column. It is compact, so most of the pattern stays visible. At the largest text sizes it scrolls.
+  - Order: drill line, pattern title (serif), score + band, progress ring + line (or the mastery moment), one tip, then **Pour again** (largest, prominent) and an icon Save to Photos button with its status underneath.
+  - The mastery moment is a crema seal with a keyframe pop and ring, plus a success haptic when haptics are on. Under Reduce Motion it fades instead.
+  - Drill pours show "Drill: X". Drills never count toward mastery (see Practice data), so an unmastered drill target reads "X 0 / 3". Real drills come from mastered tiles and read "X · Mastered".
+- **Cup picture:**
+  - On pour end the cup is rendered offscreen to a 768 px PNG and stored with the pour (`record(..., image:)`).
+  - Save to Photos asks for **add-only** access on the first tap and never saves automatically. If refused, the card offers Open Settings.
+- **Drill guide:** a faint white outline with a light fill, built from the pattern's canonical shape (`DrillGuide.mask/image`), drawn over the liquid while pouring and hidden once the card shows. It never takes touches.
+- **Settings:**
+  - Exactly: Daily reminder + Time, Haptics, Sound (stored; sounds come later), Cup hand, Recalibrate tilt.
+  - Turning reminders on asks for permission and reverts to off if refused, with a footer link to the system settings.
+- **Onboarding (first launch only):**
+  1. Hold it like a cup: the live tilting cup from the real motion source, hand choice, and **Set level**, which saves the hold and advances.
+  2. Reminder: "Nudge me if I haven't poured by", 7:00 PM default, Turn On (`enableReminders()`) or Not Now.
+  - Either way it ends on Home with `hasCompletedOnboarding` set. No rating prompt.
+- **DEBUG launch arguments:** `-startDrill <pattern>` opens straight into a drill, to check the guide until the Gallery starts drills.
+
+## 2026-11-30 — Gallery implementation choices
+
+- **Where:** `Pourfect/Gallery/`. Pure rules (`GalleryTile`, `GallerySection`, `GalleryReveal`, `GalleryLayout`, `GalleryText`, `GalleryCardModel`) are derived from `PatternProgress` and tested; views are thin.
+- **Grid:**
+  - All 10 patterns from the start, one section per tier: "Tier 1 · Beginner", "Tier 2 · Easy", "Tier 3 · Intermediate", "Tier 4 · Advanced", each with its rule quietly underneath ("3 good pours to master"). "Easy" is short for the ladder's Easy–Intermediate.
+  - Columns are adaptive from the measured width: tiles at least 150 pt wide (2 columns on an iPhone, more on wide windows), 280 pt at accessibility text sizes (1 column on an iPhone). The cup is capped at 220 pt so a single column stays tile-sized.
+  - Every tile is the brand cup (`EspressoCupView`) with something laid into the liquid, so all states read as the same object.
+- **Tile states:**
+  - **Locked** (no pour of it): the canonical shape as a dark silhouette on the crema, caption "Locked".
+  - **Started** (at least one pour, not mastered): the silhouette plus a crema progress ring around the saucer and "2 / 5". A pour below Good starts it at "0 / 5".
+  - **Mastered:** your best pour (the stored PNG, scaled so its liquid fills the cup's), the name and a crema seal with the date ("30 Nov"; the year only when it isn't this year).
+  - **No stored picture** (older pours): the canonical shape in milk colour; the detail card says "No picture was kept of this pour." and offers no Share.
+  - Silhouettes come from `PatternSilhouette` (filled canonical shape, same cup space as `DrillGuide`), built off the main actor and cached for the session.
+- **Reveal:**
+  - A mastered pattern not yet in `PracticeSettings.revealedPatterns` (UserDefaults) shows its silhouette with the ring one pour short. When its tile appears and its picture has loaded, the ring closes (0.55 s), then the silhouette blurs into your pour and the caption fades to the date (0.9 s). Marking it revealed is the state change that drives the crossfade, so it plays exactly once per pattern.
+  - It runs per tile on appear, so a pattern lower in the grid reveals when you scroll to it, not offscreen.
+  - Reduce Motion: no ring, no blur, a 0.6 s crossfade. No sound, no haptic, no confetti.
+- **Tap and long-press:**
+  - Mastered tile → detail card (sheet): picture full size, name, "Mastered on 30 November 2026", best score and pour count, **Practice** (prominent) and **Share**.
+  - Practice closes the card and starts the drill from the sheet's `onDismiss`, because the pour cover can't present over a sheet. Close returns to the Gallery.
+  - Share is a `ShareLink` with the PNG as a `Transferable` (`PourPicture`, "Heart.png"); the system sheet offers Save Image.
+  - Long-press a mastered tile → Practice / Save to Photos / Share. Save to Photos reuses `CupPhotoSaver` (add-only access, asked on first use) and shows a short self-dismissing note ("Saved to Photos.", or a Settings link when refused), with a success haptic when haptics are on. Nothing saves automatically.
+  - Locked or started tile → "how to pour it" card: the cup with the faint drill-guide outline, tier and threshold, "2 of 5 good pours so far" once there is one, the numbered moves from `Pattern.howToPour`, and one line on how patterns unlock. No target pour and no Practice button.
+  - Cards close with the system close button on iOS 26+, "Done" before.
+- **VoiceOver:** each tile is one button labelled "Heart, mastered on 30 November, best score 96", "Rosetta, locked, 2 of 5 good pours" or "Basic swan, locked", with a hint for what tapping shows. Section headers are headers; steps read "Step 1: …".
+- **DEBUG launch arguments:** `-seedPractice YES` fills an **empty** store with Heart and Monk's head mastered (stand-in pictures: the canonical shape in milk, framed like a real cup picture), Ripple heart mastered without a picture, Rosetta at 2 / 5 plus a Fair pour, and one unrecognised pour, and marks onboarding done. `-resetGalleryReveals YES` plays every reveal again.

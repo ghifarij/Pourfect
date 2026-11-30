@@ -7,7 +7,28 @@
   - **Simulation half (done, first pass):** a 2.5D Metal surface solver (256² velocity, 1024²/512² materials), a modal bulk/tilt model, and rendering of crema, foam, the ceramic cup, specular highlights and the meniscus. Scripted monk's head, heart and rosetta pours. Screenshots are in `docs/prototype/`.
   - **Integration (done):** `PourPrototypeScreen` is the app's root for now. A real finger pour in the Simulator works end to end: fill rises, the pitcher drops, foam blooms, and a fast swipe makes a heart.
   - **Realism pass (first round done):** the crema is calm and even (hazelnut with fine flecks, a darker ring at the wall). The heart is clean. The rosetta folds real leaves out of the sweep, but it still reads as a wing or fan: the lower trunk is swept away, it's too small, and the cut leaves two curls at the base. Further rosetta tuning waits for real finger input from the device check.
-- All 152 fast tests pass through the Xcode MCP.
+- **Step 2 (recognition and scoring) is built** on `feat/recognition-scoring`, stacked on the step 1 branch. No PR yet.
+  - Pattern catalog (10 patterns, tiers, thresholds), a pure recognizer and scorer (`Pourfect/Recognition/`), reference-pour fixtures for all 10 patterns, and pour-end detection.
+  - The prototype screen shows a minimal result overlay: name or "Unrecognized — closest to X", score with band, one tip, **Pour again**. See `docs/prototype/result-heart.png`.
+  - Honest scores on the sim references: clean monk's head, heart, simple tulip 100; 3-layer tulip 93; 5-layer tulip 85; stacked hearts 80; winged heart 76. The rosetta (42) and swan (43) are recognized, but the sim can't draw them well yet. The ripple heart isn't recognized until the sim draws visible ripples. Muddy pours are unrecognized, 36–41.
+  - Each pattern's structure must show in the foam (wing pockets, ripples, mirrored leaves, swan neck). Ragged blobs captured in the Simulator are regression fixtures.
+  - Details are in DECISIONS "Recognition and scoring implementation choices".
+- **Step 3 data and rules layer is built** on `feat/app-core`, stacked on the step 2 branch.
+  - `Pourfect/Practice/`: pure mastery, streak (earned rest days) and reminder-plan rules; SwiftData `PourEntry` in a versioned schema; `PracticeStore`; `PracticeSettings` (UserDefaults); `ReminderScheduler`.
+  - Edge cases are in DECISIONS "Practice data and rules implementation choices".
+- **Step 3 screens, part 1, are built** on `feat/app-core`. There is no PR yet.
+  - Brand tokens (asset colours, light and dark, serif titles), navigation (`AppRouter`), Home, the pour screen (DEBUG tools hidden behind a long-press), the result card (progress ring, mastery moment, Save to Photos), the drill guide seam, Settings and two-step onboarding.
+  - Verified in the Simulator (iPhone Duo):
+    - fresh install → onboarding → Home → pour (tilt pad) → "Heart 99 Excellent, Heart 1 / 3" → Save to Photos (add-only prompt, saved) → Pour again → Close → Home ("1-day streak, Poured today") → Settings → Gallery placeholder;
+    - dark mode, AX large text on Home, Settings and the result card, VoiceOver labels in the hierarchy, and a heart drill with its guide.
+  - Screenshots are in `docs/screens/`.
+  - Details are in DECISIONS "App shell and screens implementation choices".
+- **Step 3 is complete: the Gallery (part 2) is built** on `feat/app-core`. There is no PR yet.
+  - `Pourfect/Gallery/`: all 10 patterns grouped by tier; locked silhouettes, started tiles with a ring and "2 / 5", mastered tiles with your own best pour and its date; a once-per-pattern reveal (Reduce Motion: a crossfade); the detail card (Practice → drill, Share); the long-press menu (Practice / Save to Photos / Share); the "how to pour it" card for everything else; a milk-shape fallback when no picture was stored.
+  - Verified in the Simulator (iPhone Duo, seeded with `-seedPractice YES`): Home → Gallery → back; the reveal plays once and not after a relaunch; started tile → how-to card; mastered tile → detail card → Share sheet (Save Image offered) → Practice opens "Drill: Heart" → Close returns to the Gallery; long-press → Save to Photos (add-only prompt, "Saved to Photos."); the picture-less fallback; dark mode; AX Extra Large (one column, stats and steps reflow); VoiceOver labels in the hierarchy; the Reduce Motion crossfade.
+  - Screenshots: `docs/screens/gallery.png`, `gallery-dark.png`, `gallery-large-type.png`, `gallery-detail.png`, `gallery-how-to.png`. The pictures in them are DEBUG stand-ins, not simulated pours.
+  - Details are in DECISIONS "Gallery implementation choices".
+- 465 fast tests through the Xcode MCP: 462 pass, 3 expected failures (the ripple heart sim gap, marked `withKnownIssue`).
 
 ## Needs the author
 
@@ -16,12 +37,15 @@
   2. Run.
   3. Hold the phone like a cup, tap **Set level**, and pour: hold a finger below the cup centre until about half full while tilted, level the phone, then draw.
 - **Run the haptic–gyro probe:** the waveform button. Keep the phone still for about 7 s, once on a table and once in your hand.
+- **Judge the result on the phone:** does the pour end at the right moment (lift after the cut)? Do real-finger pours get recognized and scored fairly? Are the tips useful?
+- **Judge the Gallery on the phone:** master a pattern for real, then open the Gallery: does the reveal (ring closes, then your pour appears) feel earned and quiet enough? Do real cup pictures sit well in the tile cups? Is the silhouette dark enough to read on the crema but still "locked"? Try Share → Save Image and the long-press menu.
+- **Judge the screens on the phone:** whether Set level in onboarding feels right held like a cup; whether the Haptics switch silences the pour; the mastery haptic and seal on the third heart; how much of the cup the result card covers; Save to Photos; and whether the cut-through speed feels natural.
 - **Report:** how it feels (realism, stream offset, haptics), plus the FPS / p95 / thermal numbers from the stats panel after about 60 s of pouring.
 
 ## Next
 
-1. The author's device check on iPhone 15 (then XR), then tune the rosetta and feel to real input.
-2. The author squash-merges the step 1 PR.
-3. Step 2: recognition and scoring, with fast tests.
-4. Step 3: Home, Gallery, Settings, onboarding, streak, reminders.
+1. The author's device check on iPhone 15 (then XR), then tune the rosetta, swan wing and ripples to real input (the ripple heart can't be recognized until ripples show). Re-export the reference fixtures after sim changes (`-exportReferencePours YES`).
+2. The author squash-merges the step 1 PR, then the step 2 PR.
+3. Recalibrate recognition thresholds against real-finger pours if the device check shows misreads.
+4. Open the step 3 PR for `feat/app-core` once the author has checked it on the phone.
 5. Step 4: brand polish, then UI tests (only at the end).

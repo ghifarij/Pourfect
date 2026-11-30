@@ -27,7 +27,7 @@ final class DebugTiltSource: CupMotionSource {
 
     @ObservationIgnored private let tuning: PourTuning
     @ObservationIgnored private let clock: () -> Double
-    @ObservationIgnored private var calibration: CupLevelCalibration = .identity
+    @ObservationIgnored var calibration: CupLevelCalibration = .identity
     @ObservationIgnored private var smoothedGravity = CupLevelCalibration.levelGravity
     @ObservationIgnored private var rotationRate: SIMD3<Float> = .zero
     @ObservationIgnored private var lastTime: Double?

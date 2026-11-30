@@ -1,0 +1,47 @@
+//
+//  HomeCupButton.swift
+//  Pourfect
+//
+//  Home's one big control: the cup of espresso. Tap it (or its Pour label) to start pouring.
+//
+
+import SwiftUI
+
+struct HomeCupButton: View {
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            VStack(spacing: 20) {
+                EspressoCupView()
+                    .frame(maxWidth: 320)
+                    .padding(.horizontal, 8)
+                Label("Pour", systemImage: "drop.fill")
+                    .font(.title3.bold())
+                    .foregroundStyle(.white)
+                    .padding(.horizontal, 36)
+                    .padding(.vertical, 14)
+                    .background(.tint, in: .capsule)
+            }
+            .contentShape(.rect)
+        }
+        .buttonStyle(CupPressStyle())
+        .accessibilityLabel("Pour")
+        .accessibilityHint("Starts a free pour.")
+    }
+}
+
+/// Settles the cup a touch while pressed.
+private struct CupPressStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed ? 0.97 : 1)
+            .animation(.snappy(duration: 0.18), value: configuration.isPressed)
+    }
+}
+
+#Preview {
+    HomeCupButton(action: {})
+        .padding()
+        .background(Brand.background)
+}

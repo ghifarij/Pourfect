@@ -33,6 +33,13 @@
       "computedHash": "9b4907e1b8fe535b8626a2bf40e7b2857d76f61cec9b2e112e186f62d4a05e20",
       "installMode": "copy"
     },
+    "swiftui-animation": {
+      "source": "dpearson2699/swift-ios-skills",
+      "commit": "8d90fd121a263355a4fb44fd082af1416a5c1c2a",
+      "sourceType": "github",
+      "skillPath": "skills/swiftui-animation/SKILL.md",
+      "computedHash": "87e71d0a0ab7217cfe900b7a16ec88e6c7e9a75a0f854af5df82b986cd6338a2"
+    },
     "swiftui-liquid-glass": {
       "source": "Dimillian/Skills",
       "commit": "05ba982bfeb0d77d3c97d4542b0ee15034d05f84",

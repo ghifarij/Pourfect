@@ -14,6 +14,7 @@ final class FakeCupMotion: CupMotionSource {
     var pose: CupPose = .level
     private(set) var isStarted = false
     private(set) var calibrationCount = 0
+    var calibration: CupLevelCalibration = .identity
 
     var currentPose: CupPose { pose }
     func start() { isStarted = true }

@@ -4,7 +4,7 @@
 //
 //  DEBUG only. `-seedPractice YES` fills an empty store with a few past pours so the
 //  gallery's states can be checked in the Simulator without pouring by hand:
-//  - Heart and Monk's head mastered, with stand-in pictures (the canonical shape in milk on
+//  - Heart and Monk's head mastered, with stand-in pictures (the pattern art in milk on
 //    crema, framed like a real cup picture), so the reveal and the detail card show;
 //  - Ripple heart mastered with no picture (older pours), for the fallback;
 //  - Rosetta started at 2 / 5, plus one Fair pour of it;
@@ -63,9 +63,8 @@ enum PracticeDebugSeed {
     }
 
     /// A square picture framed like `renderCupPNG`: table, cup lip, crema, and the pattern's
-    /// canonical shape in milk.
+    /// art (`PatternArt`) in milk.
     static func standInPicture(_ pattern: Pattern, side: Int = 512) -> Data? {
-        let shape = CanonicalShapes.shape(for: pattern)
         let half = Float(side) / 2
         let radius = half * Float(PourSimulation.cupImageRadiusShare)
         let lip = radius * 1.16
@@ -89,8 +88,8 @@ enum PracticeDebugSeed {
                         let p = SIMD2(dx, dy) / radius
                         let t = simd_length(p)
                         var crema = simd_mix(cremaLight, cremaDark, SIMD3(repeating: min(t * t * 1.1, 1)))
-                        let d = shape.distance(p)
-                        let cover = 1 - DrillGuide.smoothstep(-pixel * 2, pixel * 2, d)
+                        let cover = PatternArt.coverage(pattern, x: p.x, y: p.y,
+                                                        soft: max(PatternArt.edgeSoftness, pixel * 2))
                         crema = simd_mix(crema, milk, SIMD3(repeating: cover))
                         color = crema
                     }

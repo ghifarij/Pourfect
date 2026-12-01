@@ -2,8 +2,8 @@
 //  GalleryHowToCard.swift
 //  Pourfect
 //
-//  A locked or started tile's card (DECISIONS "Gallery tap behavior"): the faint canonical
-//  shape in a cup and the moves in order. No target pour and no Practice button: patterns
+//  A locked or started tile's card (DECISIONS "Gallery tap behavior"): the pattern poured in
+//  milk on the crema, so a beginner sees what they're aiming for, and the moves in order. No target pour and no Practice button: patterns
 //  unlock only through free pours on Home.
 //
 
@@ -14,7 +14,7 @@ struct GalleryHowToCard: View {
 
     @Environment(PracticeStore.self) private var store
     @Environment(\.dismiss) private var dismiss
-    @State private var outline: CGImage?
+    @State private var art: CGImage?
     /// The step number's circle grows with the text.
     @ScaledMetric(relativeTo: .subheadline) private var badgeSide: CGFloat = 28
 
@@ -24,7 +24,7 @@ struct GalleryHowToCard: View {
             ScrollView {
                 VStack(spacing: 22) {
                     GalleryCup {
-                        GalleryLiquid.shape(outline, color: .white.opacity(0.6))
+                        GalleryLiquid.shape(art, color: GalleryLiquid.milk)
                     }
                     .frame(maxWidth: 260)
 
@@ -64,7 +64,7 @@ struct GalleryHowToCard: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { GalleryCloseButton { dismiss() } }
         }
-        .task(id: pattern) { outline = await GalleryArtwork.shared.outline(pattern) }
+        .task(id: pattern) { art = await GalleryArtwork.shared.silhouette(pattern, size: .card) }
     }
 
     private func steps(_ model: GalleryHowToModel) -> some View {
@@ -98,4 +98,9 @@ struct GalleryHowToCard: View {
             GalleryHowToCard(pattern: .simpleTulip)
         }
         .environment(PracticeStore.preview(pours: 2, pattern: .simpleTulip))
+}
+
+#Preview("Card only") {
+    GalleryHowToCard(pattern: .threeLayerTulip)
+        .environment(PracticeStore.preview(pours: 0, pattern: .threeLayerTulip))
 }

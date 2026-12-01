@@ -3,7 +3,7 @@
 //  Pourfect
 //
 //  The brand's cup on its saucer with something laid into the liquid: a pattern's dark
-//  silhouette, your best pour, the shape in milk, or the faint guide outline. An optional
+//  silhouette, your best pour, or the pattern in milk. An optional
 //  crema ring around the saucer shows mastery progress. Decorative; the tile or card around
 //  it carries the spoken description.
 //
@@ -51,7 +51,8 @@ struct GalleryCup<Liquid: View>: View {
 enum GalleryLiquid {
     /// The silhouette of a pattern not yet mastered: darker than the crema, like its shadow.
     static let silhouetteInk = Color(red: 0.16, green: 0.08, blue: 0.04).opacity(0.78)
-    /// Steamed milk, for a mastered pattern without a stored picture.
+    /// Steamed milk: the "how to pour it" picture, and a mastered pattern without a stored
+    /// picture.
     static let milk = Color(red: 0.98, green: 0.96, blue: 0.92)
 
     /// A white mask image tinted `color`.
@@ -90,5 +91,27 @@ enum GalleryLiquid {
         }
     }
     .padding()
+    .background(Brand.background)
+}
+
+#Preview("Every pattern") {
+    ScrollView {
+        Grid(horizontalSpacing: 8, verticalSpacing: 8) {
+            ForEach(Pattern.allCases) { pattern in
+                GridRow {
+                    Text(pattern.displayName)
+                        .font(.caption)
+                        .frame(width: 70, alignment: .leading)
+                    GalleryCup {
+                        GalleryLiquid.shape(PatternSilhouette.image(for: pattern, side: 256), color: GalleryLiquid.silhouetteInk)
+                    }
+                    GalleryCup {
+                        GalleryLiquid.shape(PatternSilhouette.image(for: pattern, side: 256), color: GalleryLiquid.milk)
+                    }
+                }
+            }
+        }
+        .padding()
+    }
     .background(Brand.background)
 }

@@ -2,9 +2,11 @@
 //  DrillGuide.swift
 //  Pourfect
 //
-//  The faint guide outline a Practice drill shows over the cup (DECISIONS "Gallery tap
-//  behavior"). Drawn from the pattern's canonical shape, the same one recognition scores
-//  against, so the guide and the score agree.
+//  The faint guide a Practice drill shows over the cup (DECISIONS "Gallery tap behavior"):
+//  the pattern's display art (`PatternArt`) as a faint fill plus its edges, the crema lines
+//  inside included, so you see the layers you're aiming for and can still pour over it.
+//  Until the simulation can pour this art (step 3), recognition still scores against the
+//  simpler canonical shapes, so the guide and the scoring shape differ in detail.
 //
 //  The mask covers cup space [-1, 1]² (the liquid surface), row 0 = the top of the screen
 //  (+y, away from the user). Pure and nonisolated: build it off the main actor.
@@ -12,35 +14,15 @@
 
 import CoreGraphics
 import Foundation
-import simd
 
 nonisolated enum DrillGuide {
-    /// Outline thickness in cup radii.
-    static let lineWidth: Float = 0.022
-    /// How strongly the inside of the shape is tinted, relative to the outline.
+    /// How strongly the milk is tinted, relative to the edges.
     static let fillOpacity: Float = 0.14
 
-    /// Coverage 0…255 per pixel, `side` × `side`, row 0 at the top of the screen.
+    /// Coverage 0…255 per pixel, `side` × `side`, row 0 at the top of the screen. Nothing is
+    /// drawn on the cup wall.
     static func mask(for pattern: Pattern, side: Int) -> [UInt8] {
-        let shape = CanonicalShapes.shape(for: pattern)
-        let pixel = 2 / Float(side)
-        let half = lineWidth / 2
-        var out = [UInt8](repeating: 0, count: side * side)
-        for row in 0..<side {
-            let y = 1 - (Float(row) + 0.5) * pixel
-            for column in 0..<side {
-                let x = -1 + (Float(column) + 0.5) * pixel
-                let p = SIMD2(x, y)
-                // Stay inside the liquid; the wall band is the cup.
-                guard simd_length(p) < 0.98 else { continue }
-                let d = shape.distance(p)
-                let line = 1 - smoothstep(half, half + pixel * 1.5, abs(d))
-                let fill: Float = d < 0 ? fillOpacity : 0
-                let alpha = max(line, fill)
-                out[row * side + column] = UInt8((alpha * 255).rounded())
-            }
-        }
-        return out
+        PatternArt.guideMask(for: pattern, side: side, fill: fillOpacity)
     }
 
     /// The mask as a white image with alpha, for template rendering.

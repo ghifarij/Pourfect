@@ -2,8 +2,8 @@
 //  DrillGuideTests.swift
 //  PourfectTests
 //
-//  The drill's guide outline follows the pattern's canonical shape in cup space, top of the
-//  screen = far side of the cup.
+//  The drill's guide follows the pattern's display art in cup space, top of the screen = far
+//  side of the cup: a faint fill with every edge (outline and inner crema lines) drawn strong.
 //
 
 import CoreGraphics
@@ -23,23 +23,35 @@ struct DrillGuideTests {
     @Test func outlinesTheHeartWithAFaintFill() {
         let mask = DrillGuide.mask(for: .heart, side: side)
         #expect(mask.count == side * side)
-        // Inside the heart: faint fill, not the outline.
-        let inside = alpha(mask, x: 0, y: 0.1)
+        // Inside the heart: faint fill, not an edge.
+        let inside = alpha(mask, x: 0, y: -0.1)
         #expect(inside > 0 && inside < 80)
-        // On the heart's edge: the strong outline. The canonical heart's widest point is
-        // near x = ±0.52 at y = 0.
-        let edge = (40...56).map { alpha(mask, x: Float($0) / 100, y: 0) }.max() ?? 0
+        // The heart's side, about 0.6 out from the axis: a strong edge.
+        let edge = (50...75).map { alpha(mask, x: Float($0) / 100, y: -0.1) }.max() ?? 0
         #expect(edge > 200)
         // Far outside: nothing.
-        #expect(alpha(mask, x: 0.8, y: -0.5) == 0)
+        #expect(alpha(mask, x: 0.8, y: 0.5) == 0)
     }
 
     @Test func thePointFacesTheTopOfTheScreen() {
         let mask = DrillGuide.mask(for: .heart, side: side)
-        // The heart's point is at about y = +0.62; nothing of it reaches y = -0.62.
-        let top = (50...66).map { alpha(mask, x: 0, y: Float($0) / 100) }.max() ?? 0
-        #expect(top > 200)
-        #expect(alpha(mask, x: 0, y: -0.62) == 0)
+        // The point and its tail run up to about y = +0.7; the lobes stop near y = −0.55.
+        let top = (40...70).map { alpha(mask, x: 0, y: Float($0) / 100) }.max() ?? 0
+        #expect(top > 150)
+        #expect(alpha(mask, x: 0, y: -0.7) == 0)
+    }
+
+    @Test func drawsTheInnerCremaLines() {
+        // Across the stacked hearts, the guide crosses many more edges than a plain outline's two.
+        let mask = DrillGuide.mask(for: .stackedHearts, side: side)
+        let row = (0..<side).map { alpha(mask, x: -1 + (Float($0) + 0.5) * 2 / Float(side), y: -0.05) }
+        var peaks = 0
+        var high = false
+        for value in row {
+            if value > 160, high == false { peaks += 1 }
+            high = value > 160 ? true : (value < 100 ? false : high)
+        }
+        #expect(peaks >= 6)
     }
 
     @Test func staysInsideTheLiquid() {

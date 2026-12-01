@@ -3,6 +3,8 @@
 ## Current state (2026-12-01)
 
 - **No sound (2026-12-01):** the pour sound experiment was dropped unmerged; the app is silent with haptics only. Settings → Feedback now has just the Haptics switch (the Sound switch and `soundEnabled` are gone). See DECISIONS "No sound".
+- **Pattern art redrawn from real latte art** (step 1 of the art fix, `feat/real-pattern-art`). Gallery, how-to card and drill guide use `PatternArt`. See DECISIONS "Pattern art drawn from real latte art".
+- **The simulation can't pour intermediate patterns yet.** Even scripted perfect pours give beads instead of nested tulip layers, a mushroom instead of a rosetta, and no ripples. That makes Tier 2+ unpractisable, so it is now the top priority.
 - **Steps 1–3 are merged to `main`** (PR #2 = step 1; PR #4 = steps 2 and 3, because the stacked PR #3 landed on the old step 1 branch). The feature branches are deleted. The iPhone 15 check is still pending.
 - **Step 4, brand polish, is built** on `feat/brand-polish`. That covers the app icon (light, dark and tinted, rendered by `scripts/render_app_icon.swift`; concepts in `docs/brand/`), the launch background, the display name, and a consistency pass over every screen (contrast-checked tokens, shared button, card and capsule styles, the streak toolbar fix, and Dynamic Type on the result card). See DECISIONS "Brand polish pass". UI tests wait until the author approves everything.
 - **Step 1 (pour prototype):**
@@ -47,6 +49,8 @@
 
 ## Next
 
-1. The author's device check on iPhone 15 (then XR), then tune the rosetta, swan wing and ripples to real input (the ripple heart can't be recognized until ripples show). Re-export the reference fixtures after sim changes (`-exportReferencePours YES`).
-2. Recalibrate recognition thresholds against real-finger pours if the device check shows misreads.
-3. UI tests, only after the author approves everything (the very last step).
+1. **Step 2, the simulation:** make *push* (new foam shoves older foam outward into a crescent with a thin crema line) and *wiggle* (tight folded bands for ripples and rosetta leaves) work. Prove each pattern with a scripted perfect pour that looks like its `PatternArt`, in learning order: heart → ripple heart → simple tulip → rosetta → 3-/5-layer tulip, stacked hearts → swan. Then a "watch it poured" demo on the how-to card is possible.
+2. **Step 3, scoring:** move recognition templates from `CanonicalShapes` to `PatternArt` once the sim can pour them; re-export reference fixtures (`-exportReferencePours YES`).
+3. Author decisions pending: Gallery orientation (pour view vs. served view); drop the loose swoosh under the rosetta.
+4. The author's device check on iPhone 15 (then XR).
+5. UI tests, only after the author approves everything (the very last step).

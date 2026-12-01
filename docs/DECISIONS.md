@@ -324,3 +324,13 @@ Each step gets its own branch and PR. Brand work (palette, icon) can run in para
 
 - **What:** Pourfect plays no sound. The recorded pour loop and cup clink (built on `feat/pour-sound`, never merged) were dropped: the author found they didn't sound close to pouring milk and prefers the pour silent with the current haptics. This replaces the sound half of "Haptics and sound" (2026-11-29).
 - **Settings:** the Sound switch and its stored `soundEnabled` value are removed. Feedback has one switch, Haptics, with the footer "The pour vibrates with the stream. Pourfect makes no sound."
+
+## 2026-12-01 — Pattern art drawn from real latte art
+
+- **What:** The pictures of each pattern (Gallery tiles locked and started, the mastered stand-in without a picture, the how-to card, the drill guide, DEBUG seed pictures) now come from `PatternArt` (`Pourfect/Gallery/PatternArt.swift`), drawn from real barista photos. Each shows the real structure: nested layers that cup each other, thin brown crema lines between them, ripple rings, rosetta chevron leaves on a spine, the cut-through and its tail. Anatomy and sources: `docs/research/real-latte-art-reference.md`.
+- **Why:** The author found the old drawings looked nothing like real latte art (stacked hearts were three hearts in a column, the rosetta a mushroom on a stick). The old shapes had been fitted to what the simulation could pour, not to real art.
+- **How-to card:** shows the pattern in milk on the crema instead of a faint outline, so a beginner sees what they're aiming for.
+- **Locked tiles:** dark ink, with the inner lines showing, so the pattern is recognizable before it's mastered.
+- **Scoring is unchanged for now.** `CanonicalShapes` still drives recognition. It moves to the real art once the simulation can pour these shapes (the drill guide and the score differ until then).
+- **Orientation:** the pour frame (point away from the user, at the top of the screen). Whether the Gallery should show the served view (point down, as in photos) is open.
+- **Rendering for review:** `scripts/render_pattern_art.sh <outDir>` writes milk, locked and guide PNGs per pattern. The reference photos aren't in the repo (some are CC BY-NC).

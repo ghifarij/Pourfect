@@ -2,9 +2,9 @@
 //  GalleryArtwork.swift
 //  Pourfect
 //
-//  The pictures the gallery draws, built once and kept for the session: pattern silhouettes
-//  and guide outlines (computed from the canonical shapes off the main actor), and best-pour
-//  pictures (the stored PNG plus a decoded thumbnail), keyed by pour so a new best pour
+//  The pictures the gallery draws, built once and kept for the session: pattern art masks
+//  (computed from `PatternArt` off the main actor; tinted dark for a locked tile, milk for the
+//  "how to pour it" card and a picture-less mastered pour), and best-pour pictures (the stored PNG plus a decoded thumbnail), keyed by pour so a new best pour
 //  replaces the old one.
 //
 
@@ -36,7 +36,6 @@ final class GalleryArtwork {
     }
 
     private var silhouettes: [Key: CGImage] = [:]
-    private var outlines: [Pattern: CGImage] = [:]
     private var pours: [UUID: BestPourArt] = [:]
 
     func cachedSilhouette(_ pattern: Pattern, size: MaskSize) -> CGImage? { silhouettes[Key(pattern: pattern, size: size)] }
@@ -50,17 +49,6 @@ final class GalleryArtwork {
             PatternSilhouette.image(for: pattern, side: side)
         }.value
         silhouettes[key] = image
-        return image
-    }
-
-    /// The faint guide outline, for the "how to pour it" card.
-    func outline(_ pattern: Pattern) async -> CGImage? {
-        if let image = outlines[pattern] { return image }
-        let side = MaskSize.card.rawValue
-        let image = await Task.detached(priority: .userInitiated) {
-            DrillGuide.image(for: pattern, side: side)
-        }.value
-        outlines[pattern] = image
         return image
     }
 

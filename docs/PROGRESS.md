@@ -1,9 +1,10 @@
 # Progress
 
-## Current state (2026-11-30)
+## Current state (2026-12-01)
 
+- **No sound (2026-12-01):** the pour sound experiment was dropped unmerged; the app is silent with haptics only. Settings → Feedback now has just the Haptics switch (the Sound switch and `soundEnabled` are gone). See DECISIONS "No sound".
 - **Steps 1–3 are merged to `main`** (PR #2 = step 1; PR #4 = steps 2 and 3, because the stacked PR #3 landed on the old step 1 branch). The feature branches are deleted. The iPhone 15 check is still pending.
-- **Step 4, brand polish, is built** on `feat/brand-polish`. That covers the app icon (light, dark and tinted, rendered by `scripts/render_app_icon.swift`; concepts in `docs/brand/`), the launch background, the display name, and a consistency pass over every screen (contrast-checked tokens, shared button, card and capsule styles, the streak toolbar fix, and Dynamic Type on the result card). See DECISIONS "Brand polish pass". UI tests come next, once the app is feature-complete.
+- **Step 4, brand polish, is built** on `feat/brand-polish`. That covers the app icon (light, dark and tinted, rendered by `scripts/render_app_icon.swift`; concepts in `docs/brand/`), the launch background, the display name, and a consistency pass over every screen (contrast-checked tokens, shared button, card and capsule styles, the streak toolbar fix, and Dynamic Type on the result card). See DECISIONS "Brand polish pass". UI tests wait until the author approves everything.
 - **Step 1 (pour prototype):**
   - **Input half (done):** tilt with level calibration, the finger stream offset about 44 pt above the fingertip, the automatic pitcher (high → low at about 50% fill and under 25° tilt), the jet model (ρv² float/sink), cut-through detection, the gesture log, Core Haptics, and a haptic–gyro probe. 113 fast tests.
   - **Simulation half (done, first pass):** a 2.5D Metal surface solver (256² velocity, 1024²/512² materials), a modal bulk/tilt model, and rendering of crema, foam, the ceramic cup, specular highlights and the meniscus. Scripted monk's head, heart and rosetta pours. Screenshots are in `docs/prototype/`.
@@ -48,5 +49,4 @@
 
 1. The author's device check on iPhone 15 (then XR), then tune the rosetta, swan wing and ripples to real input (the ripple heart can't be recognized until ripples show). Re-export the reference fixtures after sim changes (`-exportReferencePours YES`).
 2. Recalibrate recognition thresholds against real-finger pours if the device check shows misreads.
-3. Decide on pour sound. The Sound switch exists but nothing plays yet: the decision calls for recorded pour audio and a cup clink.
-4. Step 4, second half: UI tests, once the app is feature-complete.
+3. UI tests, only after the author approves everything (the very last step).

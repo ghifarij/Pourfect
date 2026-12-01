@@ -3,7 +3,7 @@
 //  Pourfect
 //
 //  Exactly the settings DECISIONS "Settings contents" lists: Reminder on/off and time,
-//  Haptics, Sound, Cup hand, Recalibrate tilt. Nothing else.
+//  Haptics, Cup hand, Recalibrate tilt. Nothing else.
 //
 
 import SwiftUI
@@ -44,11 +44,10 @@ struct SettingsView: View {
 
             Section {
                 Toggle("Haptics", isOn: $settings.hapticsEnabled)
-                Toggle("Sound", isOn: $settings.soundEnabled)
             } header: {
                 Text("Feedback")
             } footer: {
-                Text("Pour sounds arrive in a later update. Your choice is kept for then.")
+                Text("The pour vibrates with the stream. Pourfect makes no sound.")
             }
             .listRowBackground(Brand.surface)
 

@@ -25,7 +25,6 @@ final class PracticeSettings {
         static let remindersEnabled = "settings.remindersEnabled"
         static let reminderMinutes = "settings.reminderMinutesAfterMidnight"
         static let hapticsEnabled = "settings.hapticsEnabled"
-        static let soundEnabled = "settings.soundEnabled"
         static let cupHand = "settings.cupHand"
         static let onboardingComplete = "settings.hasCompletedOnboarding"
         static let cupLevelReference = "settings.cupLevelReference"
@@ -53,10 +52,6 @@ final class PracticeSettings {
 
     var hapticsEnabled: Bool {
         didSet { defaults.set(hapticsEnabled, forKey: Key.hapticsEnabled) }
-    }
-
-    var soundEnabled: Bool {
-        didSet { defaults.set(soundEnabled, forKey: Key.soundEnabled) }
     }
 
     /// The hand that holds the phone (the cup); the other hand pours.
@@ -113,7 +108,6 @@ final class PracticeSettings {
         let minutes = defaults.object(forKey: Key.reminderMinutes) as? Int ?? ReminderTime.standard.minutesAfterMidnight
         reminderTime = ReminderTime(hour: minutes / 60, minute: minutes % 60)
         hapticsEnabled = defaults.object(forKey: Key.hapticsEnabled) as? Bool ?? true
-        soundEnabled = defaults.object(forKey: Key.soundEnabled) as? Bool ?? true
         // Most people pour with their right hand, so the left holds the cup.
         cupHand = defaults.string(forKey: Key.cupHand).flatMap(CupHand.init(rawValue:)) ?? .left
         hasCompletedOnboarding = defaults.bool(forKey: Key.onboardingComplete)

@@ -18,7 +18,6 @@ struct PracticeSettingsTests {
         #expect(settings.remindersEnabled == false)
         #expect(settings.reminderTime == ReminderTime(hour: 19, minute: 0))
         #expect(settings.hapticsEnabled)
-        #expect(settings.soundEnabled)
         #expect(settings.cupHand == .left)
         #expect(settings.hasCompletedOnboarding == false)
         #expect(settings.remindersPaused == false)
@@ -31,7 +30,6 @@ struct PracticeSettingsTests {
         settings.remindersEnabled = true
         settings.reminderTime = ReminderTime(hour: 6, minute: 40)
         settings.hapticsEnabled = false
-        settings.soundEnabled = false
         settings.cupHand = .right
         settings.hasCompletedOnboarding = true
 
@@ -39,7 +37,6 @@ struct PracticeSettingsTests {
         #expect(reloaded.remindersEnabled)
         #expect(reloaded.reminderTime == ReminderTime(hour: 6, minute: 40))
         #expect(reloaded.hapticsEnabled == false)
-        #expect(reloaded.soundEnabled == false)
         #expect(reloaded.cupHand == .right)
         #expect(reloaded.hasCompletedOnboarding)
     }

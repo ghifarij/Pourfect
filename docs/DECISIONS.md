@@ -87,7 +87,7 @@ Newest at the bottom. Each entry: what was decided, why, and the date.
 
 ## 2026-11-29 — Haptics and sound
 
-- **What:** Continuous pour haptics that scale with flow, a "settle" when foam starts floating, a tap on the cut-through. Recorded pour audio that follows the stream, plus a cup clink. Each has its own toggle in Settings.
+- **What:** Continuous pour haptics that scale with flow, a "settle" when foam starts floating, a tap on the cut-through. Recorded pour audio that follows the stream, plus a cup clink. Each has its own toggle in Settings. *(Sound dropped 2026-12-01, see "No sound".)*
 
 ## 2026-11-29 — Pour end and result card
 
@@ -134,7 +134,7 @@ Newest at the bottom. Each entry: what was decided, why, and the date.
 
 ## 2026-11-30 — Settings contents
 
-- **What:** Reminder on/off + time, Haptics on/off, Sound on/off, Cup hand (left/right), Recalibrate tilt. Nothing else.
+- **What:** Reminder on/off + time, Haptics on/off, Cup hand (left/right), Recalibrate tilt. Nothing else.
 
 ## 2026-11-30 — Tooling and verification split
 
@@ -234,7 +234,7 @@ Each step gets its own branch and PR. Brand work (palette, icon) can run in para
   - Fired reminders are only counted when notifications are allowed, so a denied permission never leads to a pause.
   - Triggers are one-shot calendar triggers with no time zone (7 PM stays local after travel), interruption level `.active`. Identifiers are `pourfect.reminder.YYYY-MM-DD`; applying a plan replaces only those.
   - Copy: title "Pourfect", 7 neutral bodies rotating by day. A test bans "lose", "miss", "don't break", "shame", "lazy", "streak", "should", "hurry", "!" and similar.
-- **Settings defaults:** reminders off until onboarding turns them on, 7:00 PM, haptics on, sound on, cup in the **left** hand (most people pour with the right), onboarding not done. Stored in `UserDefaults`, injectable for tests.
+- **Settings defaults:** reminders off until onboarding turns them on, 7:00 PM, haptics on, cup in the **left** hand (most people pour with the right), onboarding not done. Stored in `UserDefaults`, injectable for tests.
 
 ## 2026-11-30 — App shell and screens implementation choices
 
@@ -269,7 +269,7 @@ Each step gets its own branch and PR. Brand work (palette, icon) can run in para
   - Save to Photos asks for **add-only** access on the first tap and never saves automatically. If refused, the card offers Open Settings.
 - **Drill guide:** a faint white outline with a light fill, built from the pattern's canonical shape (`DrillGuide.mask/image`), drawn over the liquid while pouring and hidden once the card shows. It never takes touches.
 - **Settings:**
-  - Exactly: Daily reminder + Time, Haptics, Sound (stored; sounds come later), Cup hand, Recalibrate tilt.
+  - Exactly: Daily reminder + Time, Haptics, Cup hand, Recalibrate tilt.
   - Turning reminders on asks for permission and reverts to off if refused, with a footer link to the system settings.
 - **Onboarding (first launch only):**
   1. Hold it like a cup: the live tilting cup from the real motion source, hand choice, and **Set level**, which saves the hold and advances.
@@ -319,3 +319,8 @@ Each step gets its own branch and PR. Brand work (palette, icon) can run in para
 - **Result card:** always anchored at the bottom and kept below Close. At the largest text sizes it scrolls instead of covering the close button. The progress ring and the mastery seal grow with Dynamic Type.
 - **Pour screen:** Close and Start over are centre-aligned in their row.
 - **Launch screen:** a partial `Pourfect-Info.plist` (at the repo root, outside the synchronized folder so it isn't copied as a resource) sets `UILaunchScreen` → `UIColorName = BrandBackground`, so launch shows milk paper or espresso night and never flashes white in dark mode. The rest of the Info.plist is still generated. The display name is set explicitly to "Pourfect".
+
+## 2026-12-01 — No sound: the pour is silent, haptics only
+
+- **What:** Pourfect plays no sound. The recorded pour loop and cup clink (built on `feat/pour-sound`, never merged) were dropped: the author found they didn't sound close to pouring milk and prefers the pour silent with the current haptics. This replaces the sound half of "Haptics and sound" (2026-11-29).
+- **Settings:** the Sound switch and its stored `soundEnabled` value are removed. Feedback has one switch, Haptics, with the footer "The pour vibrates with the stream. Pourfect makes no sound."

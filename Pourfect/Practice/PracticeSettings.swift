@@ -32,7 +32,8 @@ final class PracticeSettings {
         static let remindersResumedAt = "reminders.resumedAt"
         static let scheduledReminders = "reminders.scheduledFireDates"
         static let revealedPatterns = "gallery.revealedPatterns"
-        static let homePattern = "home.pattern"
+        /// Home's old pattern pick (removed 2026-12-03, the free Home pour): cleared on launch.
+        static let retiredHomePattern = "home.pattern"
     }
 
     @ObservationIgnored private let defaults: UserDefaults
@@ -58,20 +59,6 @@ final class PracticeSettings {
     /// The hand that holds the phone (the cup); the other hand pours.
     var cupHand: CupHand {
         didSet { defaults.set(cupHand.rawValue, forKey: Key.cupHand) }
-    }
-
-    /// The pattern Home's Pour button pours, once the user has picked one. nil = follow the
-    /// ladder (`PracticeSettings.homePattern(chosen:progress:)`).
-    var chosenHomePattern: Pattern? {
-        didSet { defaults.set(chosenHomePattern?.rawValue, forKey: Key.homePattern) }
-    }
-
-    /// The pattern Home pours: the user's pick, or else the first pattern in ladder order not
-    /// yet mastered (the last one once everything is).
-    nonisolated static func homePattern(chosen: Pattern?, progress: [PatternProgress]) -> Pattern {
-        if let chosen { return chosen }
-        let mastered = Set(progress.filter(\.isMastered).map(\.pattern))
-        return Pattern.allCases.first { mastered.contains($0) == false } ?? Pattern.allCases[Pattern.allCases.count - 1]
     }
 
     var hasCompletedOnboarding: Bool {
@@ -126,7 +113,8 @@ final class PracticeSettings {
         // Most people pour with their right hand, so the left holds the cup.
         cupHand = defaults.string(forKey: Key.cupHand).flatMap(CupHand.init(rawValue:)) ?? .left
         hasCompletedOnboarding = defaults.bool(forKey: Key.onboardingComplete)
-        chosenHomePattern = defaults.string(forKey: Key.homePattern).flatMap(Pattern.init(rawValue:))
+        // Home no longer picks a pattern; an old pick is simply dropped.
+        defaults.removeObject(forKey: Key.retiredHomePattern)
         if let stored = defaults.array(forKey: Key.cupLevelReference) as? [Double], stored.count == 3 {
             cupLevelReference = SIMD3(Float(stored[0]), Float(stored[1]), Float(stored[2]))
         } else {

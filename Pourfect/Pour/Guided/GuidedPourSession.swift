@@ -13,14 +13,17 @@
 //  - Off the guide: a real low pour, so the simulation floats stray white where it lands.
 //
 //  It is also the renderer's `ArtOverlaySource`. Driven on the main actor by the display loop.
+//  Used for the Gallery's tutorial (`PourRequest` drill); the free Home pour is
+//  `FreePourSession`.
 //
 
 import CoreGraphics
+import Foundation
 import Observation
 import simd
 
 @Observable
-final class GuidedPourSession: PourStepSource, ArtOverlaySource, PourStreamSource {
+final class GuidedPourSession: PourScreenSession {
     let choreography: PourChoreography
     let tuning: PourTuning
 
@@ -39,6 +42,7 @@ final class GuidedPourSession: PourStepSource, ArtOverlaySource, PourStreamSourc
     /// What the screen's chrome shows; changes only at a stage or move boundary.
     private(set) var hud = GuidedPourHUD()
 
+    @ObservationIgnored var reduceMotion = false
     @ObservationIgnored let motion: any CupMotionSource
     @ObservationIgnored var haptics: (any PourHapticsOutput)?
     @ObservationIgnored private var tracker: TouchStreamTracker
@@ -75,6 +79,16 @@ final class GuidedPourSession: PourStepSource, ArtOverlaySource, PourStreamSourc
     func setArt(_ art: GuidedPourArt) {
         guard art.pattern == pattern else { return }
         self.art = art
+    }
+
+    func loadArt(side: Int) async {
+        setArt(await GuidedPourArtCache.shared.art(for: choreography, side: side))
+    }
+
+    var hasEnded: Bool { hud.ending != nil }
+
+    func result() -> PourResult {
+        GuidedPourScore(engine: engine).result(for: engine)
     }
 
     /// Back to a fresh cup of espresso. A finger still down is ignored until it lifts.
@@ -119,37 +133,11 @@ final class GuidedPourSession: PourStepSource, ArtOverlaySource, PourStreamSourc
     }
 
     private func jet(for stream: GuidedPourEngine.Stream) -> JetFrame {
-        let (height, flow, floatShare): (Float, Float, Float)
-        switch stream {
-        case .none:
-            var idle = JetFrame.idle
-            idle.impact = tracker.impact
-            return idle
-        case .fill:
-            // High and fast: it dives under the crema.
-            (height, flow, floatShare) = (tuning.highPourHeight, PourChoreography.fillFlowRate, 0)
-        case .drawing:
-            // The art draws the milk; the simulation only feels a thin stream going under.
-            (height, flow, floatShare) = (tuning.lowPourHeight, 2.5, 0)
-        case .stray:
-            // A real low pour: white floats where it lands.
-            (height, flow, floatShare) = (tuning.lowPourHeight, PourChoreography.strayFlowRate, 1)
-        }
-        let radius = PitcherController.streamRadius(flowRate: max(flow, 8), height: height,
-                                                    footprintScale: tuning.streamFootprintScale)
-        return JetFrame(isPouring: true, impact: tracker.impact, impactVelocity: tracker.velocity, flowRate: flow,
-                        height: height, impactSpeed: JetModel.impactSpeed(height: height), streamRadius: radius,
-                        floatFraction: floatShare, sinkStrength: 0)
+        GuidedPourStream.jet(for: stream, tracker: tracker, tuning: tuning)
     }
 
     private func cue(for output: GuidedPourEngine.Output) -> PourHapticCue {
-        var cue: PourHapticCue
-        switch output.stream {
-        case .none: cue = .silent
-        case .fill: cue = PourHapticCue(intensity: 0.42, sharpness: 0.35)
-        case .drawing: cue = PourHapticCue(intensity: 0.22, sharpness: 0.2)
-        case .stray: cue = PourHapticCue(intensity: 0.1, sharpness: 0.6)
-        }
+        var cue = GuidedPourStream.cue(for: output.stream)
         for event in output.events {
             switch event {
             case .fillReachedBand: cue.transients.append(.wiggleReversal)
@@ -164,36 +152,28 @@ final class GuidedPourSession: PourStepSource, ArtOverlaySource, PourStreamSourc
 
     func artOverlayFrame() -> ArtOverlayFrame? {
         guard let art else { return nil }
-        let moves = choreography.moves
-        switch engine.phase {
-        case .fill:
+        if engine.phase == .fill {
             // While filling, only the goal's outline, faintly.
             return ArtOverlayFrame(key: generation * 100, side: art.side, before: art.states[0], after: art.states[0],
                                    reveal: art.states[0], guide: nil, outline: art.outline, front: 0,
                                    guideOpacity: 0, outlineOpacity: 0.35, guideDone: 0)
-        case .draw(let index):
-            let move = moves[index]
-            let done = engine.moveStarted && engine.awaitingLift == false ? engine.moveProgress : 0
-            return ArtOverlayFrame(
-                key: generation * 100 + index + 1, side: art.side, before: art.states[index],
-                after: art.states[index + 1], reveal: art.reveals[index], guide: art.guides[index],
-                outline: art.outline, front: GuidedPourArt.front(for: move, progress: engine.moveProgress),
-                guideOpacity: 1, outlineOpacity: 0.5, guideDone: move.isPush ? 0 : done
-            )
-        case .finished:
-            // Whatever was poured stays, a move cut short by a full cup included; the guides go.
-            let k = engine.completedMoves
-            if k < moves.count {
-                return ArtOverlayFrame(key: generation * 100 + 99, side: art.side, before: art.states[k],
-                                       after: art.states[k + 1], reveal: art.reveals[k], guide: nil, outline: nil,
-                                       front: GuidedPourArt.front(for: moves[k], progress: engine.moveProgress),
-                                       guideOpacity: 0, outlineOpacity: 0, guideDone: 0)
-            }
-            return ArtOverlayFrame(key: generation * 100 + 99, side: art.side, before: art.states[k],
-                                   after: art.states[k], reveal: art.reveals[k - 1], guide: nil, outline: nil,
-                                   front: 1, guideOpacity: 0, outlineOpacity: 0, guideDone: 0)
         }
+        return art.frame(for: engine, keyBase: generation * 100, showsGuides: true)
     }
+
+    // MARK: Debug
+
+    #if DEBUG
+    var debugRows: [(label: String, value: String)] {
+        [
+            ("Fill", "\(Int((engine.fill * 100).rounded())) %"),
+            ("Move", "\(engine.currentMoveIndex.map { $0 + 1 } ?? 0)"),
+            ("Progress", "\(Int((engine.moveProgress * 100).rounded())) %"),
+            ("Off line", String(format: "%.1f mL", engine.stats.strayVolume)),
+            ("Deviation", String(format: "%.2f", engine.stats.meanDeviation)),
+        ]
+    }
+    #endif
 }
 
 /// The guided pour's state as the screen's chrome shows it.

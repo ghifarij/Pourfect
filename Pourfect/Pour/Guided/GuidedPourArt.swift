@@ -15,6 +15,9 @@
 //    distance along the path, so the part already poured can fade.
 //  - **Outline:** the finished pattern's edges, very faint, so the goal is always in view.
 //
+//  The free Home pour shows no guide or outline, so it builds without them (`guides: false`)
+//  to keep nine patterns' art light in memory.
+//
 //  All masks are `side` × `side`, cup space [-1, 1]², row 0 = the top of the screen (+y).
 //
 
@@ -30,16 +33,19 @@ nonisolated struct GuidedPourArt: Sendable {
     /// Per move: when each pixel of its new milk appears, 0…255.
     let reveals: [[UInt8]]
     /// Per move, two channels interleaved: guide line alpha, distance along the path 0…255.
+    /// Empty when built without guides.
     let guides: [[UInt8]]
-    /// The finished pattern's edges, 0…255.
+    /// The finished pattern's edges, 0…255. Empty when built without guides.
     let outline: [UInt8]
+
+    var hasGuides: Bool { guides.isEmpty == false }
 
     /// Half the dash period of guide lines, in cup radii.
     static let dash: Float = 0.035
     /// Guide line half-width (cup radii).
     static let lineHalfWidth: Float = 0.009
 
-    static func build(_ choreography: PourChoreography, side: Int) -> GuidedPourArt {
+    static func build(_ choreography: PourChoreography, side: Int, guides withGuides: Bool = true) -> GuidedPourArt {
         let pattern = choreography.pattern
         let moves = choreography.moves
         let states = (0...moves.count).map { k in
@@ -48,8 +54,8 @@ nonisolated struct GuidedPourArt: Sendable {
         let reveals = moves.indices.map { k in
             reveal(moves[k], from: states[k], to: states[k + 1], side: side)
         }
-        let guides = moves.map { guide(for: $0, side: side) }
-        let outline = PatternArt.guideMask(for: pattern, side: side, fill: 0)
+        let guides = withGuides ? moves.map { guide(for: $0, side: side) } : []
+        let outline = withGuides ? PatternArt.guideMask(for: pattern, side: side, fill: 0) : []
         return GuidedPourArt(pattern: pattern, side: side, states: states, reveals: reveals, guides: guides,
                              outline: outline)
     }
@@ -58,6 +64,43 @@ nonisolated struct GuidedPourArt: Sendable {
     static func cupPoint(column: Int, row: Int, side: Int) -> SIMD2<Float> {
         let pixel = 2 / Float(side)
         return SIMD2(-1 + (Float(column) + 0.5) * pixel, 1 - (Float(row) + 0.5) * pixel)
+    }
+
+    // MARK: Overlay frames
+
+    /// The overlay for `engine`'s drawing: the move in progress revealing over the moves done,
+    /// then, once finished, whatever was poured. nil during the base fill. `keyBase` must be
+    /// unique per art and per cup; the frame adds the move. With `showsGuides`, the current
+    /// move's guide and the faint outline show too (the tutorial).
+    func frame(for engine: GuidedPourEngine, keyBase: Int, showsGuides: Bool) -> ArtOverlayFrame? {
+        let moves = engine.moves
+        let guides = showsGuides && hasGuides
+        switch engine.phase {
+        case .fill:
+            return nil
+        case .draw(let index):
+            let move = moves[index]
+            let done = engine.moveStarted && engine.awaitingLift == false ? engine.moveProgress : 0
+            return ArtOverlayFrame(
+                key: keyBase + index + 1, side: side, before: states[index], after: states[index + 1],
+                reveal: reveals[index], guide: guides ? self.guides[index] : nil, outline: guides ? outline : nil,
+                front: Self.front(for: move, progress: engine.moveProgress),
+                guideOpacity: guides ? 1 : 0, outlineOpacity: guides ? 0.5 : 0,
+                guideDone: move.isPush ? 0 : done
+            )
+        case .finished:
+            // Whatever was poured stays, a move cut short by a full cup included; the guides go.
+            let k = engine.completedMoves
+            if k < moves.count {
+                return ArtOverlayFrame(key: keyBase + 99, side: side, before: states[k], after: states[k + 1],
+                                       reveal: reveals[k], guide: nil, outline: nil,
+                                       front: Self.front(for: moves[k], progress: engine.moveProgress),
+                                       guideOpacity: 0, outlineOpacity: 0, guideDone: 0)
+            }
+            return ArtOverlayFrame(key: keyBase + 99, side: side, before: states[k], after: states[k],
+                                   reveal: reveals[k - 1], guide: nil, outline: nil, front: 1,
+                                   guideOpacity: 0, outlineOpacity: 0, guideDone: 0)
+        }
     }
 
     // MARK: Reveal

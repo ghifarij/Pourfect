@@ -348,7 +348,7 @@ final class PourSimulation {
         let overlay = self.overlay
         if let overlay, let overlayTextures {
             overlayTextures.update(with: overlay)
-            r.art = SIMD4(overlay.front, 0.05, overlay.guideOpacity, overlay.outlineOpacity)
+            r.art = SIMD4(overlay.front, ArtOverlayFrame.revealWidth, overlay.guideOpacity, overlay.outlineOpacity)
             r.art2 = SIMD4(overlay.guideDone, 1, 0, 0)
         }
 

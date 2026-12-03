@@ -2,31 +2,42 @@
 //  PourRequest.swift
 //  Pourfect
 //
-//  One trip to the pour screen: a pour of one pattern, from Home (counts toward mastery), or
-//  a Practice drill of a mastered pattern from the gallery. Every pour is guided, so every
-//  request names its pattern (DECISIONS "Guided two-stage pour"). Each request is a new
-//  identity, so starting another pour always presents a fresh cup.
+//  One trip to the pour screen (DECISIONS "Free Home pour, Gallery tutorials, 9 patterns"):
+//  a free pour from Home, which names no pattern (the hand is read; a match counts toward
+//  mastery), or a drill of one pattern from the Gallery, the step-by-step guided pour, which
+//  never counts toward mastery. Each request is a new identity, so starting another pour
+//  always presents a fresh cup.
 //
 
 import Foundation
 
 nonisolated struct PourRequest: Identifiable, Hashable, Sendable {
-    let id: UUID
-    /// The pattern being poured.
-    let pattern: Pattern
-    /// A Practice drill from the gallery: recorded with `drillTarget`, never counts toward
-    /// mastery.
-    let isDrill: Bool
-
-    init(id: UUID = UUID(), pattern: Pattern, isDrill: Bool = false) {
-        self.id = id
-        self.pattern = pattern
-        self.isDrill = isDrill
+    enum Kind: Hashable, Sendable {
+        /// Home's free pour.
+        case free
+        /// The Gallery's guided pour of one pattern.
+        case drill(Pattern)
     }
 
-    /// The pattern to record as the drill's target, or nil for a pour from Home.
-    var drillTarget: Pattern? { isDrill ? pattern : nil }
+    let id: UUID
+    let kind: Kind
 
-    static func pour(_ pattern: Pattern) -> PourRequest { PourRequest(pattern: pattern) }
-    static func drill(_ pattern: Pattern) -> PourRequest { PourRequest(pattern: pattern, isDrill: true) }
+    init(id: UUID = UUID(), kind: Kind) {
+        self.id = id
+        self.kind = kind
+    }
+
+    /// The pattern a drill pours; nil for a free pour.
+    var pattern: Pattern? {
+        if case .drill(let pattern) = kind { return pattern }
+        return nil
+    }
+
+    var isDrill: Bool { pattern != nil }
+
+    /// The pattern to record as the drill's target, or nil for a free pour from Home.
+    var drillTarget: Pattern? { pattern }
+
+    static func free() -> PourRequest { PourRequest(kind: .free) }
+    static func drill(_ pattern: Pattern) -> PourRequest { PourRequest(kind: .drill(pattern)) }
 }

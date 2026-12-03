@@ -28,10 +28,11 @@ struct AppRouterTests {
         #expect(router.path.isEmpty)
     }
 
-    @Test func aFreePourHasNoTarget() {
+    @Test func aFreePourHasNoPattern() {
         let router = AppRouter()
-        router.startPour(.heart)
-        #expect(router.pour?.pattern == .heart)
+        router.startPour()
+        #expect(router.pour?.kind == .free)
+        #expect(router.pour?.pattern == nil)
         #expect(router.pour?.drillTarget == nil)
         #expect(router.pour?.isDrill == false)
     }
@@ -39,6 +40,7 @@ struct AppRouterTests {
     @Test func aDrillFromTheGalleryKeepsTheGalleryUnderneath() {
         let router = AppRouter(path: [.gallery])
         router.startDrill(.rosetta)
+        #expect(router.pour?.kind == .drill(.rosetta))
         #expect(router.pour?.pattern == .rosetta)
         #expect(router.pour?.drillTarget == .rosetta)
         #expect(router.pour?.isDrill == true)
@@ -49,10 +51,10 @@ struct AppRouterTests {
 
     @Test func everyPourIsAFreshCup() {
         let router = AppRouter()
-        router.startPour(.heart)
+        router.startPour()
         let first = router.pour
         router.endPour()
-        router.startPour(.heart)
+        router.startPour()
         #expect(router.pour != first)
     }
 }

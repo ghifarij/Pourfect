@@ -3,8 +3,9 @@
 //  Pourfect
 //
 //  The root of the app (DECISIONS "Navigation (Fuely pattern)", "Two screens only"): one tap
-//  on the cup starts a pour of the pattern named under it, which a menu can change
-//  (DECISIONS "Guided two-stage pour"). The streak sits top-left; Gallery and Settings top-right.
+//  on the cup starts a free pour, which names no pattern: the hand is read as it pours
+//  (DECISIONS "Free Home pour, Gallery tutorials, 9 patterns"). The streak sits top-left;
+//  Gallery and Settings top-right.
 //  Below the cup, the streak in plain words, rest days held, and the longest run and total
 //  days practiced, quietly.
 //
@@ -17,7 +18,6 @@ struct HomeView: View {
 
     var body: some View {
         let streak = StreakDisplay(store.streak)
-        let pattern = PracticeSettings.homePattern(chosen: store.settings.chosenHomePattern, progress: store.progress)
         GeometryReader { proxy in
             ScrollView {
                 VStack(spacing: 28) {
@@ -26,9 +26,7 @@ struct HomeView: View {
                             .transition(.opacity)
                     }
                     Spacer(minLength: 0)
-                    HomePatternPicker(pattern: pattern, progress: store.progress(for: pattern),
-                                      allProgress: store.progress) { store.settings.chosenHomePattern = $0 }
-                    HomeCupButton(pattern: pattern) { router.startPour(pattern) }
+                    HomeCupButton(action: router.startPour)
                     HomeStreakSummary(streak: streak)
                     Spacer(minLength: 0)
                 }

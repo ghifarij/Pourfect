@@ -35,7 +35,48 @@ nonisolated struct ArtOverlayFrame: Sendable {
     var guideDone: Float
 }
 
-/// Supplies the overlay for the frame about to be drawn. Implemented by the guided pour.
+nonisolated extension ArtOverlayFrame {
+    /// Half-width of the reveal front's soft edge, in reveal units (the shader's `art.y`).
+    static let revealWidth: Float = 0.05
+
+    /// The milk this frame shows (0…255 per pixel), computed as the shader does: `after`
+    /// wherever the reveal front has passed, `before` elsewhere. For crossfading between two
+    /// frames.
+    func coverage() -> [UInt8] {
+        let w = Self.revealWidth
+        let f = front * (1 + 2 * w) - w
+        var out = [UInt8](repeating: 0, count: before.count)
+        guard after.count == before.count, reveal.count == before.count else { return before }
+        for i in out.indices {
+            let t = Float(reveal[i]) / 255
+            let x = min(max((f - (t - w)) / (2 * w), 0), 1)
+            let s = x * x * (3 - 2 * x)
+            let b = Float(before[i]), n = Float(after[i])
+            out[i] = UInt8((b + (n - b) * s).rounded())
+        }
+        return out
+    }
+
+    /// A crossfade from what `from` shows to what `to` shows: the new milk spreads outward
+    /// from the cup's centre as `front` goes 0 → 1. No guide or outline.
+    static func crossfade(from: ArtOverlayFrame, to: ArtOverlayFrame, key: Int) -> ArtOverlayFrame? {
+        guard from.side == to.side else { return nil }
+        let side = to.side
+        var reveal = [UInt8](repeating: 0, count: side * side)
+        for row in 0..<side {
+            for column in 0..<side {
+                let x = (Float(column) + 0.5) / Float(side) * 2 - 1
+                let y = 1 - (Float(row) + 0.5) / Float(side) * 2
+                reveal[row * side + column] = UInt8(min((x * x + y * y).squareRoot(), 1) * 255)
+            }
+        }
+        return ArtOverlayFrame(key: key, side: side, before: from.coverage(), after: to.coverage(), reveal: reveal,
+                               guide: nil, outline: nil, front: 0, guideOpacity: 0, outlineOpacity: 0,
+                               guideDone: 0)
+    }
+}
+
+/// Supplies the overlay for the frame about to be drawn. Implemented by the tutorial and free pours.
 protocol ArtOverlaySource: AnyObject {
     func artOverlayFrame() -> ArtOverlayFrame?
 }

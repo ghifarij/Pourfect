@@ -2,7 +2,8 @@
 //  PourDebugTools.swift
 //  Pourfect
 //
-//  DEBUG only: the stats readout (FPS, p95, GPU, thermal, the guided pour's state), the
+//  DEBUG only: the stats readout (FPS, p95, GPU, thermal, the pour's own rows: the tutorial's
+//  move and deviation, or the free pour's leader and every pattern's live match), the
 //  haptic–gyro probe and a Set level button, for the author's device check. Shown with the
 //  `-pourDebugTools YES` launch argument, or long-press the pour screen's Start over button.
 //
@@ -11,7 +12,7 @@
 import SwiftUI
 
 struct PourDebugTools: View {
-    let session: GuidedPourSession
+    let session: any PourScreenSession
     let stats: SimulationStats
     let haptics: PourHaptics
     @State private var probe = HapticGyroProbe()
@@ -52,7 +53,6 @@ struct PourDebugTools: View {
     }
 
     private var readout: some View {
-        let engine = session.engine
         let tilt = session.motion.currentPose.tiltAngle * 180 / .pi
         return VStack(alignment: .leading, spacing: 2) {
             row("FPS", Float(stats.framesPerSecond), unit: "", digits: 0)
@@ -63,16 +63,17 @@ struct PourDebugTools: View {
             row("Frame GPU", Float(stats.frameGPUMilliseconds), unit: "ms", digits: 2)
             Text("Thermal \(thermalLabel)").foregroundStyle(.secondary)
             Divider()
-            row("Fill", engine.fill * 100, unit: "%", digits: 0)
             row("Tilt", tilt, unit: "°", digits: 0)
-            row("Move", Float(engine.currentMoveIndex.map { $0 + 1 } ?? 0), unit: "", digits: 0)
-            row("Progress", engine.moveProgress * 100, unit: "%", digits: 0)
-            row("Off line", engine.stats.strayVolume, unit: "mL", digits: 1)
-            row("Deviation", engine.stats.meanDeviation, unit: "", digits: 2)
+            ForEach(Array(session.debugRows.enumerated()), id: \.offset) { _, item in
+                HStack(spacing: 4) {
+                    Text(item.label).foregroundStyle(.secondary)
+                    Text(item.value)
+                }
+            }
         }
         .font(.caption2.monospacedDigit())
         .padding(8)
-        .frame(width: 170, alignment: .leading)
+        .frame(width: 200, alignment: .leading)
         .background(.regularMaterial, in: .rect(cornerRadius: 10))
         .allowsHitTesting(false)
     }

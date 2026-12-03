@@ -221,3 +221,15 @@ Sources: Wikimedia Commons and Openverse (Flickr). Licenses are listed per photo
 - **5-layer tulip:** the clean photos show 4 stacked layers. The Maxstein5 photo has 5 or more layers, but its base is a winged ripple. Layer widths for 5 layers are interpolated from these photos.
 - **Stacked hearts:** the name is used for different things. These photos show the nested (wrapped) form, which matches what the app wants.
 - Many photos are taken at an angle (an ellipse, not a circle). Proportions were estimated by correcting for the angle by eye. Treat the numbers as ±20%.
+
+## Author's picks (2026-12-03)
+
+The author picked one target photo per pattern for the art redraw. They are temporary, private targets only (licenses don't matter: nothing is uploaded or shipped). Copies live in `.art-refs/` (gitignored). Draw in the pour view: point at the top of the screen. **Once the in-app art matches, delete `.art-refs/` and this table: the app's own `PatternArt` becomes the only reference.**
+
+| Pattern | Photo | Source | Notes from the author |
+|---|---|---|---|
+| Ripple heart | `.art-refs/ripple-heart.jpg` | https://commons.wikimedia.org/wiki/File:Latte-heart.jpg (Calebhsimone, CC BY-SA 4.0) | Wide heart, 6–7 crisp nested rings, widest in the lobes, converging to the point. |
+| Simple tulip | `.art-refs/simple-tulip.jpg` | https://www.flickr.com/photos/10559879@N00/54153148113 (avlxyz, CC BY-NC 2.0, reference only) | High-contrast 2-stack: notched top heart in a broad base whose arms rise to the heart's shoulders; long cut tail. |
+| Winged heart | `.art-refs/winged-heart.jpg` | https://commons.wikimedia.org/wiki/File:Rosetta_latte_art_in_Sydney_02.jpg (Kgbo, CC BY-SA 4.0) | Heart wrapped by about 6 thin nested U-shaped wing bands rising past it and curling out toward the rim; one cut line. |
+| Rosetta | `.art-refs/rosetta.jpg` | https://commons.wikimedia.org/wiki/File:Cappuchino_latte_art.jpg (Blanka Novotná, public domain) | Tight leaves: 12–14 thin leaf pairs on a hairline spine, with 2 wide arcs from the start of the pour wrapping around. |
+| 5-layer tulip | `.art-refs/five-layer-tulip.jpg` | https://commons.wikimedia.org/wiki/File:Latte_and_dark_coffee.jpg (Bex Walton, CC BY 2.0, cropped to the latte cup) | The photo shows 4 layers (heart, second heart, 2 chevrons). The author wants this style **with one more layer**: 5 in total. |

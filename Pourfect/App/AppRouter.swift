@@ -24,12 +24,13 @@ final class AppRouter {
         self.pour = pour
     }
 
-    /// Home's cup: a pour of `pattern` that can count toward mastery.
-    func startPour(_ pattern: Pattern) {
-        pour = .pour(pattern)
+    /// Home's cup: a free pour. The hand is read against every pattern; a match can count
+    /// toward mastery.
+    func startPour() {
+        pour = .free()
     }
 
-    /// The gallery's **Practice** button: a drill of `pattern` with its guide outline. When
+    /// The gallery's **Practice** button: the step-by-step guided pour of `pattern`. When
     /// the pour screen closes, the user is back where they started (the gallery stays pushed).
     /// Call it while no sheet is up: dismiss a sheet first, for example from its `onDismiss`.
     func startDrill(_ pattern: Pattern) {

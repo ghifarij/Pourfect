@@ -5,7 +5,8 @@
 //  The free pour's result (DECISIONS "Free Home pour, Gallery tutorials, 9 patterns"): the
 //  closest match wins and is scored with `GuidedPourScore` as that pattern's tutorial would
 //  be, fill included (against that pattern's band). Closest = every move done first, then
-//  the most moves done (the pattern that explains more of the pour), then the higher score;
+//  the most moves done (the pattern that explains more of the pour), then the most of the
+//  current move drawn, then the higher score;
 //  within `closeScores` points, the hand that stayed closer to the moves (lower mean
 //  deviation). Stacked hearts and a 3-layer tulip are poured alike, so their landing spots
 //  decide.
@@ -48,6 +49,8 @@ nonisolated struct FreePourVerdict: Sendable, Equatable {
                       above b: GuidedPourEngine, _ bScore: GuidedPourScore) -> Bool {
         if aScore.isFinished != bScore.isFinished { return aScore.isFinished }
         if a.completedMoves != b.completedMoves { return a.completedMoves > b.completedMoves }
+        let aUnits = FreePourLeader.Match(a).units, bUnits = FreePourLeader.Match(b).units
+        if abs(aUnits - bUnits) > 0.05 { return aUnits > bUnits }
         if abs(aScore.total - bScore.total) > closeScores { return aScore.total > bScore.total }
         return a.stats.meanDeviation < b.stats.meanDeviation
     }

@@ -144,6 +144,25 @@ struct FreePourEngineTests {
         #expect(result.title == "Didn't match a pattern — closest to \(verdict.pattern.displayName)")
     }
 
+    /// Read as "Ripple heart 73" in the Simulator before swings had to come in one unbroken
+    /// run and the cut in one stroke: twelve quick sweeps across the whole cup.
+    @Test func sweepsAcrossTheCupAreNoWiggle() throws {
+        let screen: [(Float, Float)] = [(120, 200), (350, 250), (150, 420), (330, 160), (100, 330), (360, 400),
+                                        (200, 150), (300, 450), (110, 260), (340, 300), (180, 440), (280, 180)]
+        let points = screen.map { SIMD2<Float>(($0.0 - 233) / 200, (329 - $0.1) / 200) }
+        var hand = FreeHand()
+        hand.fill(to: 0.45)
+        hand.lift(1)
+        hand.step(pressed: true, at: points[0])
+        for (a, b) in zip(points, points.dropFirst()) {
+            for i in 1...12 { hand.step(pressed: true, at: a + (b - a) * Float(i) / 12) }
+        }
+        hand.liftUntilFinished()
+        let verdict = try #require(hand.verdict)
+        #expect(verdict.isMatch == false, "Read as \(verdict.pattern) \(verdict.score.score)")
+        #expect(hand.result?.title.hasPrefix("Didn't match a pattern") == true)
+    }
+
     @Test func pouringOnAndOnFillsTheCup() {
         var hand = FreeHand()
         hand.fill(to: 0.5)

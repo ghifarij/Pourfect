@@ -106,6 +106,9 @@ nonisolated struct GuidedPourEngine: Sendable, Equatable {
     /// Free pour: a wiggle that is mostly done hands over to the next move once no swing has
     /// turned for this long (s).
     static let freeWiggleSettle: Float = 0.4
+    /// Free pour: swings count only as one unbroken run, each turn within this long of the
+    /// last (s), all inside the wiggle's band. Sweeps across the cup aren't a wiggle.
+    static let freeSwingMaxGap: Float = 0.8
 
     let choreography: PourChoreography
     let judging: Judging
@@ -136,11 +139,13 @@ nonisolated struct GuidedPourEngine: Sendable, Equatable {
     private var pickupAlong: Float?
     /// Free pour: the last pressed sample was on the current move's guide.
     private var lastSampleOnGuide = false
-    /// Free pour, wiggles: swings counted, the current side-to-side direction (±1, 0 before
-    /// the first), its furthest point, and the time since the last turn.
+    /// Free pour, wiggles: the longest unbroken run of swings so far, the current run, the
+    /// current side-to-side direction (±1, 0 before the first), its furthest point (nil when
+    /// the run starts over), and the time since the last turn.
     private(set) var swings = 0
+    private var runSwings = 0
     private var swingDirection: Float = 0
-    private var swingExtreme: Float = 0
+    private var swingExtreme: Float?
     private var sinceSwing: Float = 0
 
     init(choreography: PourChoreography, judging: Judging = .tutorial) {
@@ -254,8 +259,9 @@ nonisolated struct GuidedPourEngine: Sendable, Equatable {
         pickupAlong = nil
         lastSampleOnGuide = false
         swings = 0
+        runSwings = 0
         swingDirection = 0
-        swingExtreme = 0
+        swingExtreme = nil
         sinceSwing = 0
         moveStarted = false
         self.awaitingLift = awaitingLift
@@ -301,8 +307,10 @@ nonisolated struct GuidedPourEngine: Sendable, Equatable {
             }
         case .wiggle where isFree:
             onGuide = followSwings(move, impact: impact)
+            if onGuide == false { breakSwingRun() }
         case .wiggle, .draw, .pullThrough:
             onGuide = followPath(move, impact: impact)
+            if onGuide == false, isFree, move.isPullThrough { restartCut() }
         }
         lastSampleOnGuide = onGuide
 
@@ -344,7 +352,10 @@ nonisolated struct GuidedPourEngine: Sendable, Equatable {
             // ends with the pitcher rising just short of the far side.
             let length = GuidedPath(points: move.path).length
             let slack = isFree ? Self.freeLiftFinishSlack : Self.liftFinishSlack
-            guard length - pathReached <= slack else { return }
+            guard length - pathReached <= slack else {
+                if isFree, move.isPullThrough { restartCut() }
+                return
+            }
         }
         moveProgress = 1
         completeMove(index, out: &out)
@@ -443,29 +454,52 @@ nonisolated struct GuidedPourEngine: Sendable, Equatable {
         let outside = max(-along, along - shape.length, 0)
         guard outside <= tolerance, abs(lateral) <= shape.maxHalfWidth + tolerance,
               along <= pathReached + Self.lookahead else { return false }
-        if moveStarted == false {
-            moveStarted = true
-            swingExtreme = lateral
-        }
+        moveStarted = true
         pathReached = max(pathReached, min(max(along, 0), shape.length))
+        guard let extreme = swingExtreme else {
+            swingExtreme = lateral
+            return true
+        }
         if swingDirection == 0 {
-            if abs(lateral - swingExtreme) >= Self.freeSwingTravel {
-                swingDirection = lateral > swingExtreme ? 1 : -1
+            if abs(lateral - extreme) >= Self.freeSwingTravel {
+                swingDirection = lateral > extreme ? 1 : -1
                 swingExtreme = lateral
             }
-        } else if (lateral - swingExtreme) * swingDirection > 0 {
+        } else if (lateral - extreme) * swingDirection > 0 {
             swingExtreme = lateral
-        } else if (swingExtreme - lateral) * swingDirection >= Self.freeSwingTravel {
+        } else if (extreme - lateral) * swingDirection >= Self.freeSwingTravel {
             // A turn: one swing done. Its width against the guide's is the trace.
+            if runSwings > 0, sinceSwing > Self.freeSwingMaxGap { runSwings = 0 }
             let half = shape.halfWidth(at: pathReached)
-            swings += 1
-            stats.addDeviation(abs(abs(swingExtreme) - half) / tolerance, weight: 2 * half)
+            runSwings += 1
+            swings = max(swings, runSwings)
+            stats.addDeviation(abs(abs(extreme) - half) / tolerance, weight: 2 * half)
             swingDirection = -swingDirection
             swingExtreme = lateral
             sinceSwing = 0
         }
-        moveProgress = wiggleProgress(move)
+        // The art never takes back what it showed.
+        moveProgress = max(moveProgress, wiggleProgress(move))
         return true
+    }
+
+    /// Free pour: the stream left the wiggle's band, so the next swing starts a new run.
+    private mutating func breakSwingRun() {
+        runSwings = 0
+        swingDirection = 0
+        swingExtreme = nil
+    }
+
+    /// Free pour: a cut is one unbroken line. Leaving it, or lifting short of its end, starts
+    /// it over from wherever the stream next joins it.
+    private mutating func restartCut() {
+        guard moveStarted, moveProgress < 1 else { return }
+        pickupAlong = nil
+        pathReached = 0
+        pathStartTime = nil
+        pathStartAlong = 0
+        moveProgress = 0
+        moveStarted = false
     }
 
     /// Swings needed for a free wiggle.

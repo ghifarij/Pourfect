@@ -3,8 +3,9 @@
 //  Pourfect
 //
 //  What the free Home pour says under the cup (DECISIONS "Free Home pour, Gallery tutorials,
-//  9 patterns"): during the base fill, how full the cup is (no band, no target), then only
-//  a short "Level and draw" cue. Nothing names a pattern.
+//  9 patterns"): during the base fill, only how full the cup is (a one-word label and the
+//  gauge; no band, no target, no instructions: those are the tutorial's), then only a short
+//  "Level and draw" cue. Nothing names a pattern.
 //
 
 import SwiftUI
@@ -17,7 +18,7 @@ struct FreePourPanel: View {
         let hud = session.hud
         Group {
             if hud.isFilling {
-                fillCard(canStop: hud.canStopFill)
+                fillGauge
                     .transition(.opacity)
             } else if hud.ending == nil {
                 drawCue
@@ -27,30 +28,22 @@ struct FreePourPanel: View {
         .animation(reduceMotion ? .easeOut(duration: 0.2) : .smooth(duration: 0.3), value: hud)
     }
 
-    private func fillCard(canStop: Bool) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text("Step 1 · Fill")
-                .font(.footnote.weight(.semibold))
-                .foregroundStyle(.secondary)
-                .textCase(.uppercase)
-            Text("Pour high")
-                .font(.title3.bold())
+    /// "Fill" and the gauge in a floating capsule, the same chrome as the draw cue after it.
+    private var fillGauge: some View {
+        HStack(spacing: 12) {
+            Text("Fill")
+                .font(.headline)
                 .foregroundStyle(Brand.espresso)
-            Text(canStop
-                 ? "Lift whenever you're ready to draw."
-                 : "Tilt the cup toward you and hold a finger on it. The milk dives under the crema as the cup fills.")
-                .font(.callout)
-                .fixedSize(horizontal: false, vertical: true)
             CupFillGauge(session: session)
-                .padding(.top, 2)
+                .frame(width: 180)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(16)
-        .brandCard(Brand.Radius.large)
-        .shadow(color: .black.opacity(0.12), radius: 12, y: 4)
-        .frame(maxWidth: 440)
-        .padding(.horizontal, 16)
-        .accessibilityElement(children: .combine)
+        .padding(.horizontal, 18)
+        .padding(.vertical, 14)
+        .brandFloatingCapsule()
+        // One element: "Cup fill, 31 percent".
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Cup fill")
+        .accessibilityValue("\(Int((session.engine.fill * 100).rounded())) percent")
     }
 
     private var drawCue: some View {
@@ -65,6 +58,7 @@ struct FreePourPanel: View {
 }
 
 /// How full the cup is, from the espresso to the brim. No band: the free pour has no target.
+/// Read out by the panel around it.
 private struct CupFillGauge: View {
     let session: FreePourSession
 
@@ -81,8 +75,5 @@ private struct CupFillGauge: View {
             }
         }
         .frame(height: 10)
-        .accessibilityElement()
-        .accessibilityLabel("Cup fill")
-        .accessibilityValue("\(Int((fill * 100).rounded())) percent")
     }
 }

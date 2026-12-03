@@ -47,6 +47,14 @@ struct AppRouterTests {
         #expect(router.path == [.gallery])
     }
 
+    @Test func homesHintOpensTheMonksHeadTutorialOverHome() {
+        let router = AppRouter()
+        router.startTutorial(TutorialHint.pattern)
+        #expect(router.pour?.kind == .tutorial(.monksHead))
+        router.endPour()
+        #expect(router.path.isEmpty, "Done goes back to Home.")
+    }
+
     @Test func everyPourIsAFreshCup() {
         let router = AppRouter()
         router.startPour()

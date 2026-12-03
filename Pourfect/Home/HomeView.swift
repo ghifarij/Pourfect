@@ -6,8 +6,9 @@
 //  on the cup starts a free pour, which names no pattern: the hand is read as it pours
 //  (DECISIONS "Free Home pour, Gallery tutorials, 9 patterns"). The streak sits top-left;
 //  Gallery and Settings top-right.
-//  Below the cup, the streak in plain words, rest days held, and the longest run and total
-//  days practiced, quietly.
+//  Under the cup, until the first finished tutorial, one line opens the monk's head
+//  tutorial. Below that, the streak in plain words, rest days held, and the longest run and
+//  total days practiced, quietly.
 //
 
 import SwiftUI
@@ -26,7 +27,12 @@ struct HomeView: View {
                             .transition(.opacity)
                     }
                     Spacer(minLength: 0)
-                    HomeCupButton(action: router.startPour)
+                    VStack(spacing: 8) {
+                        HomeCupButton(action: router.startPour)
+                        if TutorialHint.isShown(for: store.pours) {
+                            HomeTutorialHint { router.startTutorial(TutorialHint.pattern) }
+                        }
+                    }
                     HomeStreakSummary(streak: streak)
                     Spacer(minLength: 0)
                 }

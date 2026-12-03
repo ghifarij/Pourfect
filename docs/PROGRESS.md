@@ -1,6 +1,9 @@
 # Progress
 
-## Guided two-stage pour (`feat/guided-pour`, PR open, 2026-12-03)
+## Guided two-stage pour (`feat/guided-pour`, PR #8 open, 2026-12-03)
+
+**Start here next session:** PR #8 is built, tested and pushed, and waits for the author's revision round. Make revisions on `feat/guided-pour`; the author squash-merges #8, and later work branches from `main` (no stacked PRs). For a Simulator check, launch with `-startPour <pattern rawValue>` (e.g. `heart`, `rosetta`, `fiveLayerTulip`) and `-pourDebugTools YES` for the live readout of fill, move, progress, stray milk and deviation.
+
 
 Every pour is now guided: **stage 1** fill high to the gauge's band and lift; **stage 2** draw the pattern move by move along guide lines on the coffee. Following the guide always draws the exact `PatternArt`; the score measures how the hand followed it. See DECISIONS "Guided two-stage pour" and `docs/research/pour-choreography.md`.
 

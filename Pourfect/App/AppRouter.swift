@@ -30,11 +30,12 @@ final class AppRouter {
         pour = .free()
     }
 
-    /// The gallery's **Practice** button: the step-by-step guided pour of `pattern`. When
-    /// the pour screen closes, the user is back where they started (the gallery stays pushed).
-    /// Call it while no sheet is up: dismiss a sheet first, for example from its `onDismiss`.
-    func startDrill(_ pattern: Pattern) {
-        pour = .drill(pattern)
+    /// A gallery tile, the detail card's **Tutorial** button or Home's first-time hint: the
+    /// step-by-step guided pour of `pattern`. When the pour screen closes, the user is back
+    /// where they started (the gallery stays pushed). Call it while no sheet is up: dismiss a
+    /// sheet first, for example from its `onDismiss`.
+    func startTutorial(_ pattern: Pattern) {
+        pour = .tutorial(pattern)
     }
 
     /// Closes the pour screen. A pour that already ended is recorded; one still in progress

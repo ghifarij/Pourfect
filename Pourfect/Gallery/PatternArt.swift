@@ -3,7 +3,7 @@
 //  Pourfect
 //
 //  What each pattern looks like when a barista pours it, for display: the gallery's locked
-//  silhouettes and milk stand-ins, the "how to pour it" picture and the drill guide.
+//  silhouettes and milk stand-ins, and the tutorial's guide outline.
 //  Built from the anatomy in docs/research/real-latte-art-reference.md and checked side by
 //  side against reference photos (scripts/render_pattern_art.swift renders the comparison).
 //
@@ -37,7 +37,7 @@ nonisolated enum PatternArt {
     /// hearts, layers not yet pushed in, no cut and no tail.
     static let finalStage = Int.max
 
-    /// The drill's guide: a faint fill of the milk plus every edge of it (the outline and the
+    /// The guide: a faint fill of the milk plus every edge of it (the outline and the
     /// crema lines inside), so the pattern reads without hiding the pour underneath.
     static func guideMask(for pattern: Pattern, side: Int, fill: Float = 0.14) -> [UInt8] {
         let cover = coverage(for: pattern, side: side)

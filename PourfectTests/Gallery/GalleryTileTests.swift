@@ -155,16 +155,4 @@ struct GalleryTileTests {
         #expect(text.pourCount(0) == "0 pours")
         #expect(text.pourCount(12) == "12 pours")
     }
-
-    @Test func theHowToCardListsTheMovesAndWhereThePatternStands() {
-        let fresh = GalleryHowToModel(progress: .empty(.simpleTulip))
-        #expect(fresh.steps == Pattern.simpleTulip.howToPour)
-        #expect(fresh.steps.isEmpty == false)
-        #expect(fresh.tierLine == "Tier 2 · 5 good pours to master")
-        #expect(fresh.progressLine == nil)
-
-        let started = GalleryHowToModel(progress: progress(.simpleTulip, F.dailyPours(.simpleTulip, from: F.date(2026, 11, 20), count: 2)))
-        #expect(started.progressLine == "2 of 5 good pours so far")
-        #expect(GalleryHowToModel.unlockNote.contains("70"))
-    }
 }

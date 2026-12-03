@@ -35,9 +35,9 @@ struct GalleryRevealTests {
         #expect(GalleryReveal.pending(all, revealed: [.heart]).isEmpty)
     }
 
-    @Test func drillsNeverMasterSoNeverReveal() {
-        let drills = (0..<5).map { F.pour(.heart, score: 95, at: F.date(2026, 11, 20 + $0), drill: .heart) }
-        #expect(GalleryReveal.pending(tiles(drills), revealed: []).isEmpty)
+    @Test func tutorialsNeverMasterSoNeverReveal() {
+        let tutorials = (0..<5).map { F.pour(.heart, score: 95, at: F.date(2026, 11, 20 + $0), tutorial: .heart) }
+        #expect(GalleryReveal.pending(tiles(tutorials), revealed: []).isEmpty)
     }
 
     @Test func revealedPatternsArePersisted() {

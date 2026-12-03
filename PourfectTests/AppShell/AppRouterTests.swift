@@ -2,7 +2,7 @@
 //  AppRouterTests.swift
 //  PourfectTests
 //
-//  Navigation: Gallery and Settings push on Home; pours are free or drills; closing a pour
+//  Navigation: Gallery and Settings push on Home; pours are free or tutorials; closing a pour
 //  keeps the stack.
 //
 
@@ -32,18 +32,16 @@ struct AppRouterTests {
         let router = AppRouter()
         router.startPour()
         #expect(router.pour?.kind == .free)
-        #expect(router.pour?.pattern == nil)
-        #expect(router.pour?.drillTarget == nil)
-        #expect(router.pour?.isDrill == false)
+        #expect(router.pour?.tutorialPattern == nil)
+        #expect(router.pour?.isTutorial == false)
     }
 
-    @Test func aDrillFromTheGalleryKeepsTheGalleryUnderneath() {
+    @Test func aTutorialFromTheGalleryKeepsTheGalleryUnderneath() {
         let router = AppRouter(path: [.gallery])
-        router.startDrill(.rosetta)
-        #expect(router.pour?.kind == .drill(.rosetta))
-        #expect(router.pour?.pattern == .rosetta)
-        #expect(router.pour?.drillTarget == .rosetta)
-        #expect(router.pour?.isDrill == true)
+        router.startTutorial(.rosetta)
+        #expect(router.pour?.kind == .tutorial(.rosetta))
+        #expect(router.pour?.tutorialPattern == .rosetta)
+        #expect(router.pour?.isTutorial == true)
         router.endPour()
         #expect(router.pour == nil)
         #expect(router.path == [.gallery])

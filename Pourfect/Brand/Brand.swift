@@ -53,7 +53,7 @@ extension View {
         background(Brand.surface, in: .rect(cornerRadius: radius))
     }
 
-    /// A floating capsule over content (the drill chip, a short note): Liquid Glass on iOS 26
+    /// A floating capsule over content (the pour's title chip, a short note): Liquid Glass on iOS 26
     /// and later, like the buttons beside it; a material before that.
     @ViewBuilder func brandFloatingCapsule() -> some View {
         if #available(iOS 26, *) {

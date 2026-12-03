@@ -4,7 +4,7 @@
 //
 //  Mastery counting: recognised Good free pours count, thresholds come from the tier, the
 //  mastered date is the pour that reached it, best pour is the highest (earliest on ties),
-//  drills never unlock, and a drill miss counts for no pattern.
+//  and a tutorial counts for no pattern (no mastery, pour count or best pour).
 //
 
 import Foundation
@@ -101,41 +101,33 @@ struct MasteryTests {
         #expect(MasteryRules.progress(for: pour.closest, from: [pour]).bestPour == nil)
     }
 
-    @Test func drillPoursNeverCountTowardMastery() {
-        let drills = (0..<5).map { F.pour(.heart, score: 95, at: F.date(2026, 11, 1 + $0), drill: .heart) }
-        let progress = MasteryRules.progress(for: .heart, from: drills)
+    @Test func tutorialPoursNeverCountTowardMastery() {
+        let tutorials = (0..<5).map { F.pour(.heart, score: 95, at: F.date(2026, 11, 1 + $0), tutorial: .heart) }
+        let progress = MasteryRules.progress(for: .heart, from: tutorials)
         #expect(progress.progress == 0)
         #expect(progress.isMastered == false)
-        #expect(progress.pourCount == 5)
+        #expect(progress.isStarted == false, "A tutorial doesn't start a locked tile.")
+        #expect(progress.pourCount == 0)
     }
 
-    @Test func aDrillHitCanReplaceTheBestPour() {
+    @Test func aTutorialNeverReplacesTheBestPour() {
         let free = F.dailyPours(.heart, score: 80, from: start, count: 3)
-        let drill = F.pour(.heart, score: 93, at: F.date(2026, 11, 10), drill: .heart)
-        let outcome = MasteryRules.outcome(of: drill, history: free)
-        #expect(outcome.isNewBest)
-        #expect(outcome.justMastered == false)
-        #expect(outcome.after?.masteredAt == free[2].date, "A drill never changes the mastered date.")
-    }
-
-    @Test func aDrillMissCountsForNoPattern() {
-        let free = F.dailyPours(.heart, score: 80, from: start, count: 3)
-        // Asked for a heart, poured a Good tulip.
-        let miss = F.pour(.simpleTulip, score: 95, at: F.date(2026, 11, 10), drill: .heart)
-        #expect(miss.isDrillMiss)
-        let all = free + [miss]
-        #expect(MasteryRules.progress(for: .simpleTulip, from: all).pourCount == 0)
-        #expect(MasteryRules.progress(for: .simpleTulip, from: all).bestPour == nil)
-        #expect(MasteryRules.progress(for: .heart, from: all).bestPour?.id == free[0].id)
-
-        let outcome = MasteryRules.outcome(of: miss, history: free)
-        #expect(outcome.isDrillMiss)
-        #expect(outcome.progressLine == nil)
+        let tutorial = F.pour(.heart, score: 99, at: F.date(2026, 11, 10), tutorial: .heart)
+        let outcome = MasteryRules.outcome(of: tutorial, history: free)
+        #expect(outcome.after == nil)
         #expect(outcome.isNewBest == false)
+        #expect(outcome.justMastered == false)
+        #expect(outcome.progressLine == nil)
+        let heart = MasteryRules.progress(for: .heart, from: free + [tutorial])
+        #expect(heart.bestPour?.id == free[0].id)
+        #expect(heart.pourCount == 3)
+        #expect(heart.masteredAt == free[2].date)
     }
 
-    @Test func anUnrecognisedDrillIsAMiss() {
-        #expect(F.pour(nil, at: start, drill: .heart).isDrillMiss)
+    @Test func aTutorialIsFinishedOnlyWhenItReachedItsLastMove() {
+        #expect(F.pour(.heart, at: start, tutorial: .heart).isFinishedTutorial)
+        #expect(F.pour(nil, at: start, tutorial: .heart).isFinishedTutorial == false, "Unfinished.")
+        #expect(F.pour(.heart, at: start).isFinishedTutorial == false, "A free pour.")
     }
 
     @Test func progressCoversAllPatternsInCatalogOrder() {

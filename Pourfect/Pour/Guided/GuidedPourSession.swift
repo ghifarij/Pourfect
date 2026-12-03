@@ -13,7 +13,7 @@
 //  - Off the guide: a real low pour, so the simulation floats stray white where it lands.
 //
 //  It is also the renderer's `ArtOverlaySource`. Driven on the main actor by the display loop.
-//  Used for the Gallery's tutorial (`PourRequest` drill); the free Home pour is
+//  Used for the tutorial (`PourRequest.Kind.tutorial`); the free Home pour is
 //  `FreePourSession`.
 //
 

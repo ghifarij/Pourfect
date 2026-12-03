@@ -1,16 +1,17 @@
 //
-//  DrillGuideTests.swift
+//  PatternGuideMaskTests.swift
 //  PourfectTests
 //
-//  The drill's guide follows the pattern's display art in cup space, top of the screen = far
-//  side of the cup: a faint fill with every edge (outline and inner crema lines) drawn strong.
+//  The guide mask (`PatternArt.guideMask`, the tutorial's outline) follows the pattern's
+//  display art in cup space, top of the screen = far side of the cup: a faint fill with every
+//  edge (outline and inner crema lines) drawn strong.
 //
 
 import CoreGraphics
 import Testing
 @testable import Pourfect
 
-struct DrillGuideTests {
+struct PatternGuideMaskTests {
     private let side = 128
 
     private func alpha(_ mask: [UInt8], x: Float, y: Float) -> UInt8 {
@@ -21,7 +22,7 @@ struct DrillGuideTests {
     }
 
     @Test func outlinesTheHeartWithAFaintFill() {
-        let mask = DrillGuide.mask(for: .heart, side: side)
+        let mask = PatternArt.guideMask(for: .heart, side: side)
         #expect(mask.count == side * side)
         // Inside the heart: faint fill, not an edge.
         let inside = alpha(mask, x: 0, y: -0.1)
@@ -34,7 +35,7 @@ struct DrillGuideTests {
     }
 
     @Test func thePointFacesTheTopOfTheScreen() {
-        let mask = DrillGuide.mask(for: .heart, side: side)
+        let mask = PatternArt.guideMask(for: .heart, side: side)
         // The point and its tail run up to about y = +0.7; the lobes stop near y = −0.55.
         let top = (40...70).map { alpha(mask, x: 0, y: Float($0) / 100) }.max() ?? 0
         #expect(top > 150)
@@ -43,7 +44,7 @@ struct DrillGuideTests {
 
     @Test func drawsTheInnerCremaLines() {
         // Across the stacked hearts, the guide crosses many more edges than a plain outline's two.
-        let mask = DrillGuide.mask(for: .stackedHearts, side: side)
+        let mask = PatternArt.guideMask(for: .stackedHearts, side: side)
         let row = (0..<side).map { alpha(mask, x: -1 + (Float($0) + 0.5) * 2 / Float(side), y: -0.05) }
         var peaks = 0
         var high = false
@@ -56,14 +57,14 @@ struct DrillGuideTests {
 
     @Test func staysInsideTheLiquid() {
         for pattern in Pattern.allCases {
-            let mask = DrillGuide.mask(for: pattern, side: 64)
+            let mask = PatternArt.guideMask(for: pattern, side: 64)
             #expect(mask[0] == 0, "\(pattern)")
             #expect(mask.contains { $0 > 200 }, "\(pattern) has an outline")
         }
     }
 
     @Test func makesAnImage() throws {
-        let image = try #require(DrillGuide.image(for: .simpleTulip, side: 96))
+        let image = try #require(PatternSilhouette.image(for: .simpleTulip, side: 96))
         #expect(image.width == 96)
         #expect(image.height == 96)
     }

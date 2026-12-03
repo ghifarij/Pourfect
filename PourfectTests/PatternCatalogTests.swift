@@ -41,14 +41,6 @@ struct PatternCatalogTests {
         }
     }
 
-    @Test(arguments: Pattern.allCases)
-    func howToPourListsShortPlainMovesInOrder(pattern: Pattern) {
-        let moves = pattern.howToPour
-        #expect((3...6).contains(moves.count))
-        #expect(moves.first?.contains("half full") == true)
-        #expect(moves.allSatisfy { $0.isEmpty == false && $0.count <= 110 && $0.hasSuffix(".") })
-    }
-
     @Test func everyScriptedPourIsACatalogPattern() {
         #expect(ScriptedPattern.allCases.map(\.rawValue) == Pattern.allCases.map(\.rawValue))
     }

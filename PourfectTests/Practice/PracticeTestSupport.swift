@@ -29,8 +29,8 @@ enum PracticeFixtures {
     }
 
     /// A pour at `date` that the recogniser read as `pattern` (nil = unrecognised).
-    static func pour(_ pattern: Pattern?, score: Int = 80, at date: Date, drill: Pattern? = nil) -> PourRecord {
-        PourRecord(date: date, pattern: pattern, closest: pattern ?? .heart, score: score, drillTarget: drill)
+    static func pour(_ pattern: Pattern?, score: Int = 80, at date: Date, tutorial: Pattern? = nil) -> PourRecord {
+        PourRecord(date: date, pattern: pattern, closest: pattern ?? .heart, score: score, tutorialTarget: tutorial)
     }
 
     /// Pours one per day at noon starting at `start`, `count` days.

@@ -3,8 +3,9 @@
 //  Pourfect
 //
 //  A mastered tile's card (DECISIONS "Gallery tap behavior"): your best pour at full size,
-//  its name, the mastery date, best score and pour count, a big **Practice** button (a drill
-//  of this pattern) and one **Share** button (the system sheet, which includes Save Image).
+//  its name, the mastery date, best score and pour count, a big **Tutorial** button (this
+//  pattern's step-by-step pour) and one **Share** button (the system sheet, which includes
+//  Save Image).
 //
 
 import SwiftUI
@@ -12,8 +13,8 @@ import UIKit
 
 struct GalleryDetailCard: View {
     let pattern: Pattern
-    /// Closes the card, then starts the drill once it's gone.
-    let practice: () -> Void
+    /// Closes the card, then starts the tutorial once it's gone.
+    let tutorial: () -> Void
 
     @Environment(PracticeStore.self) private var store
     @Environment(\.dismiss) private var dismiss
@@ -133,13 +134,13 @@ struct GalleryDetailCard: View {
 
     private func actions(_ model: GalleryDetailModel) -> some View {
         VStack(spacing: 12) {
-            Button(action: practice) {
-                Label("Practice", systemImage: "drop.fill")
+            Button(action: tutorial) {
+                Label("Tutorial", systemImage: "graduationcap")
                     .font(.headline)
                     .frame(maxWidth: .infinity)
             }
             .brandProminentButton()
-            .accessibilityHint("Pours a \(model.title) drill with a faint guide.")
+            .accessibilityHint("Pours \(model.title) step by step, with guides.")
 
             if let png {
                 ShareLink(item: PourPicture(png: png, name: model.title),
@@ -173,7 +174,7 @@ struct GalleryDetailCard: View {
 #Preview {
     Color.clear
         .sheet(isPresented: .constant(true)) {
-            GalleryDetailCard(pattern: .heart, practice: {})
+            GalleryDetailCard(pattern: .heart, tutorial: {})
         }
         .environment(PracticeStore.preview(pours: 4, pattern: .heart, score: 91))
 }

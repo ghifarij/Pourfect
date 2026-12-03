@@ -72,18 +72,20 @@ struct PracticeStoreTests {
         #expect(store.progress.count == Pattern.allCases.count)
     }
 
-    @Test func aDrillIsStoredAndCanReplaceTheBestPourButNeverUnlocks() throws {
+    @Test func aTutorialIsStoredKeepsTheStreakAndCountsForNoPattern() throws {
         let store = makeStore()
-        let drill = try store.record(F.result(.rosetta, score: 95), drillTarget: .rosetta)
-        #expect(drill.countedTowardMastery == false)
-        #expect(store.entry(id: drill.pour.id)?.drillTarget == .rosetta)
-        #expect(store.progress(for: .rosetta).progress == 0)
-        #expect(store.progress(for: .rosetta).bestPour?.id == drill.pour.id)
-
-        let miss = try store.record(F.result(.heart, score: 95), drillTarget: .rosetta)
-        #expect(miss.isDrillMiss)
-        #expect(store.progress(for: .heart).pourCount == 0)
-        #expect(makeStore().pours.last?.isDrillMiss == true, "Reads back as a drill miss.")
+        let tutorial = try store.record(F.result(.rosetta, score: 95), tutorialTarget: .rosetta)
+        #expect(tutorial.countedTowardMastery == false)
+        #expect(tutorial.progressLine == nil)
+        let entry = try #require(store.entry(id: tutorial.pour.id))
+        #expect(entry.tutorialTarget == .rosetta)
+        #expect(entry.isDrill, "Stored in the old drill columns, no migration.")
+        #expect(entry.drillTargetRaw == "rosetta")
+        #expect(store.progress(for: .rosetta).isStarted == false)
+        #expect(store.progress(for: .rosetta).bestPour == nil)
+        #expect(store.streak.pouredToday)
+        #expect(makeStore().pours.last?.tutorialTarget == .rosetta, "Reads back as a tutorial.")
+        #expect(makeStore().pours.last?.isFinishedTutorial == true)
     }
 
     @Test func unrecognisedPoursKeepTheStreakButNotMastery() throws {
@@ -123,7 +125,7 @@ struct PracticeStoreTests {
 
         let entry = try #require(store.entry(id: store.pours[0].id))
         #expect(entry.pattern == nil)
-        #expect(entry.drillTarget == nil)
+        #expect(entry.tutorialTarget == nil)
         #expect(entry.result.pattern == nil)
         #expect(entry.result.tip.text == "After the wing, draw the neck.", "The words the user saw.")
 

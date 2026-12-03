@@ -49,15 +49,14 @@ struct ContentView: View {
         }
         .task(watchForNewDay)
         #if DEBUG
-        // -startPour free: Home's free pour. -startPour heart (or -startDrill heart): that
-        // pattern's guided tutorial. Opens straight into it, for the Simulator.
+        // -startPour free: Home's free pour. -startPour heart: that pattern's tutorial. Opens
+        // straight into it, for the Simulator.
         .task {
             let defaults = UserDefaults.standard
             if defaults.string(forKey: "startPour") == "free" {
                 router.startPour()
-            } else if let pattern = (defaults.string(forKey: "startPour") ?? defaults.string(forKey: "startDrill"))
-                .flatMap(Pattern.init(rawValue:)) {
-                router.startDrill(pattern)
+            } else if let pattern = defaults.string(forKey: "startPour").flatMap(Pattern.init(rawValue:)) {
+                router.startTutorial(pattern)
             }
         }
         #endif

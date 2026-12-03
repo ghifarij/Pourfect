@@ -1,5 +1,18 @@
 # Progress
 
+## Gallery tutorials and Home hint (`feat/guided-pour`, 2026-12-04)
+
+The tutorial side of "Free Home pour, Gallery tutorials, 9 patterns" is built. See DECISIONS "Gallery tutorials implementation choices".
+
+- **Gallery:** locked and started tiles open the tutorial directly; mastered tiles open the detail card, whose button (and the long-press item) is now **Tutorial**. The "how to pour it" card is removed.
+- **Tutorial result card:** score, one tip, "Tutorials are practice. Pour it on Home to count it.", **Again** / **Done**. No progress, no Save to Photos. Tutorials keep the streak and count for no pattern (not mastery, pour count or best pour).
+- **Home:** "New here? Learn monk's head first" under the cup until the first finished tutorial (derived from stored pours); it opens the monk's head tutorial. The free pour's fill now shows only "Fill" and the gauge.
+- **Naming:** drill → tutorial in code; stored columns unchanged. The tutorial's title chip is the pattern name. Debug: `-startPour <pattern>` opens a tutorial (`-startDrill` is gone).
+- **Verified in the Simulator (iPhone Duo):** fresh install → onboarding → Home with the hint → hint → monk's head tutorial → poured (100) → tutorial card (Again / Done, practice line, no Save) → Done → Home: hint gone, 1-day streak, Monk's head still Locked in the Gallery. Locked Heart tile → heart tutorial → 85 → Again resets → Close back to the Gallery, Heart still Locked. Seeded (`-seedPractice YES`): mastered Heart → detail card → Tutorial → heart tutorial; long-press shows Tutorial / Save to Photos / Share. Free pour fill shows only the gauge. Dark Mode on Home (with hint) and the tutorial card.
+- **Screens:** `docs/screens/home.png`, `home-hint.png`, `home-dark.png`, `tutorial-result.png`, `tutorial-result-dark.png`, `gallery-detail.png`, `free-pour-fill.png`. `gallery-how-to.png` is deleted.
+- **Tests:** 554 pass (0 warnings). New: `TutorialHintTests`; tutorial card, routing, mastery and store tests updated; the how-to tests went with the card.
+- **Still left from the 2026-12-03 decision:** the art redraw of ripple heart, simple tulip, winged heart, rosetta and 5-layer tulip from reference photos the author picks.
+
 ## Free Home pour, Home side (`feat/guided-pour`, 2026-12-04)
 
 Home now pours free: no picker, no band, no guides. The hand is matched live against all 9 patterns; the leader's art appears, the closest match is scored at the end. See DECISIONS "Free Home pour, Gallery tutorials, 9 patterns" and "Free Home pour implementation choices".
@@ -8,7 +21,7 @@ Home now pours free: no picker, no band, no guides. The hand is matched live aga
 - **Debug:** `-startPour free` opens a free pour; `-startPour <pattern>` opens the tutorial. `-pourDebugTools YES` lists the leader and each pattern's live match (moves done, ✓ when complete, leader value).
 - **Verified in the Simulator (iPhone Duo):** a free heart shows no guides, the heart art appears, the card says Heart 100. A scribble gives "Didn't match a pattern — closest to …" (it first read as Ripple heart 73; fixed and covered by a test). The tutorial (`-startPour heart`) still shows guides, ring and move panel, and scored Drill: Heart 85. Screens in `docs/screens/free-pour-*.png`.
 - **Tests:** 556 pass. New in `PourfectTests/Free/`: engine, leader, end rule, free judging.
-- **Left for the tutorial side:** Gallery tile → tutorial, tutorial result card (Again / Done, no Save), first-time hint on Home, "Practice" → "Tutorial", "drill" → "tutorial" naming and the "Drill: X" title, tutorial-unfinished wording. The free `.pourTheMoves` tip already points to "its tutorial in the Gallery".
+- **Tutorial side:** done, see above.
 - **Watch on device:** the leader and recognition thresholds are tuned on scripted hands. The author's real pours on the iPhone 15 will show whether they are too strict or too loose.
 
 ## Guided two-stage pour (`feat/guided-pour`, PR #8 open, 2026-12-03)

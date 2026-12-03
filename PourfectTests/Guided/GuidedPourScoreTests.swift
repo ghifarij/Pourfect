@@ -117,7 +117,7 @@ struct GuidedPourScoreTests {
         #expect(tip.kind == .followGuide)
     }
 
-    @Test(arguments: [Pattern.rippleHeart, .wingedHeart, .rosetta, .basicSwan])
+    @Test(arguments: [Pattern.rippleHeart, .wingedHeart, .rosetta])
     func aWobblyTraceOnAWiggledPatternAsksForAnEvenWiggle(_ pattern: Pattern) {
         #expect(Self.score(trace: 0.4).tip(for: Self.engine(pattern)).kind == .evenWiggle)
     }
@@ -159,17 +159,19 @@ struct GuidedPourScoreTests {
 
     // MARK: Wording
 
-    static let guidedTips: [PourTip.Kind] = [
-        .followGuide, .evenWiggle, .stayOnGuide, .stopBetweenMoves, .stopFillSooner, .quickerCut, .realCup,
+    /// Never guilt, shame or near-miss language (CLAUDE.md "Never add").
+    static let bannedPhrases = [
+        "so close", "almost", "nearly", "just missed", "missed", "fail", "bad", "wrong", "should have",
+        "shame", "lazy", "try harder", "disappoint", "oops", "too bad", "!",
     ]
 
-    @Test(arguments: guidedTips)
-    func guidedTipWordingIsNeutral(_ kind: PourTip.Kind) {
+    @Test(arguments: PourTip.Kind.allCases)
+    func tipWordingIsNeutral(_ kind: PourTip.Kind) {
         let text = PourTip(kind).text
         #expect(text.isEmpty == false)
         #expect(text.count <= 130)
         #expect(text.hasSuffix("."))
-        for phrase in PourScoringTests.bannedPhrases {
+        for phrase in Self.bannedPhrases {
             #expect(text.lowercased().contains(phrase) == false, "\(kind) uses “\(phrase)”")
         }
     }
@@ -177,10 +179,24 @@ struct GuidedPourScoreTests {
     @Test(arguments: Pattern.allCases)
     func moveWordingIsNeutralToo(_ pattern: Pattern) {
         for move in PourChoreography.of(pattern).moves {
-            for phrase in PourScoringTests.bannedPhrases {
+            for phrase in Self.bannedPhrases {
                 #expect(move.title.lowercased().contains(phrase) == false)
                 #expect(move.instruction.lowercased().contains(phrase) == false, "\(pattern): \(move.title)")
             }
+        }
+    }
+
+    @Test func resultTitlesAndBandsAreNeutralToo() {
+        for pattern in Pattern.allCases {
+            let result = PourResult(pattern: nil, closest: pattern, confidence: 0, score: 10,
+                                    breakdown: ScoreBreakdown(shape: 0, symmetry: 0, centering: 0, size: 0, definition: 0),
+                                    tip: PourTip(.stayOnGuide))
+            for phrase in Self.bannedPhrases {
+                #expect(result.title.lowercased().contains(phrase) == false)
+            }
+        }
+        for band in ScoreBand.allCases {
+            #expect(Self.bannedPhrases.allSatisfy { band.title.lowercased().contains($0) == false })
         }
     }
 }

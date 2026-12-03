@@ -2,10 +2,13 @@
 //  PourResult.swift
 //  Pourfect
 //
-//  What a finished pour produced: the recognised pattern (or nil), an honest 0–100 score with
-//  its breakdown, and exactly one tip.
+//  What a finished pour produced: its pattern (or nil when it stopped unfinished), an honest
+//  0–100 score with its breakdown, and exactly one tip.
 //
 
+/// The score's parts as stored (five columns kept from the first scorer, so no migration).
+/// A guided pour fills them as `GuidedPourScore.breakdown` describes: shape = trace,
+/// symmetry = cut, centering = fill, size = finished share, definition = clean.
 nonisolated struct ScoreBreakdown: Sendable, Equatable {
     /// Each component is 0…1.
     var shape: Float
@@ -13,16 +16,6 @@ nonisolated struct ScoreBreakdown: Sendable, Equatable {
     var centering: Float
     var size: Float
     var definition: Float
-
-    /// Weights sum to 1. Shape dominates: matching the familiar pattern is the point.
-    static let weights = (shape: Float(0.35), symmetry: Float(0.15), centering: Float(0.20),
-                          size: Float(0.15), definition: Float(0.15))
-
-    var weightedTotal: Float {
-        let w = Self.weights
-        return shape * w.shape + symmetry * w.symmetry + centering * w.centering
-            + size * w.size + definition * w.definition
-    }
 }
 
 nonisolated enum ScoreBand: String, Sendable, Equatable, CaseIterable {
@@ -49,11 +42,11 @@ nonisolated enum ScoreBand: String, Sendable, Equatable, CaseIterable {
 }
 
 nonisolated struct PourResult: Sendable, Equatable {
-    /// nil = unrecognised (counts for the streak, not for mastery).
+    /// nil = unfinished (counts for the streak, not for mastery).
     var pattern: Pattern?
-    /// The pattern the pour looks most like, recognised or not.
+    /// The pattern that was poured, finished or not.
     var closest: Pattern
-    /// 0…1. Below `PatternRecognizer.confidenceThreshold` the pour is unrecognised.
+    /// 0…1: the share of the pattern's moves done (1 for a finished pour).
     var confidence: Float
     /// 0…100.
     var score: Int
@@ -64,7 +57,7 @@ nonisolated struct PourResult: Sendable, Equatable {
 
     var band: ScoreBand { ScoreBand(score: score) }
 
-    /// Counts toward the pattern's mastery (step 3 persists this).
+    /// Counts toward the pattern's mastery.
     var countsTowardMastery: Bool { pattern != nil && score >= Self.goodScore }
 
     /// "Heart", or "Heart · unfinished" when the pour stopped before the pattern was done

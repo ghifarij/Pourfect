@@ -24,7 +24,6 @@ struct PatternArtStageTests {
         .threeLayerTulip: 0xd6cb074bb4b23084,
         .fiveLayerTulip: 0x2e4d50750f53f325,
         .stackedHearts: 0x735191a1d6bc85a2,
-        .basicSwan: 0xcfe38e3de78d3a95,
     ]
 
     private static func fingerprint(_ bytes: [UInt8]) -> UInt64 {

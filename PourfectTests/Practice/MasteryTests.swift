@@ -15,7 +15,7 @@ struct MasteryTests {
     private typealias F = PracticeFixtures
     private let start = F.date(2026, 11, 1)
 
-    @Test(arguments: [Pattern.heart, .rosetta, .threeLayerTulip, .basicSwan])
+    @Test(arguments: [Pattern.heart, .rosetta, .threeLayerTulip])
     func masteredExactlyAtTheTierThreshold(pattern: Pattern) throws {
         let threshold = pattern.masteryThreshold
         let pours = F.dailyPours(pattern, from: start, count: threshold)
@@ -33,7 +33,8 @@ struct MasteryTests {
         #expect(MasteryRules.progress(for: .monksHead, from: []).threshold == 3)
         #expect(MasteryRules.progress(for: .wingedHeart, from: []).threshold == 5)
         #expect(MasteryRules.progress(for: .stackedHearts, from: []).threshold == 7)
-        #expect(MasteryRules.progress(for: .basicSwan, from: []).threshold == 10)
+        // Tier four has no pattern now; its threshold stays for when one returns.
+        #expect(PatternTier.four.masteryThreshold == 10)
     }
 
     @Test func unrecognisedAndBelowGoodPoursDoNotCount() {

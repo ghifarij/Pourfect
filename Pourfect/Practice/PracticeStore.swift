@@ -105,7 +105,7 @@ final class PracticeStore {
 
     // MARK: Queries
 
-    /// All ten patterns in catalog order, for the gallery.
+    /// Every pattern in catalog order, for the gallery.
     var progress: [PatternProgress] { MasteryRules.progress(from: pours) }
 
     func progress(for pattern: Pattern) -> PatternProgress {

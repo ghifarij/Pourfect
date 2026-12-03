@@ -3,7 +3,7 @@
 //  Pourfect
 //
 //  Shown when a pour ends (DECISIONS "Pour end and result card"): the pattern (or
-//  "Unrecognized — closest to X"), the score with its band, mastery progress (and the mastery
+//  "Heart · unfinished"), the score with its band, mastery progress (and the mastery
 //  moment), one tip, then **Pour again** (primary, largest) and **Save to Photos**.
 //
 
@@ -50,7 +50,7 @@ struct PourResultCard: View {
                     .foregroundStyle(.secondary)
             }
 
-            // Serif only for a pattern's name; "Unrecognized — closest to X" is a sentence.
+            // Serif only for a finished pattern's name.
             Text(model.title)
                 .font(model.isRecognized ? .title2.bold() : .title3.bold())
                 .fontDesign(model.isRecognized ? .serif : .default)
@@ -94,7 +94,7 @@ struct PourResultCard: View {
     }
 }
 
-#Preview("Unrecognised") {
+#Preview("Unfinished") {
     ZStack(alignment: .bottom) {
         Brand.background.ignoresSafeArea()
         PourResultCard(
@@ -102,7 +102,7 @@ struct PourResultCard: View {
                 result: PourResult(
                     pattern: nil, closest: .monksHead, confidence: 0.3, score: 41,
                     breakdown: ScoreBreakdown(shape: 0, symmetry: 1, centering: 1, size: 0.4, definition: 0),
-                    tip: PourTip(.floatSooner)
+                    tip: PourTip(.stayOnGuide)
                 ),
                 outcome: nil
             ),
@@ -116,7 +116,7 @@ extension PourResult {
     static let previewHeart = PourResult(
         pattern: .heart, closest: .heart, confidence: 0.92, score: 82,
         breakdown: ScoreBreakdown(shape: 0.8, symmetry: 0.9, centering: 0.7, size: 1, definition: 1),
-        tip: PourTip(.aimLeft)
+        tip: PourTip(.followGuide)
     )
 }
 #endif

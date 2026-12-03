@@ -46,9 +46,9 @@ struct GalleryRevealTests {
         #expect(settings.revealedPatterns.isEmpty)
         settings.markRevealed(.heart)
         settings.markRevealed(.heart)
-        settings.markRevealed(.basicSwan)
-        #expect(settings.revealedPatterns == [.heart, .basicSwan])
-        #expect(PracticeSettings(defaults: defaults).revealedPatterns == [.heart, .basicSwan])
+        settings.markRevealed(.stackedHearts)
+        #expect(settings.revealedPatterns == [.heart, .stackedHearts])
+        #expect(PracticeSettings(defaults: defaults).revealedPatterns == [.heart, .stackedHearts])
     }
 
     @Test func unknownStoredPatternsAreDropped() {

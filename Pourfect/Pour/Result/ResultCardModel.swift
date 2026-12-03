@@ -3,7 +3,7 @@
 //  Pourfect
 //
 //  What the result card says about a finished pour (DECISIONS "Pour end and result card",
-//  "Make it game-like"): the pattern or "Unrecognized — closest to X", the honest score and
+//  "Make it game-like"): the pattern or "Heart · unfinished", the honest score and
 //  band, one tip, and mastery progress. Nothing else: no near-miss lines, no next target, no
 //  personal-best banner.
 //

@@ -104,3 +104,16 @@ extension PourSession {
         Int((seconds / PourPhysics.stepDuration).rounded())
     }
 }
+
+extension GestureLog {
+    /// A log with one event per token, a second apart, for pour-end tests.
+    static func of(_ tokens: [GestureToken], cutDuration: Double = 0.4, cutLength: Float = 0.8) -> GestureLog {
+        var log = GestureLog()
+        for (i, token) in tokens.enumerated() {
+            let isCut = token == .cutThrough
+            log.insert(GestureEvent(token: token, start: Double(i), duration: isCut ? cutDuration : 0.5,
+                                    pathLength: isCut ? cutLength : 0))
+        }
+        return log
+    }
+}

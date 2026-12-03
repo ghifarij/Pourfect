@@ -7,10 +7,9 @@
 //  Built from the anatomy in docs/research/real-latte-art-reference.md and checked side by
 //  side against reference photos (scripts/render_pattern_art.swift renders the comparison).
 //
-//  Unlike `CanonicalShapes` (one plain outline per pattern, the truth for scoring), the art
-//  shows the inside of a pour: thin crema lines between nested layers, ripple rings, rosetta
-//  leaves on a hairline spine, and the cut-through that pulls every layer into a small V.
-//  Scoring still uses the canonical shapes until the simulation can pour these (step 3).
+//  The art shows the inside of a pour, not just an outline: thin crema lines between nested
+//  layers, ripple rings, rosetta leaves on a hairline spine, and the cut-through that pulls
+//  every layer into a small V.
 //
 //  Each pattern is authored as the reference photos show it (heart lobes up, cut-through
 //  ending at the bottom) and turned 180° into the pour frame: cup space [-1, 1]², +y = top
@@ -102,7 +101,6 @@ nonisolated enum PatternArt {
         case .threeLayerTulip: c = threeLayerTulip(p, soft, k)
         case .fiveLayerTulip: c = fiveLayerTulip(p, soft, k)
         case .stackedHearts: c = stackedHearts(p, soft, k)
-        case .basicSwan: c = swan(p, soft, k)
         }
         return min(max(c, 0), 1)
     }
@@ -114,7 +112,7 @@ nonisolated enum PatternArt {
         case .monksHead: 1
         case .heart, .rippleHeart: 2
         case .simpleTulip, .wingedHeart, .rosetta: 3
-        case .threeLayerTulip, .stackedHearts, .basicSwan: 4
+        case .threeLayerTulip, .stackedHearts: 4
         case .fiveLayerTulip: 6
         }
     }
@@ -340,87 +338,6 @@ nonisolated enum PatternArt {
         return max(milk, tail(p, from: -0.54, to: -0.72, s))
     }
 
-    /// A one-sided rosetta for the wing, a body crescent sweeping under it with two thin wraps,
-    /// and a thin neck rising on the other side to a small heart head. Wing on the left, as in
-    /// the reference photo (it lands on the right once turned into the pour frame).
-    /// Moves: the wing (with the first-poured wraps), the body and neck, the head, the beak.
-    private static func swan(_ p: P, _ s: Float, _ k: Int) -> Float {
-        // The strokes were traced at a slightly larger size; scale and centre them.
-        let scale: Float = 0.86
-        let q = P(p.x / scale + 0.03, p.y / scale + 0.14)
-        let wraps = min(Swan.outerWrap.distance(q), Swan.innerWrap.distance(q))
-        let body = Swan.body.distance(q)
-        var wing = Swan.spine.distance(q)
-        var pushed: Float = .greatestFiniteMagnitude
-        // Lower leaves were poured first; each later one pushes into it.
-        for leaf in Swan.leaves.reversed() {
-            let d = leaf.distance(q)
-            wing = min(layered(wing, over: d, line: 0.022, round: 0.01), d)
-            pushed = min(pushed, d)
-        }
-        guard k >= 2 else {
-            let wrapD = layered(wraps, over: wing, line: 0.03, round: 0.02)
-            return max(fill(wing * scale, s), fill(wrapD * scale, s * 1.3))
-        }
-        let neck = Swan.neck.distance(q)
-        let headQ = P(q.x - 0.27, q.y - 0.6).rotated(-0.3)
-        let head = k >= 3 ? heartShape(headQ, x: 0, top: 0.13, bottom: -0.14, width: 0.27, lobeBias: -0.03)
-            : Float.greatestFiniteMagnitude
-        let beak = k >= 4 ? Swan.beak.distance(q) : Float.greatestFiniteMagnitude
-        let neckHead = min(k >= 3 ? smin(neck, head, 0.03) : neck, beak)
-        let wingBody = min(layered(body, over: wing, line: 0.028, round: 0.02), wing)
-        let figure = min(layered(wingBody, over: neckHead, line: 0.03, round: 0.02), neckHead)
-        let wrapD = layered(wraps, over: figure, line: 0.03, round: 0.02)
-        return max(fill(figure * scale, s), fill(wrapD * scale, s * 1.3))
-    }
-
-    /// The swan's strokes, traced from a reference pour (photo frame, before scaling).
-    private enum Swan {
-        static let outerWrap = Stroke([
-            (-0.8, 0.2, 0.006), (-0.75, -0.05, 0.03), (-0.5, -0.34, 0.036), (-0.05, -0.46, 0.038),
-            (0.34, -0.38, 0.036), (0.61, -0.14, 0.032), (0.7, 0.12, 0.026), (0.66, 0.32, 0.016), (0.57, 0.41, 0.004),
-        ])
-        static let innerWrap = Stroke([
-            (-0.66, 0.42, 0.006), (-0.68, 0.22, 0.03), (-0.6, -0.04, 0.04), (-0.38, -0.25, 0.045),
-            (-0.05, -0.34, 0.046), (0.27, -0.27, 0.044), (0.49, -0.09, 0.04), (0.56, 0.12, 0.032),
-            (0.52, 0.28, 0.02), (0.43, 0.36, 0.005),
-        ])
-        static let body = Stroke([
-            (-0.6, 0.32, 0.008), (-0.58, 0.12, 0.05), (-0.38, -0.1, 0.07), (-0.08, -0.19, 0.075),
-            (0.13, -0.13, 0.07), (0.18, 0.0, 0.06),
-        ])
-        static let spine = Stroke([(-0.02, 0.06, 0.022), (-0.1, 0.45, 0.018), (-0.19, 0.78, 0.012)])
-        /// Bottom leaf first: from the spine out to the left, sagging, the tip curling up.
-        static let leaves: [Stroke] = {
-            let rows: [(spineX: Float, spineY: Float, tipX: Float, tipY: Float, width: Float)] = [
-                (-0.02, 0.08, -0.47, 0.16, 0.058),
-                (-0.05, 0.21, -0.48, 0.31, 0.056),
-                (-0.08, 0.34, -0.46, 0.45, 0.052),
-                (-0.11, 0.47, -0.42, 0.58, 0.047),
-                (-0.14, 0.59, -0.36, 0.7, 0.04),
-                (-0.17, 0.7, -0.29, 0.8, 0.032),
-            ]
-            var strokes = rows.map { r in
-                let midX = r.spineX * 0.6 + r.tipX * 0.4
-                let midY = r.spineY - 0.04
-                let bendX = r.spineX * 0.2 + r.tipX * 0.8
-                return Stroke([
-                    (r.spineX + 0.01, r.spineY + 0.01, r.width * 0.6), (midX, midY, r.width),
-                    (bendX, r.tipY - 0.07, r.width * 0.9), (r.tipX, r.tipY - 0.01, r.width * 0.55),
-                    (r.tipX + 0.01, r.tipY + 0.04, 0.006),
-                ])
-            }
-            // The wing's tip: a small teardrop at the top of the spine.
-            strokes.append(Stroke([(-0.18, 0.75, 0.03), (-0.21, 0.82, 0.026), (-0.23, 0.88, 0.006)]))
-            return strokes
-        }()
-        static let neck = Stroke([
-            (0.2, -0.08, 0.062), (0.1, 0.12, 0.056), (0.05, 0.36, 0.048), (0.06, 0.58, 0.04),
-            (0.11, 0.71, 0.034), (0.18, 0.74, 0.03), (0.22, 0.7, 0.026),
-        ])
-        static let beak = Stroke([(0.29, 0.48, 0.012), (0.26, 0.4, 0.004)])
-    }
-
     // MARK: Building blocks
 
     /// An earlier layer as it shows once a later layer was pushed into it: everything the later
@@ -490,72 +407,6 @@ nonisolated enum PatternArt {
         let shield = smin(ellipse(P(u, v), P(0, 0.07), 0.5, 0.265), unitBody(abs(u), v), 0.05) * scale
         let oval = ellipse(p, P(0, (top + bottom) / 2), width / 2, (top - bottom) / 2)
         return mix(shield, oval, roundness)
-    }
-
-    /// A smooth stroke through control points (x, y, half-width), sampled once as a fine
-    /// polyline; the half-width runs smoothly between the points.
-    struct Stroke: Sendable {
-        /// Per sample: x, y, half-width, and the length of the segment to the next sample.
-        private let samples: [Float]
-        private let count: Int
-        private let maxRadius: Float
-        private let lower: P, upper: P
-
-        init(_ controls: [(Float, Float, Float)]) {
-            var points: [(Float, Float, Float)] = []
-            let n = controls.count
-            let steps = 6
-            for i in 0..<(n - 1) {
-                let a = controls[max(i - 1, 0)], b = controls[i], c = controls[i + 1], d = controls[min(i + 2, n - 1)]
-                for k in 0..<steps {
-                    let t = Float(k) / Float(steps)
-                    points.append((PatternArt.catmullRom(a.0, b.0, c.0, d.0, t),
-                                   PatternArt.catmullRom(a.1, b.1, c.1, d.1, t),
-                                   b.2 + (c.2 - b.2) * t * t * (3 - 2 * t)))
-                }
-            }
-            points.append(controls[n - 1])
-            var samples: [Float] = []
-            for (i, point) in points.enumerated() {
-                let next = points[min(i + 1, points.count - 1)]
-                let length = P(next.0 - point.0, next.1 - point.1).length
-                samples += [point.0, point.1, point.2, length]
-            }
-            self.samples = samples
-            count = points.count
-            maxRadius = points.map(\.2).max() ?? 0
-            let margin = maxRadius + 0.06
-            lower = P((points.map(\.0).min() ?? 0) - margin, (points.map(\.1).min() ?? 0) - margin)
-            upper = P((points.map(\.0).max() ?? 0) + margin, (points.map(\.1).max() ?? 0) + margin)
-        }
-
-        func distance(_ p: P) -> Float {
-            // Far away: the distance to the bounds is enough.
-            let ox = max(lower.x - p.x, p.x - upper.x, 0), oy = max(lower.y - p.y, p.y - upper.y, 0)
-            if ox > 0 || oy > 0 { return P(ox, oy).length + 0.06 }
-            let maxRadius = maxRadius, count = count
-            return samples.withUnsafeBufferPointer { s in
-                var best: Float = .greatestFiniteMagnitude
-                for i in 0..<(count - 1) {
-                    let j = i * 4
-                    let apx = p.x - s[j], apy = p.y - s[j + 1]
-                    // Skip segments that can't come closer than the best so far.
-                    let reach = best + s[j + 3] + maxRadius
-                    if apx * apx + apy * apy > reach * reach { continue }
-                    let abx = s[j + 4] - s[j], aby = s[j + 5] - s[j + 1]
-                    let h = min(max((apx * abx + apy * aby) / max(abx * abx + aby * aby, 1e-9), 0), 1)
-                    let dx = apx - abx * h, dy = apy - aby * h
-                    let d = (dx * dx + dy * dy).squareRoot() - (s[j + 2] + (s[j + 6] - s[j + 2]) * h)
-                    best = min(best, d)
-                }
-                return best
-            }
-        }
-    }
-
-    fileprivate static func catmullRom(_ a: Float, _ b: Float, _ c: Float, _ d: Float, _ t: Float) -> Float {
-        let t2 = t * t, t3 = t2 * t
-        return 0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t2 + (3 * b - a - 3 * c + d) * t3)
     }
 
     /// Approximate signed distance to an ellipse.

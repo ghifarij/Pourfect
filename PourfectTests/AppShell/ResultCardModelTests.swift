@@ -34,7 +34,7 @@ struct ResultCardModelTests {
         #expect(model.justMastered == false)
         #expect(model.masteredLine == nil)
         #expect(model.drillLine == nil)
-        #expect(model.accessibilitySummary == "Heart. Score 82, Good. Heart 2 / 3. Tip: \(PourTip(.aimLeft).text)")
+        #expect(model.accessibilitySummary == "Heart. Score 82, Good. Heart 2 / 3. Tip: \(PourTip(.followGuide).text)")
     }
 
     @Test func thePourThatMasters() {

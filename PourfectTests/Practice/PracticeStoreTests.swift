@@ -97,6 +97,47 @@ struct PracticeStoreTests {
         #expect(store.progress.allSatisfy { $0.isStarted == false })
     }
 
+    /// Basic swan was dropped (DECISIONS 2026-12-03). Pours saved before that still say
+    /// "basicSwan" (and its "swanNeck" tip): they read back as no pattern, show nowhere in
+    /// mastery or the gallery, and still keep the streak, since each was a finished pour.
+    @Test func storedBasicSwanPoursAreIgnoredButKeepTheStreak() throws {
+        let context = ModelContext(container)
+        for (day, isDrill) in [(28, false), (29, false), (30, true)] {
+            let entry = PourEntry(date: F.date(2026, 11, day, 9), result: F.result(.heart, score: 95))
+            entry.patternRaw = "basicSwan"
+            entry.closestRaw = "basicSwan"
+            entry.tipKindRaw = "swanNeck"
+            entry.tipText = "After the wing, draw the neck."
+            if isDrill {
+                entry.isDrill = true
+                entry.drillTargetRaw = "basicSwan"
+            }
+            context.insert(entry)
+        }
+        try context.save()
+
+        let store = makeStore()
+        #expect(store.pours.count == 3)
+        #expect(store.pours.allSatisfy { $0.pattern == nil && $0.creditedPattern == nil })
+        #expect(store.pours.allSatisfy { $0.countsTowardMastery == false })
+
+        let entry = try #require(store.entry(id: store.pours[0].id))
+        #expect(entry.pattern == nil)
+        #expect(entry.drillTarget == nil)
+        #expect(entry.result.pattern == nil)
+        #expect(entry.result.tip.text == "After the wing, draw the neck.", "The words the user saw.")
+
+        #expect(store.progress.count == Pattern.allCases.count)
+        #expect(store.progress.allSatisfy { $0.isStarted == false && $0.bestPour == nil })
+        let tiles = GallerySection.sections(from: store.progress).flatMap(\.tiles)
+        #expect(tiles.count == Pattern.allCases.count)
+        #expect(tiles.allSatisfy { $0.state == .locked })
+        #expect(GalleryReveal.pending(tiles, revealed: []).isEmpty)
+
+        #expect(store.streak.currentStreak == 3)
+        #expect(store.streak.pouredToday)
+    }
+
     @Test func setsTheImageLater() throws {
         let store = makeStore()
         let outcome = try store.record(F.result(.heart, score: 80))

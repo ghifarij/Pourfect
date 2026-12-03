@@ -98,24 +98,3 @@ struct PourSessionEndTests {
         #expect(session.endReason == nil)
     }
 }
-
-struct FoamSnapshotCodecTests {
-    @Test func roundTripKeepsFoamAndMilkWithinOneStep() throws {
-        let snapshot = FoamSnapshot.make(n: 32) { p in max(0, 1.6 - 2 * simd_length(p)) }
-        let decoded = try FoamSnapshot(encoded: snapshot.encoded())
-        #expect(decoded.width == 32 && decoded.height == 32)
-        for (a, b) in zip(snapshot.foam, decoded.foam) { #expect(abs(a - b) <= 2.0 / 255 + 1e-6) }
-        for (a, b) in zip(snapshot.milk, decoded.milk) { #expect(abs(a - b) <= 1.0 / 255 + 1e-6) }
-    }
-
-    @Test func rejectsSomethingThatIsNotAFixture() {
-        #expect(throws: (any Error).self) { try FoamSnapshot(encoded: Data("hello".utf8)) }
-    }
-
-    @Test(arguments: ScriptedPattern.allCases.map(\.rawValue) + ReferenceFixtures.sloppy + ReferenceFixtures.captured)
-    func everyFixtureLoads(name: String) throws {
-        let snapshot = try ReferenceFixtures.snapshot(name)
-        #expect(snapshot.width == ReferencePourExporter.fixtureResolution)
-        #expect(snapshot.foam.contains { $0 > 0.05 })
-    }
-}

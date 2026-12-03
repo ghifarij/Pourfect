@@ -45,6 +45,6 @@ enum PracticeFixtures {
         PourResult(pattern: pattern, closest: closest ?? pattern ?? .heart, confidence: pattern == nil ? 0.3 : 0.9,
                    score: score,
                    breakdown: ScoreBreakdown(shape: 0.8, symmetry: 0.7, centering: 0.6, size: 0.9, definition: 1),
-                   tip: PourTip(.aimLeft))
+                   tip: PourTip(.followGuide))
     }
 }

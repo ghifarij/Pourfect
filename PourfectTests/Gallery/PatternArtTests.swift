@@ -81,12 +81,4 @@ struct PatternArtTests {
     @Test func theRosettaHasManyLeaves() {
         #expect(runs(cover(.rosetta), column: 0.12) >= 8)
     }
-
-    @Test func theSwansWingIsOnTheRightInThePourFrame() {
-        let c = cover(.basicSwan)
-        // Turned 180° from the photo: the wing's leaves stack along the right, so a column
-        // through the wing crosses more milk bands than one through the neck and head.
-        #expect(runs(c, column: 0.28) >= 6)
-        #expect(runs(c, column: 0.28) > runs(c, column: -0.28))
-    }
 }

@@ -7,7 +7,7 @@
 //
 //  - **Push**: hold the stream on one spot and let a blob grow.
 //  - **Wiggle**: rock the stream side to side along a zigzag while moving back.
-//  - **Draw**: follow a curve (the swan's body and neck).
+//  - **Draw**: follow a curve (no pattern in the current set uses one).
 //  - **Cut through** (also called pull-through or strike-through): one straight line through the art toward the far side, the cut
 //    that turns blobs into hearts and gives a rosetta its spine.
 //
@@ -93,7 +93,7 @@ nonisolated struct PourChoreography: Sendable, Equatable {
     var fillBand: ClosedRange<Float> {
         switch pattern {
         case .monksHead, .heart, .simpleTulip, .threeLayerTulip, .stackedHearts: 0.45...0.6
-        case .rippleHeart, .wingedHeart, .rosetta, .basicSwan: 0.4...0.55
+        case .rippleHeart, .wingedHeart, .rosetta: 0.4...0.55
         case .fiveLayerTulip: 0.35...0.5
         }
     }
@@ -192,21 +192,6 @@ nonisolated struct PourChoreography: Sendable, Equatable {
                      "Stop, then one smaller push inside the second.", lift: true),
                 pull(from: -0.44, to: 0.74),
             ]
-        case .basicSwan:
-            return [
-                wiggle(Self.swanWing, title: "Wiggle the wing",
-                       "Rock along the zigzag on the right while you move back toward you.",
-                       lift: true, reveal: .sweep(from: SIMD2(0.25, 0.16), to: SIMD2(0.25, -0.62)), share: 1.6),
-                PourMove(kind: .draw(path: Self.swanNeck), title: "Body and neck",
-                         instruction: "Start on the far right, sweep around the top and draw the neck down.",
-                         liftBefore: true, reveal: .alongPath, volumeShare: 1.1),
-                push(at: -0.2, -0.42, for: 0.7, title: "Push the head",
-                     "Pause on the circle for the head.", lift: false),
-                PourMove(kind: .pullThrough(from: SIMD2(-0.21, -0.38), to: SIMD2(-0.19, -0.2)),
-                         title: "Pull the beak", instruction: "A short, quick line forward through the head.",
-                         liftBefore: false, reveal: .sweep(from: SIMD2(-0.21, -0.38), to: SIMD2(-0.19, -0.2)),
-                         volumeShare: 0.15),
-            ]
         }
     }
 
@@ -250,32 +235,4 @@ nonisolated struct PourChoreography: Sendable, Equatable {
         points.append(end)
         return points
     }
-
-    /// The swan's wing: from the spine out to the leaf tips on the right and back, moving
-    /// toward the user, each swing a little shorter.
-    static let swanWing: [SIMD2<Float>] = {
-        let rows: [(spine: SIMD2<Float>, tip: SIMD2<Float>)] = [
-            (SIMD2(0.06, 0.08), SIMD2(0.43, 0.04)),
-            (SIMD2(0.09, -0.03), SIMD2(0.43, -0.07)),
-            (SIMD2(0.11, -0.13), SIMD2(0.41, -0.18)),
-            (SIMD2(0.14, -0.24), SIMD2(0.38, -0.29)),
-            (SIMD2(0.16, -0.34), SIMD2(0.33, -0.39)),
-            (SIMD2(0.18, -0.44), SIMD2(0.28, -0.48)),
-        ]
-        var path: [SIMD2<Float>] = []
-        for row in rows {
-            path.append(row.spine)
-            path.append(row.tip)
-        }
-        path.append(SIMD2(0.2, -0.53))
-        return path
-    }()
-
-    /// The swan's body and neck (`PatternArt` swan strokes, in the pour frame): from the right
-    /// of the wing, round the far side, then down the neck toward the user.
-    static let swanNeck: [SIMD2<Float>] = [
-        SIMD2(0.54, -0.15), SIMD2(0.52, 0.02), SIMD2(0.35, 0.2), SIMD2(0.1, 0.28), SIMD2(-0.08, 0.23),
-        SIMD2(-0.13, 0.12), SIMD2(-0.06, 0.02), SIMD2(-0.02, -0.19), SIMD2(-0.03, -0.38),
-        SIMD2(-0.07, -0.49), SIMD2(-0.13, -0.52), SIMD2(-0.17, -0.48),
-    ]
 }

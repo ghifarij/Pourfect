@@ -18,9 +18,9 @@ struct HomePatternPicker: View {
     var body: some View {
         VStack(spacing: 4) {
             Menu {
-                ForEach(PatternTier.allCases, id: \.self) { tier in
+                ForEach(PatternTier.withPatterns, id: \.self) { tier in
                     Section("Tier \(tier.rawValue) · \(tier.levelName)") {
-                        ForEach(Pattern.allCases.filter { $0.tier == tier }) { item in
+                        ForEach(tier.patterns) { item in
                             Button {
                                 choose(item)
                             } label: {

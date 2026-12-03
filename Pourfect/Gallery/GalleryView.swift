@@ -3,7 +3,7 @@
 //  Pourfect
 //
 //  The gallery (DECISIONS "Gallery = locked silhouettes, your own best pour revealed",
-//  "Gallery tap behavior"): all ten patterns from the start, grouped by tier. Locked
+//  "Gallery tap behavior"): every pattern from the start, grouped by tier. Locked
 //  patterns are dark silhouettes in a cup, started ones add a ring and "2 / 5", mastered
 //  ones show your own best pour. A newly mastered pattern reveals itself once.
 //

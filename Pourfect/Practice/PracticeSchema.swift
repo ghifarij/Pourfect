@@ -81,7 +81,7 @@ extension PourEntry {
 
     /// The tip as stored; the text is what the user saw, even if the wording changes later.
     var tip: PourTip {
-        var tip = PourTip(PourTip.Kind(rawValue: tipKindRaw) ?? .startLow)
+        var tip = PourTip(PourTip.Kind(rawValue: tipKindRaw) ?? .followGuide)
         tip.text = tipText
         return tip
     }

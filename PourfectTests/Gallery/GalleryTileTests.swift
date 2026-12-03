@@ -70,28 +70,27 @@ struct GalleryTileTests {
         #expect(GalleryTile.preRevealRing(.heart) == 2.0 / 3)
         #expect(GalleryTile.preRevealRing(.rosetta) == 4.0 / 5)
         #expect(GalleryTile.preRevealRing(.stackedHearts) == 6.0 / 7)
-        #expect(GalleryTile.preRevealRing(.basicSwan) == 9.0 / 10)
     }
 
     // MARK: Sections
 
     @Test func sectionsFollowTheTiersInCatalogOrder() {
         let sections = GallerySection.sections(from: MasteryRules.progress(from: []))
-        #expect(sections.map(\.tier) == [.one, .two, .three, .four])
+        // Tier four has no pattern now (basic swan dropped), so it gets no empty section.
+        #expect(sections.map(\.tier) == [.one, .two, .three])
         #expect(sections.map { $0.tiles.map(\.pattern) } == [
             [.monksHead, .heart, .rippleHeart],
             [.simpleTulip, .wingedHeart, .rosetta],
             [.threeLayerTulip, .fiveLayerTulip, .stackedHearts],
-            [.basicSwan],
         ])
         #expect(sections.flatMap(\.tiles).allSatisfy { $0.state == .locked })
     }
 
     @Test func sectionHeadersSayTheTierAndItsRule() {
         let sections = GallerySection.sections(from: [])
-        #expect(sections.map(\.title) == ["Tier 1 · Beginner", "Tier 2 · Easy", "Tier 3 · Intermediate", "Tier 4 · Advanced"])
+        #expect(sections.map(\.title) == ["Tier 1 · Beginner", "Tier 2 · Easy", "Tier 3 · Intermediate"])
         #expect(sections.map(\.rule) == ["3 good pours to master", "5 good pours to master",
-                                         "7 good pours to master", "10 good pours to master"])
+                                         "7 good pours to master"])
     }
 
     @Test func sectionsUseEachPatternsOwnProgressInAnyOrder() {
@@ -114,8 +113,8 @@ struct GalleryTileTests {
         let started = GalleryTile(pattern: .rosetta, state: .started(progress: 2, threshold: 5))
         #expect(started.accessibilityLabel(text) == "Rosetta, locked, 2 of 5 good pours")
 
-        let locked = GalleryTile(pattern: .basicSwan, state: .locked)
-        #expect(locked.accessibilityLabel(text) == "Basic swan, locked")
+        let locked = GalleryTile(pattern: .stackedHearts, state: .locked)
+        #expect(locked.accessibilityLabel(text) == "Stacked hearts, locked")
     }
 
     @Test func aMasteryInAnEarlierYearSaysTheYear() {

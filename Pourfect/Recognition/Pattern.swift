@@ -2,12 +2,13 @@
 //  Pattern.swift
 //  Pourfect
 //
-//  The version 1 pattern set (DECISIONS 2026-11-30): ten familiar free-pour patterns in four
-//  tiers. A tier sets how many Good pours (score ≥ 70) master a pattern.
+//  The pattern set (DECISIONS 2026-11-30, basic swan dropped 2026-12-03): nine familiar
+//  free-pour patterns in three tiers. A tier sets how many Good pours (score ≥ 70) master a
+//  pattern. Tier four has no pattern for now; it stays so a harder pattern can return to it.
 //
-//  Orientation used everywhere in recognition: cup space as the pourer sees it. The pitcher
-//  is at −y (near the user), pushes travel toward +y, and the cut-through runs −y → +y, so a
-//  heart's point sits toward +y and its cleft toward −y.
+//  Orientation: cup space as the pourer sees it. The pitcher is at −y (near the user), pushes
+//  travel toward +y, and the cut-through runs −y → +y, so a heart's point sits toward +y and
+//  its cleft toward −y.
 //
 
 nonisolated enum PatternTier: Int, CaseIterable, Sendable, Codable, Comparable {
@@ -24,6 +25,13 @@ nonisolated enum PatternTier: Int, CaseIterable, Sendable, Codable, Comparable {
     }
 
     static func < (a: PatternTier, b: PatternTier) -> Bool { a.rawValue < b.rawValue }
+
+    /// This tier's patterns in catalog order; empty for a tier with none in the current set.
+    var patterns: [Pattern] { Pattern.allCases.filter { $0.tier == self } }
+
+    /// The tiers that have a pattern, in order. Lists grouped by tier use this, so an empty
+    /// tier never shows up as an empty group.
+    static var withPatterns: [PatternTier] { allCases.filter { $0.patterns.isEmpty == false } }
 }
 
 nonisolated enum Pattern: String, CaseIterable, Sendable, Codable, Identifiable {
@@ -36,7 +44,6 @@ nonisolated enum Pattern: String, CaseIterable, Sendable, Codable, Identifiable 
     case threeLayerTulip
     case fiveLayerTulip
     case stackedHearts
-    case basicSwan
 
     var id: String { rawValue }
 
@@ -45,7 +52,6 @@ nonisolated enum Pattern: String, CaseIterable, Sendable, Codable, Identifiable 
         case .monksHead, .heart, .rippleHeart: .one
         case .simpleTulip, .wingedHeart, .rosetta: .two
         case .threeLayerTulip, .fiveLayerTulip, .stackedHearts: .three
-        case .basicSwan: .four
         }
     }
 
@@ -62,7 +68,6 @@ nonisolated enum Pattern: String, CaseIterable, Sendable, Codable, Identifiable 
         case .threeLayerTulip: "3-layer tulip"
         case .fiveLayerTulip: "5-layer tulip"
         case .stackedHearts: "Stacked hearts"
-        case .basicSwan: "Basic swan"
         }
     }
 
@@ -111,11 +116,6 @@ nonisolated enum Pattern: String, CaseIterable, Sendable, Codable, Identifiable 
                     "Push a second blob just behind so it slides into the first, then stop.",
                     "Push a third, smaller one inside the second.",
                     "Lift a little and draw one thin line through all three."]
-        case .basicSwan:
-            return [start, low, "Wiggle down one side while moving back toward yourself: that's the wing.",
-                    "Start on the far right, sweep around the top and draw the neck down the other side.",
-                    "Push a small blob at the top of the neck for the head.",
-                    "Lift a little and pull a short line through the head."]
         }
     }
 }

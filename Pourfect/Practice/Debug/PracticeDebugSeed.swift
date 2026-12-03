@@ -38,7 +38,7 @@ enum PracticeDebugSeed {
             let result = PourResult(pattern: pattern, closest: pattern ?? .heart, confidence: pattern == nil ? 0.3 : 0.9,
                                     score: score,
                                     breakdown: ScoreBreakdown(shape: 0.85, symmetry: 0.9, centering: 0.8, size: 1, definition: 1),
-                                    tip: PourTip(.aimLeft))
+                                    tip: PourTip(.followGuide))
             var image: Data?
             if picture, let pattern {
                 image = pictures[pattern] ?? standInPicture(pattern)

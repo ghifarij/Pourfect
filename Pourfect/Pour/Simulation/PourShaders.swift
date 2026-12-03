@@ -522,7 +522,42 @@ struct RenderUniforms {
     float4 background; // linear rgb, lip width
     float4 blend;      // texcoord weights A, B, material texel (uv), foam relief
     float4 misc;       // eye height above rim, exposure, 0, 0
+    float4 art;        // overlay: reveal front, reveal width, guide opacity, outline opacity
+    float4 art2;       // overlay: guide done share, overlay on, 0, 0
 };
+
+// The guided pour's art (DECISIONS "Guided two-stage pour"): r8 masks in cup space, row 0 at
+// the top of the screen, so v is flipped against the material field.
+struct ArtTextures {
+    texture2d<half, access::sample> before;
+    texture2d<half, access::sample> after;
+    texture2d<half, access::sample> reveal;
+    texture2d<half, access::sample> guide;
+    texture2d<half, access::sample> outline;
+};
+
+inline float2 artUV(float2 uv) { return float2(uv.x, 1.0 - uv.y); }
+
+// Art milk coverage at a material uv: the move's "after" wherever the reveal front has passed.
+inline float artCoverage(float2 uv, constant RenderUniforms& R, ArtTextures A) {
+    if (R.art2.y < 0.5) return 0.0;
+    float2 a = artUV(uv);
+    float b = float(A.before.sample(linearClamp, a).r);
+    float n = float(A.after.sample(linearClamp, a).r);
+    float t = float(A.reveal.sample(linearClamp, a).r);
+    float w = R.art.y;
+    float front = R.art.x * (1.0 + 2.0 * w) - w;
+    return mix(b, n, smoothstep(t - w, t + w, front));
+}
+
+// Foam thickness at a uv: simulated foam, or the art's, whichever is more.
+inline float foamAt(float2 uv, texture2d<half, access::sample> mat, constant RenderUniforms& R, ArtTextures A) {
+    float simF = max(float(mat.sample(linearClamp, uv).x), 0.0);
+    float a = artCoverage(uv, R, A);
+    // Coverage → thickness through the renderer's opacity curve (alpha = 1 − e^{−kF}).
+    float artF = -log(max(1.0 - 0.985 * a, 1e-3)) / max(R.gravity.w, 1e-3);
+    return max(simF, artF);
+}
 
 struct VSOut { float4 position [[position]]; };
 
@@ -640,20 +675,21 @@ inline float3 shadeSurface(float3 albedo, float3 N, float3 V, float3 P, float2 p
 
 inline float3 shadeLiquid(float2 p, float eta, float edge, float2 outward, float px,
                           constant RenderUniforms& R, LightRig rig,
-                          texture2d<half, access::sample> mat, texture2d<half, access::sample> tc) {
+                          texture2d<half, access::sample> mat, texture2d<half, access::sample> tc,
+                          ArtTextures A) {
     float2 uv = cupToUV(p);
     float4 m = float4(mat.sample(linearClamp, uv));
-    float F = max(m.x, 0.0);
+    float F = foamAt(uv, mat, R, A);
     float C = m.y;
     float M = saturate(m.z);
     float age = m.w;
 
     // Foam relief: thick foam sits slightly proud of the crema.
     float o = 4.0 * R.blend.z;
-    float Fl = float(mat.sample(linearClamp, uv - float2(o, 0.0)).x);
-    float Fr = float(mat.sample(linearClamp, uv + float2(o, 0.0)).x);
-    float Fb = float(mat.sample(linearClamp, uv - float2(0.0, o)).x);
-    float Ft = float(mat.sample(linearClamp, uv + float2(0.0, o)).x);
+    float Fl = foamAt(uv - float2(o, 0.0), mat, R, A);
+    float Fr = foamAt(uv + float2(o, 0.0), mat, R, A);
+    float Fb = foamAt(uv - float2(0.0, o), mat, R, A);
+    float Ft = foamAt(uv + float2(0.0, o), mat, R, A);
     float2 gradF = float2(Fr - Fl, Ft - Fb) / (4.0 * o);
     float3 N = float3(-R.bulk0.yz, 1.0);
     N.xy -= gradF * R.blend.w * smoothstep(0.0, 0.25, max(max(Fl, Fr), max(Fb, Ft)));
@@ -680,9 +716,23 @@ inline float3 shadeLiquid(float2 p, float eta, float edge, float2 outward, float
     canvas = mix(canvas, milky, smoothstep(0.0, 1.0, M) * 0.55);
     // Where foam meets crema they mix: a thin lighter-brown halo around fresh white.
     float oh = 10.0 * R.blend.z;
-    float near = 0.25 * (float(mat.sample(linearClamp, uv + float2(oh, 0.0)).x) + float(mat.sample(linearClamp, uv - float2(oh, 0.0)).x)
-                       + float(mat.sample(linearClamp, uv + float2(0.0, oh)).x) + float(mat.sample(linearClamp, uv - float2(0.0, oh)).x));
+    float near = 0.25 * (foamAt(uv + float2(oh, 0.0), mat, R, A) + foamAt(uv - float2(oh, 0.0), mat, R, A)
+                       + foamAt(uv + float2(0.0, oh), mat, R, A) + foamAt(uv - float2(0.0, oh), mat, R, A));
     canvas = mix(canvas, srgb(196.0, 150.0, 108.0), saturate(near * 1.6) * (1.0 - saturate(F * 4.0)) * 0.45);
+
+    // The guide, drawn on the coffee under the milk: the goal's faint outline, and the line to
+    // follow now, fading where it has been poured.
+    if (R.art2.y > 0.5) {
+        float2 a = artUV(uv);
+        // Under the milk: hidden wherever foam covers the coffee, thin foam included.
+        float under = exp(-3.0 * R.gravity.w * F);
+        float outline = float(A.outline.sample(linearClamp, a).r) * R.art.w * under;
+        float2 g = float2(A.guide.sample(linearClamp, a).rg);
+        float done = smoothstep(R.art2.x + 0.01, R.art2.x - 0.01, g.y) * step(0.001, R.art2.x);
+        float line = g.x * R.art.z * mix(1.0, 0.25, done) * under;
+        canvas = mix(canvas, srgb(232.0, 206.0, 170.0), saturate(outline * 0.5));
+        canvas = mix(canvas, srgb(250.0, 240.0, 222.0), saturate(line * 0.85));
+    }
 
     float k = R.gravity.w;
     float alpha = 1.0 - exp(-k * F);
@@ -754,7 +804,13 @@ inline float3 toneMap(float3 c) {
 fragment float4 cupFragment(VSOut in [[stage_in]],
                             constant RenderUniforms& R [[buffer(0)]],
                             texture2d<half, access::sample> mat [[texture(0)]],
-                            texture2d<half, access::sample> tc [[texture(1)]]) {
+                            texture2d<half, access::sample> tc [[texture(1)]],
+                            texture2d<half, access::sample> artBefore [[texture(2)]],
+                            texture2d<half, access::sample> artAfter [[texture(3)]],
+                            texture2d<half, access::sample> artReveal [[texture(4)]],
+                            texture2d<half, access::sample> artGuide [[texture(5)]],
+                            texture2d<half, access::sample> artOutline [[texture(6)]]) {
+    ArtTextures A = { artBefore, artAfter, artReveal, artGuide, artOutline };
     float2 p = float2(in.position.x - R.view.x, R.view.y - in.position.y) / R.view.z;
     float px = 1.0 / R.view.z;
     float r = length(p);
@@ -779,7 +835,7 @@ fragment float4 cupFragment(VSOut in [[stage_in]],
         float liquid = smoothstep(-px, px, edge);
         float3 inner = float3(0.0);
         if (liquid < 1.0) inner = shadeBowl(p, rr, -edge, R, rig);
-        if (liquid > 0.0) inner = mix(inner, shadeLiquid(p, eta, edge, outward, px, R, rig, mat, tc), liquid);
+        if (liquid > 0.0) inner = mix(inner, shadeLiquid(p, eta, edge, outward, px, R, rig, mat, tc, A), liquid);
         col = mix(col, inner, smoothstep(1.0 + px, 1.0 - px, r));
     }
     return float4(toneMap(col * R.misc.y), 1.0);

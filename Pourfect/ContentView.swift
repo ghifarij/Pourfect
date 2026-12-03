@@ -51,10 +51,12 @@ struct ContentView: View {
         }
         .task(watchForNewDay)
         #if DEBUG
-        // -startDrill heart: open straight into a drill, to check the guide in the Simulator.
+        // -startPour heart / -startDrill heart: open straight into a pour, for the Simulator.
         .task {
-            if let name = UserDefaults.standard.string(forKey: "startDrill"),
-               let pattern = Pattern(rawValue: name) {
+            let defaults = UserDefaults.standard
+            if let pattern = defaults.string(forKey: "startPour").flatMap(Pattern.init(rawValue:)) {
+                router.startPour(pattern)
+            } else if let pattern = defaults.string(forKey: "startDrill").flatMap(Pattern.init(rawValue:)) {
                 router.startDrill(pattern)
             }
         }

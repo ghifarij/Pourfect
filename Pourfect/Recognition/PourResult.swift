@@ -67,8 +67,9 @@ nonisolated struct PourResult: Sendable, Equatable {
     /// Counts toward the pattern's mastery (step 3 persists this).
     var countsTowardMastery: Bool { pattern != nil && score >= Self.goodScore }
 
-    /// "Heart", or "Unrecognized — closest to Heart".
+    /// "Heart", or "Heart · unfinished" when the pour stopped before the pattern was done
+    /// (a guided pour whose cup filled up first).
     var title: String {
-        pattern?.displayName ?? "Unrecognized — closest to \(closest.displayName)"
+        pattern?.displayName ?? "\(closest.displayName) · unfinished"
     }
 }

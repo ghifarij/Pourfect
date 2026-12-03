@@ -28,9 +28,15 @@ nonisolated enum PatternArt {
 
     /// Milk coverage 0…255 per pixel, `side` × `side`, row 0 = top of the screen. The liquid
     /// is the unit circle; nothing is drawn on the wall.
-    static func mask(for pattern: Pattern, side: Int) -> [UInt8] {
-        coverage(for: pattern, side: side).map { UInt8(($0 * 255).rounded()) }
+    static func mask(for pattern: Pattern, side: Int, stage: Int = finalStage) -> [UInt8] {
+        coverage(for: pattern, side: side, stage: stage).map { UInt8(($0 * 255).rounded()) }
     }
+
+    /// `stage` = how many of the pattern's moves (`PourChoreography`) have been poured: 0 is an
+    /// empty cup, `moveCount(for:)` (or anything larger) the finished pattern. Earlier stages
+    /// show the cup as it looks partway: round blobs that the cut-through later turns into
+    /// hearts, layers not yet pushed in, no cut and no tail.
+    static let finalStage = Int.max
 
     /// The drill's guide: a faint fill of the milk plus every edge of it (the outline and the
     /// crema lines inside), so the pattern reads without hiding the pour underneath.
@@ -56,7 +62,7 @@ nonisolated enum PatternArt {
     }
 
     /// Coverage 0…1 per pixel (row 0 = top of the screen).
-    static func coverage(for pattern: Pattern, side: Int) -> [Float] {
+    static func coverage(for pattern: Pattern, side: Int, stage: Int = finalStage) -> [Float] {
         let pixel = 2 / Float(side)
         let soft = max(edgeSoftness, pixel * 1.25)
         // Rows are independent: spread them over the cores in bands.
@@ -70,7 +76,7 @@ nonisolated enum PatternArt {
                     for column in 0..<side {
                         let x = -1 + (Float(column) + 0.5) * pixel
                         let inside = x * x + y * y < 0.985 * 0.985
-                        (base + row * side + column).initialize(to: inside ? coverage(pattern, x: x, y: y, soft: soft) : 0)
+                        (base + row * side + column).initialize(to: inside ? coverage(pattern, x: x, y: y, soft: soft, stage: stage) : 0)
                     }
                 }
             }
@@ -79,23 +85,38 @@ nonisolated enum PatternArt {
     }
 
     /// Milk coverage 0…1 at a point in the pour frame.
-    static func coverage(_ pattern: Pattern, x: Float, y: Float, soft: Float = edgeSoftness) -> Float {
+    static func coverage(_ pattern: Pattern, x: Float, y: Float, soft: Float = edgeSoftness,
+                         stage: Int = finalStage) -> Float {
+        guard stage > 0 else { return 0 }
         // Authored as in the photos, turned 180° into the pour frame.
         let p = P(-x, -y)
+        let k = stage
         let c: Float
         switch pattern {
         case .monksHead: c = monksHead(p, soft)
-        case .heart: c = heart(p, soft)
-        case .rippleHeart: c = rippleHeart(p, soft)
-        case .simpleTulip: c = simpleTulip(p, soft)
-        case .wingedHeart: c = wingedHeart(p, soft)
-        case .rosetta: c = rosetta(p, soft)
-        case .threeLayerTulip: c = threeLayerTulip(p, soft)
-        case .fiveLayerTulip: c = fiveLayerTulip(p, soft)
-        case .stackedHearts: c = stackedHearts(p, soft)
-        case .basicSwan: c = swan(p, soft)
+        case .heart: c = heart(p, soft, k)
+        case .rippleHeart: c = rippleHeart(p, soft, k)
+        case .simpleTulip: c = simpleTulip(p, soft, k)
+        case .wingedHeart: c = wingedHeart(p, soft, k)
+        case .rosetta: c = rosetta(p, soft, k)
+        case .threeLayerTulip: c = threeLayerTulip(p, soft, k)
+        case .fiveLayerTulip: c = fiveLayerTulip(p, soft, k)
+        case .stackedHearts: c = stackedHearts(p, soft, k)
+        case .basicSwan: c = swan(p, soft, k)
         }
         return min(max(c, 0), 1)
+    }
+
+    /// Moves in each pattern's pour, the stages its art is drawn in (see `finalStage`). Must
+    /// match `PourChoreography`; a test checks it.
+    static func moveCount(for pattern: Pattern) -> Int {
+        switch pattern {
+        case .monksHead: 1
+        case .heart, .rippleHeart: 2
+        case .simpleTulip, .wingedHeart, .rosetta: 3
+        case .threeLayerTulip, .stackedHearts, .basicSwan: 4
+        case .fiveLayerTulip: 6
+        }
     }
 
     // MARK: Patterns (photo frame: lobes up, cut ends at −y)
@@ -115,53 +136,66 @@ nonisolated enum PatternArt {
 
     /// A wide heart with a real notch, sides converging to the cut's sharp point and a thin
     /// tail, wrapped below by a thin crescent of the first-poured foam.
-    private static func heart(_ p: P, _ s: Float) -> Float {
-        let q = cut(p.rotated(-0.03), depth: 0.06, width: 0.03)
-        let h = heartShape(q, x: 0.01, top: 0.52, bottom: -0.45, width: 1.26, lobeBias: 0.04)
+    /// Moves: the blob, the cut. Before the cut the blob is round.
+    private static func heart(_ p: P, _ s: Float, _ k: Int) -> Float {
+        let isCut = k >= 2
+        let q = isCut ? cut(p.rotated(-0.03), depth: 0.06, width: 0.03) : p.rotated(-0.03)
+        let h = heartOrBlob(q, x: 0.01, top: 0.52, bottom: -0.45, width: 1.26, lobeBias: 0.04, isCut: isCut)
         let reach = smoothstep(0.12, -0.32, q.y)
         let width = 0.06 * reach
         let wrap = abs(h - (0.028 + width / 2)) - width / 2
         let body = min(h, smax(wrap, -0.012 - reach, 0.02))
+        guard isCut else { return fill(body, s) }
         return max(fill(body, s), tail(p, from: -0.47, to: -0.74, s))
     }
 
     /// Eight nested heart-shaped rings, wide apart at the lobes and pinched into one point,
     /// around a small solid heart in the upper middle.
-    private static func rippleHeart(_ p: P, _ s: Float) -> Float {
+    /// Moves: the wiggle (round rings), the cut.
+    private static func rippleHeart(_ p: P, _ s: Float, _ k: Int) -> Float {
+        let isCut = k >= 2
         let lean = p.rotated(-0.02)
         let depth = 0.035 + 0.08 * smoothstep(0.2, -0.45, lean.y)
-        let q = cut(lean, depth: depth, width: 0.04)
+        let q = isCut ? cut(lean, depth: depth, width: 0.04) : lean
         let rings = 8
         var result: Float = .greatestFiniteMagnitude
         var inner: Float = .greatestFiniteMagnitude
         for k in 0..<rings {
             // t = 0: the small heart in the middle; t = 1: the outer outline.
             let t = Float(k) / Float(rings - 1)
-            let d = heartShape(q, x: 0.0, top: mix(0.3, 0.62, t), bottom: mix(0.04, -0.5, pow(t, 0.85)),
-                               width: mix(0.24, 1.24, t), lobeBias: 0.03 * t)
+            let d = heartOrBlob(q, x: 0.0, top: mix(0.3, 0.62, t), bottom: mix(0.04, -0.5, pow(t, 0.85)),
+                                width: mix(0.24, 1.24, t), lobeBias: 0.03 * t, isCut: isCut)
             let visible = k == 0 ? d : layered(d, over: inner, line: 0.019, round: 0.008)
             result = min(result, visible)
             inner = min(inner, d)
         }
+        guard isCut else { return fill(result, s) }
         return max(fill(result, s), tail(p, from: -0.52, to: -0.7, s))
     }
 
     /// A heart pushed into a base blob: the base's arms rise to the heart's middle.
-    private static func simpleTulip(_ p: P, _ s: Float) -> Float {
-        let q = cut(p.rotated(0.02), depth: 0.06, width: 0.035)
-        let top = heartShape(q, x: 0, top: 0.56, bottom: 0.1, width: 0.58, lobeBias: -0.03)
+    /// Moves: the base, the heart pushed into it, the cut.
+    private static func simpleTulip(_ p: P, _ s: Float, _ k: Int) -> Float {
+        let isCut = k >= 3
+        let q = isCut ? cut(p.rotated(0.02), depth: 0.06, width: 0.035) : p.rotated(0.02)
         let base = cupShape(q, top: 0.4, bottom: -0.48, width: 1.12, roundness: 1)
+        guard k >= 2 else { return fill(base, s) }
+        let top = heartOrBlob(q, x: 0, top: 0.56, bottom: 0.1, width: 0.58, lobeBias: -0.03, isCut: isCut)
         let d = layered(base, over: top, line: 0.026, round: 0.05)
+        guard isCut else { return fill(min(d, top), s) }
         return max(fill(min(d, top), s), tail(p, from: -0.52, to: -0.66, s))
     }
 
     /// A heart in the cup of six thin wing bands: each band is the heart's outline pushed
     /// outward, open at the top, its arms rising past the heart and flaring out at the tips.
-    private static func wingedHeart(_ p: P, _ s: Float) -> Float {
+    /// Moves: the wiggle (a rippled blob), the heart pushed into its middle (the ripples
+    /// part into wing bands), the cut.
+    private static func wingedHeart(_ p: P, _ s: Float, _ k: Int) -> Float {
+        let isCut = k >= 3
         let lean = p.rotated(-0.02)
-        let q = cut(lean, depth: 0.05, width: 0.03)
+        let q = isCut ? cut(lean, depth: 0.05, width: 0.03) : lean
         let heartTop: Float = 0.48
-        let heartD = heartShape(q, x: 0, top: heartTop, bottom: -0.04, width: 0.5, lobeBias: 0.02)
+        let heartD = heartOrBlob(q, x: 0, top: heartTop, bottom: -0.04, width: 0.5, lobeBias: 0.02, isCut: isCut)
         // The arms flare outward up high.
         let flare = 1 + 0.12 * smoothstep(0.25, 0.7, q.y)
         let w = P(q.x / flare, q.y)
@@ -182,15 +216,23 @@ nonisolated enum PatternArt {
             let band = abs(bandField - offset) - thick * 0.5 * taper
             bands = min(bands, smax(band, (angle - reach) * 0.25, 0.015))
         }
+        guard k >= 2 else {
+            // Before the heart goes in, the middle is still milk.
+            return fill(min(bands, smax(bandField - 0.03, angle - 1.62, 0.04)), s)
+        }
         let d = min(heartD, layered(bands, over: heartD, line: 0.024, round: 0.01))
+        guard isCut else { return fill(d, s) }
         return max(fill(d, s), tail(p, from: -0.56, to: -0.76, s))
     }
 
     /// A fern of twelve chevron leaves on a hairline spine, widest low down, ending in a tiny
     /// heart at the far tip, with a wrap of first-poured foam under the lowest leaves.
-    private static func rosetta(_ p: P, _ s: Float) -> Float {
+    /// Moves: the wiggle (the leaves, no spine yet), the small heart at the end, the cut
+    /// (the spine and tail).
+    private static func rosetta(_ p: P, _ s: Float, _ k: Int) -> Float {
+        let isCut = k >= 3
         let lean = p.rotated(-0.04)
-        let q = cut(lean, depth: 0.02, width: 0.018)
+        let q = isCut ? cut(lean, depth: 0.02, width: 0.018) : lean
         let leaves = 12
         let pitch: Float = 0.1
         let first: Float = -0.5
@@ -213,8 +255,9 @@ nonisolated enum PatternArt {
             let leaf = max(d, ax - span)
             if leaf < best { best = leaf; featherAt = u * (1 - t) }
         }
-        let tip = heartShape(q, x: 0, top: 0.76, bottom: 0.56, width: 0.17, lobeBias: 0)
-        let spine = max(ax - 0.007, max(q.y - 0.62, first - 0.04 - q.y))
+        let tip = k >= 2 ? heartOrBlob(q, x: 0, top: 0.76, bottom: 0.56, width: 0.17, lobeBias: 0, isCut: isCut)
+            : Float.greatestFiniteMagnitude
+        let spine = isCut ? max(ax - 0.007, max(q.y - 0.62, first - 0.04 - q.y)) : Float.greatestFiniteMagnitude
         let leavesD = min(min(best, tip), spine)
         // Base wrap: an arc under the lowest leaves, up both sides.
         let rel = P(q.x, (q.y + 0.14) / 0.8)
@@ -226,25 +269,33 @@ nonisolated enum PatternArt {
         // The outer ends of the long low leaves feather a little.
         let leafSoft = s * (1 + 0.8 * smoothstep(0.5, 0.9, featherAt))
         let milk = max(fill(leavesD, leafSoft), fill(wrap, s * 1.6))
+        guard isCut else { return milk }
         return max(milk, tail(p, from: first - 0.04, to: -0.78, s))
     }
 
     /// A heart cupped by two crescents, each wrapping the layer above it.
-    private static func threeLayerTulip(_ p: P, _ s: Float) -> Float {
-        let q = cut(p.rotated(0.03), depth: 0.06, width: 0.035)
-        let top = heartShape(q, x: 0.01, top: 0.66, bottom: 0.25, width: 0.54, lobeBias: 0.03)
-        let middle = cupShape(q, top: 0.55, bottom: -0.04, width: 0.84, roundness: 0.6)
+    /// Moves: the base, the middle layer, the heart, the cut.
+    private static func threeLayerTulip(_ p: P, _ s: Float, _ k: Int) -> Float {
+        let isCut = k >= 4
+        let q = isCut ? cut(p.rotated(0.03), depth: 0.06, width: 0.035) : p.rotated(0.03)
         let base = cupShape(q, top: 0.5, bottom: -0.42, width: 1.24, roundness: 0.85)
+        guard k >= 2 else { return fill(base, s) }
+        let middle = cupShape(q, top: 0.55, bottom: -0.04, width: 0.84, roundness: 0.6)
+        guard k >= 3 else { return fill(min(layered(base, over: middle, line: 0.032, round: 0.06), middle), s) }
+        let top = heartOrBlob(q, x: 0.01, top: 0.66, bottom: 0.25, width: 0.54, lobeBias: 0.03, isCut: isCut)
         let inner = layered(middle, over: top, line: 0.03, round: 0.05)
         let outer = layered(base, over: min(middle, top), line: 0.032, round: 0.06)
-        return max(fill(min(min(outer, inner), top), s), tail(p, from: -0.44, to: -0.62, s))
+        let milk = fill(min(min(outer, inner), top), s)
+        guard isCut else { return milk }
+        return max(milk, tail(p, from: -0.44, to: -0.62, s))
     }
 
     /// A small heart on four crescents that widen toward the base: chevrons up top, rounder
     /// cups below, all pulled into one arrowhead by the long cut.
-    private static func fiveLayerTulip(_ p: P, _ s: Float) -> Float {
-        let q = cut(p.rotated(-0.02), depth: 0.055, width: 0.03)
-        let top = heartShape(q, x: 0, top: 0.76, bottom: 0.5, width: 0.3, lobeBias: 0.02)
+    /// Moves: four crescents from the base inward, the heart, the cut.
+    private static func fiveLayerTulip(_ p: P, _ s: Float, _ k: Int) -> Float {
+        let isCut = k >= 6
+        let q = isCut ? cut(p.rotated(-0.02), depth: 0.055, width: 0.03) : p.rotated(-0.02)
         // (width, top, bottom, roundness), from the layer under the heart to the base.
         let crescents: [(Float, Float, Float, Float)] = [
             (0.52, 0.68, 0.31, 0.1),
@@ -252,32 +303,48 @@ nonisolated enum PatternArt {
             (1.0, 0.47, -0.16, 0.55),
             (1.26, 0.36, -0.46, 0.8),
         ]
-        var result = top
-        var inner = top
-        for (width, layerTop, bottom, round) in crescents {
-            let d = cupShape(q, top: layerTop, bottom: bottom, width: width, roundness: round)
+        // Poured from the base inward: after k moves the last k crescents (and, at 5, the
+        // heart) are in, the newest one still whole.
+        var layers: [Float] = crescents.suffix(min(k, 4)).map { width, layerTop, bottom, round in
+            cupShape(q, top: layerTop, bottom: bottom, width: width, roundness: round)
+        }
+        if k >= 5 {
+            layers.insert(heartOrBlob(q, x: 0, top: 0.76, bottom: 0.5, width: 0.3, lobeBias: 0.02, isCut: isCut), at: 0)
+        }
+        var result = layers[0]
+        var inner = layers[0]
+        for d in layers.dropFirst() {
             result = min(result, layered(d, over: inner, line: 0.028, round: 0.04))
             inner = min(inner, d)
         }
+        guard isCut else { return fill(result, s) }
         return max(fill(result, s), tail(p, from: -0.48, to: -0.74, s))
     }
 
     /// Three hearts poured into each other: two heart-shaped bands, thick at the sides and
     /// thin over the lobes, around a solid heart sitting high and a little to one side.
-    private static func stackedHearts(_ p: P, _ s: Float) -> Float {
-        let q = cut(p.rotated(0.03), depth: 0.075, width: 0.04)
-        let outer = heartShape(q, x: 0, top: 0.6, bottom: -0.52, width: 1.32, lobeBias: -0.03)
-        let middle = heartShape(q, x: 0.03, top: 0.53, bottom: -0.3, width: 0.98, lobeBias: 0.02)
-        let inner = heartShape(q, x: 0.06, top: 0.46, bottom: -0.02, width: 0.56, lobeBias: 0.03)
+    /// Moves: the outer heart, the middle one pushed into it, the inner one, the cut. Before
+    /// the cut each is a round blob.
+    private static func stackedHearts(_ p: P, _ s: Float, _ k: Int) -> Float {
+        let isCut = k >= 4
+        let q = isCut ? cut(p.rotated(0.03), depth: 0.075, width: 0.04) : p.rotated(0.03)
+        let outer = heartOrBlob(q, x: 0, top: 0.6, bottom: -0.52, width: 1.32, lobeBias: -0.03, isCut: isCut)
+        guard k >= 2 else { return fill(outer, s) }
+        let middle = heartOrBlob(q, x: 0.03, top: 0.53, bottom: -0.3, width: 0.98, lobeBias: 0.02, isCut: isCut)
+        guard k >= 3 else { return fill(min(layered(outer, over: middle, line: 0.032, round: 0.02), middle), s) }
+        let inner = heartOrBlob(q, x: 0.06, top: 0.46, bottom: -0.02, width: 0.56, lobeBias: 0.03, isCut: isCut)
         let mid = layered(middle, over: inner, line: 0.03, round: 0.02)
         let out = layered(outer, over: min(middle, inner), line: 0.032, round: 0.02)
-        return max(fill(min(min(out, mid), inner), s), tail(p, from: -0.54, to: -0.72, s))
+        let milk = fill(min(min(out, mid), inner), s)
+        guard isCut else { return milk }
+        return max(milk, tail(p, from: -0.54, to: -0.72, s))
     }
 
     /// A one-sided rosetta for the wing, a body crescent sweeping under it with two thin wraps,
     /// and a thin neck rising on the other side to a small heart head. Wing on the left, as in
     /// the reference photo (it lands on the right once turned into the pour frame).
-    private static func swan(_ p: P, _ s: Float) -> Float {
+    /// Moves: the wing (with the first-poured wraps), the body and neck, the head, the beak.
+    private static func swan(_ p: P, _ s: Float, _ k: Int) -> Float {
         // The strokes were traced at a slightly larger size; scale and centre them.
         let scale: Float = 0.86
         let q = P(p.x / scale + 0.03, p.y / scale + 0.14)
@@ -291,11 +358,16 @@ nonisolated enum PatternArt {
             wing = min(layered(wing, over: d, line: 0.022, round: 0.01), d)
             pushed = min(pushed, d)
         }
+        guard k >= 2 else {
+            let wrapD = layered(wraps, over: wing, line: 0.03, round: 0.02)
+            return max(fill(wing * scale, s), fill(wrapD * scale, s * 1.3))
+        }
         let neck = Swan.neck.distance(q)
         let headQ = P(q.x - 0.27, q.y - 0.6).rotated(-0.3)
-        let head = heartShape(headQ, x: 0, top: 0.13, bottom: -0.14, width: 0.27, lobeBias: -0.03)
-        let beak = Swan.beak.distance(q)
-        let neckHead = min(smin(neck, head, 0.03), beak)
+        let head = k >= 3 ? heartShape(headQ, x: 0, top: 0.13, bottom: -0.14, width: 0.27, lobeBias: -0.03)
+            : Float.greatestFiniteMagnitude
+        let beak = k >= 4 ? Swan.beak.distance(q) : Float.greatestFiniteMagnitude
+        let neckHead = min(k >= 3 ? smin(neck, head, 0.03) : neck, beak)
         let wingBody = min(layered(body, over: wing, line: 0.028, round: 0.02), wing)
         let figure = min(layered(wingBody, over: neckHead, line: 0.03, round: 0.02), neckHead)
         let wrapD = layered(wraps, over: figure, line: 0.03, round: 0.02)
@@ -370,6 +442,17 @@ nonisolated enum PatternArt {
         let radius = mix(0.011, 0.003, t)
         let d = max(abs(p.x) - radius, max(p.y - start, end - p.y))
         return fill(d, s * 0.8) * (1 - 0.6 * t * t)
+    }
+
+    /// A heart layer as the cut leaves it, or before the cut: the round blob that was poured,
+    /// a little narrower than the heart's lobes and centred a little above its middle.
+    private static func heartOrBlob(_ p: P, x cx: Float, top: Float, bottom: Float, width: Float,
+                                    lobeBias: Float, isCut: Bool) -> Float {
+        if isCut {
+            return heartShape(p, x: cx, top: top, bottom: bottom, width: width, lobeBias: lobeBias)
+        }
+        let height = top - bottom
+        return ellipse(p, P(cx, bottom + height * 0.54), width * 0.46, height * 0.49)
     }
 
     /// A heart with its lobes up, spanning `top`…`bottom` and `width` across, centred on `x`.

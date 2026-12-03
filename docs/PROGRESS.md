@@ -1,5 +1,22 @@
 # Progress
 
+## Guided two-stage pour (`feat/guided-pour`, PR open, 2026-12-03)
+
+Every pour is now guided: **stage 1** fill high to the gauge's band and lift; **stage 2** draw the pattern move by move along guide lines on the coffee. Following the guide always draws the exact `PatternArt`; the score measures how the hand followed it. See DECISIONS "Guided two-stage pour" and `docs/research/pour-choreography.md`.
+
+- **Code:** `Pourfect/Pour/Guided/` (choreography, pure engine, score, art masks + cache, session, panel, target ring/dot), `Pourfect/Pour/Simulation/ArtOverlay.swift` plus shader art layer, `PourScreen` rewritten on `GuidedPourSession`, Home pattern picker (`HomePatternPicker`, defaults to the first unmastered pattern), `PatternArt` stages, `Pattern.howToPour` aligned with the choreography. The old debug `PourMove` in `ScriptedStepSource` is renamed `ScriptedMove`; `DrillGuideOverlay` is removed (unused).
+- **Fixes found in the Simulator:**
+  - A path move now finishes when the finger lifts within 0.12 cup radii of its end. Before, a real cut that stopped just short left the pour stuck at 96%.
+  - The cut's speed is timed from leaving its start. Before, a push sitting on the cut's start made a quick cut score as slow.
+  - Guide and outline are hidden under thin milk too.
+  - The push ring and dot have a dark edge so they read on white milk.
+- **Verified in the Simulator (iPhone Duo, tilt pad + finger drags):**
+  - **Pours:** heart (90, then the cut fix), rosetta (100, matches the art), and 5-layer tulip with deliberate stray milk (76, stray tip). In all three the shader compiles, the art reveals move by move, the guide sits under the milk, stray milk shows as simulated white off the line, and the card appears.
+  - **Other screens:** Pour again resets; Home picker (grouped by tier, mastery seals, the default is correct, picking Heart and then Pour opens a heart pour); Dark Mode.
+- **Tests:** 52 new fast tests in `PourfectTests/Guided/` (engine, choreography ↔ `PatternArt.moveCount`, score and tips, final-stage art bit-identical to the old art, home pattern default, banned wording). Full run through the Xcode MCP: 655 tests, 652 pass, 3 expected failures (the ripple heart sim gap, `withKnownIssue`).
+- **Watch on device:** in the Simulator, FPS drops to about 36–47 while pouring with the art layer (60 when idle). The shader samples the art masks about 9× per pixel for relief and halo. Check FPS and p95 on the iPhone 15. If it's slow, bake the art into one texture per move.
+- **Project quirk:** `PourfectTests` has no target dependency on the app, so `xcodebuild test` on fresh derived data fails until the app is built once. Xcode itself is unaffected.
+
 ## Current state (2026-12-01)
 
 - **No sound (2026-12-01):** the pour sound experiment was dropped unmerged; the app is silent with haptics only. Settings → Feedback now has just the Haptics switch (the Sound switch and `soundEnabled` are gone). See DECISIONS "No sound".
@@ -37,6 +54,12 @@
 
 ## Needs the author
 
+- **Try the guided pour on the iPhone 15:**
+  - Does the fill → lift → level → draw rhythm feel natural?
+  - Are the guide lines and the ring readable while pouring?
+  - Is the tolerance forgiving enough?
+  - Does the score feel fair?
+  - Report FPS and p95 while drawing.
 - **Run on the iPhone 15:**
   1. Connect the phone, unlock it, and pick it as the run destination in Xcode.
   2. Run.
@@ -49,8 +72,10 @@
 
 ## Next
 
-1. **Step 2, the simulation:** make *push* (new foam shoves older foam outward into a crescent with a thin crema line) and *wiggle* (tight folded bands for ripples and rosetta leaves) work. Prove each pattern with a scripted perfect pour that looks like its `PatternArt`, in learning order: heart → ripple heart → simple tulip → rosetta → 3-/5-layer tulip, stacked hearts → swan. Then a "watch it poured" demo on the how-to card is possible.
-2. **Step 3, scoring:** move recognition templates from `CanonicalShapes` to `PatternArt` once the sim can pour them; re-export reference fixtures (`-exportReferencePours YES`).
-3. Author decisions pending: Gallery orientation (pour view vs. served view); drop the loose swoosh under the rosetta.
-4. The author's device check on iPhone 15 (then XR).
-5. UI tests, only after the author approves everything (the very last step).
+1. **The author tries the guided pour on the iPhone 15** (see Needs the author), then tune tolerances, push durations and the fill band from that feedback.
+2. **Performance, if the device check needs it:** bake each move's art into one texture so the shader samples less.
+3. **Optional realism:** a "watch it poured" demo on the how-to card, replaying the choreography.
+4. **Parked:** the free-simulation work (push/wiggle in the solver) and recognition (`CanonicalShapes` → `PatternArt`). The guided pour doesn't need them. See DECISIONS "Guided two-stage pour".
+5. **Author decisions pending:** Gallery orientation (pour view or served view); dropping the loose swoosh under the rosetta.
+6. The author's device check on the iPhone 15, then the XR.
+7. **UI tests,** only after the author approves everything (the very last step).

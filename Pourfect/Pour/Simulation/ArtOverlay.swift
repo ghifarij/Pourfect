@@ -1,0 +1,93 @@
+//
+//  ArtOverlay.swift
+//  Pourfect
+//
+//  The guided pour's art and guide, handed to the renderer once per frame
+//  (DECISIONS "Guided two-stage pour"). The renderer treats the art as foam on the crema, so
+//  it is lit, raised and haloed exactly like simulated milk, and draws the guide on the
+//  crema underneath it, so the milk covers the line as it's poured.
+//
+//  Images are uploaded to the GPU only when `key` changes (a new move); between changes only
+//  the scalars move.
+//
+
+import Metal
+
+nonisolated struct ArtOverlayFrame: Sendable {
+    /// Identity of the images below. Change it whenever any image changes.
+    var key: Int
+    var side: Int
+    /// Milk before and after the current move (r8, row 0 = top of the screen).
+    var before: [UInt8]
+    var after: [UInt8]
+    /// When each pixel of the move's new milk appears (r8).
+    var reveal: [UInt8]
+    /// Guide line alpha and distance along it (rg8), or nil for no guide.
+    var guide: [UInt8]?
+    /// The finished pattern's edges (r8), or nil.
+    var outline: [UInt8]?
+    /// Reveal front 0…1: pixels whose reveal value is below it show `after`.
+    var front: Float
+    /// 0…1.
+    var guideOpacity: Float
+    var outlineOpacity: Float
+    /// Share of the guide's path already poured (0…1); that part fades.
+    var guideDone: Float
+}
+
+/// Supplies the overlay for the frame about to be drawn. Implemented by the guided pour.
+protocol ArtOverlaySource: AnyObject {
+    func artOverlayFrame() -> ArtOverlayFrame?
+}
+
+/// The overlay's textures, rebuilt when the frame's key changes. Fresh textures each time,
+/// so frames still in flight keep reading the old ones.
+final class ArtOverlayTextures {
+    private(set) var key: Int?
+    private(set) var before: MTLTexture?
+    private(set) var after: MTLTexture?
+    private(set) var reveal: MTLTexture?
+    private(set) var guide: MTLTexture?
+    private(set) var outline: MTLTexture?
+    /// A 1×1 stand-in for a missing image.
+    let blankR: MTLTexture
+    let blankRG: MTLTexture
+
+    init?(device: MTLDevice) {
+        guard let r = Self.texture(device: device, format: .r8Unorm, side: 1, bytes: [0], channels: 1),
+              let rg = Self.texture(device: device, format: .rg8Unorm, side: 1, bytes: [0, 0], channels: 2)
+        else { return nil }
+        blankR = r
+        blankRG = rg
+        self.device = device
+    }
+
+    private let device: MTLDevice
+
+    func update(with frame: ArtOverlayFrame) {
+        guard frame.key != key else { return }
+        key = frame.key
+        let side = frame.side
+        before = Self.texture(device: device, format: .r8Unorm, side: side, bytes: frame.before, channels: 1)
+        after = Self.texture(device: device, format: .r8Unorm, side: side, bytes: frame.after, channels: 1)
+        reveal = Self.texture(device: device, format: .r8Unorm, side: side, bytes: frame.reveal, channels: 1)
+        guide = frame.guide.flatMap { Self.texture(device: device, format: .rg8Unorm, side: side, bytes: $0, channels: 2) }
+        outline = frame.outline.flatMap { Self.texture(device: device, format: .r8Unorm, side: side, bytes: $0, channels: 1) }
+    }
+
+    private static func texture(device: MTLDevice, format: MTLPixelFormat, side: Int, bytes: [UInt8],
+                                channels: Int) -> MTLTexture? {
+        guard bytes.count == side * side * channels else { return nil }
+        let descriptor = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: format, width: side, height: side,
+                                                                  mipmapped: false)
+        descriptor.usage = [.shaderRead]
+        descriptor.storageMode = .shared
+        guard let texture = device.makeTexture(descriptor: descriptor) else { return nil }
+        texture.label = "Art overlay"
+        bytes.withUnsafeBytes { raw in
+            texture.replace(region: MTLRegionMake2D(0, 0, side, side), mipmapLevel: 0,
+                            withBytes: raw.baseAddress!, bytesPerRow: side * channels)
+        }
+        return texture
+    }
+}

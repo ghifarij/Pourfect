@@ -54,7 +54,7 @@ struct ResultCardModelTests {
     @Test func anUnrecognisedPourHasNoProgress() {
         let unrecognised = MasteryOutcome(pour: F.pour(nil, score: 41, at: F.date(2026, 11, 30)), before: nil, after: nil)
         let model = ResultCardModel(result: F.result(nil, score: 41, closest: .monksHead), outcome: unrecognised)
-        #expect(model.title == "Unrecognized — closest to Monk's head")
+        #expect(model.title == "Monk's head · unfinished")
         #expect(model.isRecognized == false)
         #expect(model.bandTitle == "Fair")
         #expect(model.progressLine == nil)

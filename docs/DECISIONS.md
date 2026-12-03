@@ -27,11 +27,13 @@ Newest at the bottom. Each entry: what was decided, why, and the date.
 
 - **What:** You hold the phone like a tilted cup, and device tilt tilts the cup and the liquid. A finger on the screen is the milk stream: press to pour, lift to stop, drag to move it, wiggle for ripples. The app handles pitcher height: a high pour while the cup fills (milk sinks under the crema), then a low pour once the cup is leveled (foam draws white on the surface).
 - **Why:** It's how a real pour works (tilt, fill high, level, pour low) and it fits on a phone.
+- **Superseded in part (2026-12-03):** see "Guided two-stage pour".
 
 ## 2026-11-29 — Realism bar: it must feel like pouring real milk
 
 - **What:** The pour is a real-time fluid simulation that looks and behaves like steamed milk going into espresso: crema/microfoam layering, sinking vs. floating, push-through and cut-through, tilt-driven flow. No cartoon or pre-drawn shapes. What appears in the cup is the result of what the user's hand did. No excuses on realism.
 - **Why:** The app is only useful for practice if the feel carries over to a real cup. Research: `docs/research/latte-art-simulation.md`.
+- **Superseded in part (2026-12-03):** see "Guided two-stage pour".
 
 ## 2026-11-29 — Straight to the pour; espresso and steaming ritual later
 
@@ -210,6 +212,7 @@ Each step gets its own branch and PR. Brand work (palette, icon) can run in para
   - **Also weak:**
     - The 3-layer tulip is compact; it needs the log to tell it from a simple tulip.
     - The winged heart's wings only half separate from the heart (small brown pockets at the sides). That is enough to recognize it (76), with little margin.
+- **Parked (2026-12-03):** the guided pour scores how the guide was followed and doesn't use recognition. See "Guided two-stage pour".
 
 ## 2026-11-30 — Practice data and rules implementation choices
 
@@ -334,3 +337,14 @@ Each step gets its own branch and PR. Brand work (palette, icon) can run in para
 - **Scoring is unchanged for now.** `CanonicalShapes` still drives recognition. It moves to the real art once the simulation can pour these shapes (the drill guide and the score differ until then).
 - **Orientation:** the pour frame (point away from the user, at the top of the screen). Whether the Gallery should show the served view (point down, as in photos) is open.
 - **Rendering for review:** `scripts/render_pattern_art.sh <outDir>` writes milk, locked and guide PNGs per pattern. The reference photos aren't in the repo (some are CC BY-NC).
+
+## 2026-12-03 — Guided two-stage pour
+
+- **What:** Every pour is guided and has two stages. **Stage 1, fill:** tilt the cup and pour high until the fill gauge reaches the pattern's band, then lift. **Stage 2, draw:** level the cup and pour the pattern move by move (pushes, wiggles, drawn lines, and the final quick cut-through), following guide lines drawn on the coffee under the milk. A ring or a moving dot shows where the stream should be. A panel under the cup names the stage, the move, and one sentence on what to do.
+- **The art is exact.** Following the guide always draws the pattern's `PatternArt`, revealed move by move. Milk poured off the guide is real simulated milk: stray white that also fills the cup.
+- **The score measures the hand**, not the shape: trace 0.45 (how close to the guide), fill 0.15 (stopped in the band), clean 0.25 (no milk off the guide), cut 0.15 (a quick cut-through). If the cup fills before the last move, the pour is "unfinished": it counts for no pattern, and its score is scaled by the share of moves done. One tip names the biggest shortfall. No curve, floor or nudge.
+- **Moves follow real technique** (`docs/research/pour-choreography.md`): fill, stop, then draw a little at a time. Lifting near the end of a path finishes it, as a real cut ends with the pitcher rising.
+- **Home pours a chosen pattern.** A picker above the cup defaults to the first unmastered pattern in ladder order. Any pick is remembered. Home pours count toward mastery; Gallery Practice drills still don't.
+- **Why:** after several days of use the author found the free simulation pour uncomfortable: the simulation can't yet pour the intermediate patterns, so they couldn't be practised. A guided pour that always gives the real shape, and scores how well it was followed, bridges realism and a game.
+- **Supersedes:** "Realism bar" (the art is now drawn by the guide, not the simulation; stray milk stays simulated), the pitcher automation in "Pour interaction" (the stage now sets the pour height), "Recognition and scoring implementation choices" (a finished pour counts for its chosen pattern; recognition isn't used), and "patterns unlock only through free pours on Home" (Home now pours the chosen pattern). Recognition (`Pourfect/Recognition/`, except Pattern, PourResult and PourTip) is parked; the pour doesn't use it.
+- **Storage:** the score components go into the existing `ScoreBreakdown` columns (shape = trace, symmetry = cut, centering = fill, size = finished share, definition = clean). No migration is needed.

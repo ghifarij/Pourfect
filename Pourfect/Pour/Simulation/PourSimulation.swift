@@ -51,6 +51,9 @@ final class PourSimulation {
     var backgroundColor = SIMD3<Float>(0.945, 0.929, 0.906)
     /// Honour Reduce Motion: heavily damped slosh, no swirl.
     var reduceMotion = false
+    /// The guided pour's art and guide for the next render, or nil for none.
+    var overlay: ArtOverlayFrame?
+    private let overlayTextures: ArtOverlayTextures?
 
     /// The last step consumed, for the renderer and for callers that want the pose.
     private(set) var lastStep: PourStep?
@@ -185,6 +188,7 @@ final class PourSimulation {
             return b
         }
         counterBuffer = Self.makeCounterBuffer(device: device)
+        overlayTextures = ArtOverlayTextures(device: device)
 
         reset()
     }
@@ -341,6 +345,12 @@ final class PourSimulation {
         r.background = SIMD4(bg.x, bg.y, bg.z, Self.lipWidth)
         r.blend = SIMD4(wA, 1 - wA, 1 / Float(quality.materialResolution), tuning.foamRelief)
         r.misc = SIMD4(Self.eyeHeight, 1.0, 0, 0)
+        let overlay = self.overlay
+        if let overlay, let overlayTextures {
+            overlayTextures.update(with: overlay)
+            r.art = SIMD4(overlay.front, 0.05, overlay.guideOpacity, overlay.outlineOpacity)
+            r.art2 = SIMD4(overlay.guideDone, 1, 0, 0)
+        }
 
         if let counterBuffer, let record = currentRecord {
             let a = renderPass.sampleBufferAttachments[0]!
@@ -363,6 +373,14 @@ final class PourSimulation {
         }
         enc.setFragmentTexture(matFine[0], index: 0)
         enc.setFragmentTexture(texcoords[0], index: 1)
+        if let t = overlayTextures {
+            let on = overlay != nil
+            enc.setFragmentTexture(on ? t.before ?? t.blankR : t.blankR, index: 2)
+            enc.setFragmentTexture(on ? t.after ?? t.blankR : t.blankR, index: 3)
+            enc.setFragmentTexture(on ? t.reveal ?? t.blankR : t.blankR, index: 4)
+            enc.setFragmentTexture(on ? t.guide ?? t.blankRG : t.blankRG, index: 5)
+            enc.setFragmentTexture(on ? t.outline ?? t.blankR : t.blankR, index: 6)
+        }
         enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3)
         enc.endEncoding()
     }
@@ -483,6 +501,10 @@ nonisolated struct RenderUniforms {
     var background = SIMD4<Float>.zero
     var blend = SIMD4<Float>.zero
     var misc = SIMD4<Float>.zero
+    /// Guided pour overlay: reveal front, reveal width, guide opacity, outline opacity.
+    var art = SIMD4<Float>.zero
+    /// Guided pour overlay: guide done share, overlay on (1) or off (0), 0, 0.
+    var art2 = SIMD4<Float>.zero
 }
 
 // MARK: - GPU timing

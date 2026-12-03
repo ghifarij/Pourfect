@@ -24,6 +24,8 @@ nonisolated struct PourTip: Sendable, Equatable {
         case swanNeck
         case stillDot
         case holdLonger
+        // Guided pour.
+        case followGuide, stayOnGuide, stopBetweenMoves, stopFillSooner, realCup
     }
 
     var kind: Kind
@@ -78,6 +80,16 @@ nonisolated struct PourTip: Sendable, Equatable {
             "Keep the stream in one spot and lift straight up at the end, so the dot stays round."
         case .holdLonger:
             "Hold the stream still a moment longer before you move, so the blob gets round first."
+        case .followGuide:
+            "Keep the stream right on the line, and slow down where it turns."
+        case .stayOnGuide:
+            "Keep the stream on the guide. Milk poured beside it lands as stray white and fills the cup."
+        case .stopBetweenMoves:
+            "Lift as soon as a push is done. Pouring on makes the blob spread past its layer."
+        case .stopFillSooner:
+            "Stop the first pour once the cup is about half full, so there's room left to draw."
+        case .realCup:
+            "Ready for a real cup: the same moves in the same order. Fill high, stop, then pour low and draw."
         }
     }
 

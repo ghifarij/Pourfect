@@ -142,7 +142,7 @@ struct PourScoringTests {
             let result = PourResult(pattern: nil, closest: pattern, confidence: 0, score: 10,
                                     breakdown: ScoreBreakdown(shape: 0, symmetry: 0, centering: 0, size: 0, definition: 0),
                                     tip: PourTip(.startLow))
-            #expect(result.title == "Unrecognized — closest to \(pattern.displayName)")
+            #expect(result.title == "\(pattern.displayName) · unfinished")
             for phrase in Self.bannedPhrases {
                 #expect(result.title.lowercased().contains(phrase) == false)
             }

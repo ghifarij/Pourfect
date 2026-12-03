@@ -99,7 +99,7 @@ struct PatternRecognitionTests {
         #expect(result.pattern == nil)
         #expect(result.score == 0)
         #expect(result.countsTowardMastery == false)
-        #expect(result.title.hasPrefix("Unrecognized — closest to "))
+        #expect(result.title.hasSuffix(" · unfinished"))
     }
 
     @Test func aWhiteFloodIsNotAPattern() {

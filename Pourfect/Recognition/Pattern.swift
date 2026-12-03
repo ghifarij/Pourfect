@@ -66,9 +66,11 @@ nonisolated enum Pattern: String, CaseIterable, Sendable, Codable, Identifiable 
         }
     }
 
-    /// The moves in order, short and plain, for the gallery's "how to pour it" card.
+    /// The moves in order, short and plain, for the gallery's "how to pour it" card. They
+    /// follow the guided pour's choreography (`PourChoreography`), so the card and the pour
+    /// teach the same moves.
     var howToPour: [String] {
-        let start = "Pour high into the middle until the cup is half full."
+        let start = "Tilt the cup and pour high into the middle until it's about half full, then stop."
         let low = "Level the cup and bring the pitcher close to the surface."
         switch self {
         case .monksHead:
@@ -92,6 +94,7 @@ nonisolated enum Pattern: String, CaseIterable, Sendable, Codable, Identifiable 
         case .rosetta:
             return [start, low, "Start wiggling side to side in the middle.",
                     "Keep wiggling while you slowly move back toward yourself.",
+                    "Pause at the end for a small heart.",
                     "Lift a little and draw a thin line through to the far side."]
         case .threeLayerTulip:
             return [start, low, "Push a blob, then stop pouring.",
@@ -104,13 +107,13 @@ nonisolated enum Pattern: String, CaseIterable, Sendable, Codable, Identifiable 
                     "Keep each push short so the layers stay thin.",
                     "Lift a little and draw a thin line through all five."]
         case .stackedHearts:
-            return [start, low, "Push a small blob near the far side, then stop.",
-                    "Move back, leave a gap, and push another small blob.",
-                    "Push a third one near you.",
+            return [start, low, "Push a round blob, then stop pouring.",
+                    "Push a second blob just behind so it slides into the first, then stop.",
+                    "Push a third, smaller one inside the second.",
                     "Lift a little and draw one thin line through all three."]
         case .basicSwan:
             return [start, low, "Wiggle down one side while moving back toward yourself: that's the wing.",
-                    "Keep a thin low stream and curve it around and up the other side for the neck.",
+                    "Start on the far right, sweep around the top and draw the neck down the other side.",
                     "Push a small blob at the top of the neck for the head.",
                     "Lift a little and pull a short line through the head."]
         }

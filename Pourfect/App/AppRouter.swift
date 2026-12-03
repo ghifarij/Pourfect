@@ -24,9 +24,9 @@ final class AppRouter {
         self.pour = pour
     }
 
-    /// Home's cup: a free pour that can count toward mastery.
-    func startFreePour() {
-        pour = .free()
+    /// Home's cup: a pour of `pattern` that can count toward mastery.
+    func startPour(_ pattern: Pattern) {
+        pour = .pour(pattern)
     }
 
     /// The gallery's **Practice** button: a drill of `pattern` with its guide outline. When

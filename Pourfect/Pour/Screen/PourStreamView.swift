@@ -7,8 +7,16 @@
 
 import SwiftUI
 
+/// What the stream visual needs: the latest step and where the cup is.
+protocol PourStreamSource: AnyObject, Observable {
+    var latestStep: PourStep { get }
+    var geometry: CupGeometry { get }
+}
+
+extension PourSession: PourStreamSource {}
+
 struct PourStreamView: View {
-    let session: PourSession
+    let session: any PourStreamSource
 
     var body: some View {
         Canvas { context, _ in

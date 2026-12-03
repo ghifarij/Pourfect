@@ -8,6 +8,7 @@
 import SwiftUI
 
 struct HomeCupButton: View {
+    let pattern: Pattern
     let action: () -> Void
 
     var body: some View {
@@ -27,7 +28,7 @@ struct HomeCupButton: View {
         }
         .buttonStyle(CupPressStyle())
         .accessibilityLabel("Pour")
-        .accessibilityHint("Starts a free pour.")
+        .accessibilityHint("Starts a pour of \(pattern.displayName).")
     }
 }
 
@@ -41,7 +42,7 @@ private struct CupPressStyle: ButtonStyle {
 }
 
 #Preview {
-    HomeCupButton(action: {})
+    HomeCupButton(pattern: .heart, action: {})
         .padding()
         .background(Brand.background)
 }

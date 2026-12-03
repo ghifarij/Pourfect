@@ -10,7 +10,7 @@
 //      the cup is tilted ~30° toward the pitcher, until the cup is about half full.
 //   2. Level the cup gradually while dropping the pitcher close to the surface
 //      (1.5 cm, 10–14 mL/s, floatFraction 0.9): white appears and spreads.
-//   3. The pattern moves: a list of `PourMove`s (push, wiggle, pause, drawn line, cut…).
+//   3. The pattern moves: a list of `ScriptedMove`s (push, wiggle, pause, drawn line, cut…).
 //   4. The cut-through: lift to ~6 cm, thin to ~4 mL/s, draw through at ~1.5 cup radii/s.
 //
 //  Cup space: the pitcher sits at the bottom of the screen (−y, near the user), so the
@@ -63,7 +63,7 @@ nonisolated struct PitcherHand: Sendable, Equatable {
 }
 
 /// One move of the low (drawing) phase.
-nonisolated struct PourMove: Sendable {
+nonisolated struct ScriptedMove: Sendable {
     nonisolated enum Kind: Sendable {
         /// Low pour held in place: foam pushes out forward from the stream.
         case push(at: SIMD2<Float>)
@@ -86,34 +86,34 @@ nonisolated struct PourMove: Sendable {
     /// Flow at the start of the move (mL/s).
     var flow: Float
 
-    static func push(at p: SIMD2<Float>, for duration: Double, flow: Float) -> PourMove {
-        PourMove(kind: .push(at: p), duration: duration, flow: flow)
+    static func push(at p: SIMD2<Float>, for duration: Double, flow: Float) -> ScriptedMove {
+        ScriptedMove(kind: .push(at: p), duration: duration, flow: flow)
     }
 
     static func wiggle(from start: SIMD2<Float>, retreat: SIMD2<Float>, amplitude: (Float, Float),
                        hertz: Float = 4, rampIn: Float = 0.3, for duration: Double,
-                       flow: (Float, Float)) -> PourMove {
-        PourMove(kind: .wiggle(start: start, retreat: retreat, startAmplitude: amplitude.0, endAmplitude: amplitude.1,
+                       flow: (Float, Float)) -> ScriptedMove {
+        ScriptedMove(kind: .wiggle(start: start, retreat: retreat, startAmplitude: amplitude.0, endAmplitude: amplitude.1,
                                hertz: hertz, rampIn: rampIn, endFlow: flow.1),
                  duration: duration, flow: flow.0)
     }
 
-    static func pause(at p: SIMD2<Float>, for duration: Double) -> PourMove {
-        PourMove(kind: .pause(at: p), duration: duration, flow: 0)
+    static func pause(at p: SIMD2<Float>, for duration: Double) -> ScriptedMove {
+        ScriptedMove(kind: .pause(at: p), duration: duration, flow: 0)
     }
 
-    static func line(_ points: [SIMD2<Float>], for duration: Double, flow: Float, streamRadius: Float = 0.05) -> PourMove {
-        PourMove(kind: .line(points, streamRadius: streamRadius), duration: duration, flow: flow)
+    static func line(_ points: [SIMD2<Float>], for duration: Double, flow: Float, streamRadius: Float = 0.05) -> ScriptedMove {
+        ScriptedMove(kind: .line(points, streamRadius: streamRadius), duration: duration, flow: flow)
     }
 
     /// The cut takes the lift transition plus the distance at `ScriptedPour.cutSpeed`.
-    static func cut(from: SIMD2<Float>, to: SIMD2<Float>, flow: Float) -> PourMove {
+    static func cut(from: SIMD2<Float>, to: SIMD2<Float>, flow: Float) -> ScriptedMove {
         let duration = 0.5 * ScriptedPour.lift + Double(simd_distance(from, to) / ScriptedPour.cutSpeed)
-        return PourMove(kind: .cut(from: from, to: to), duration: duration, flow: flow)
+        return ScriptedMove(kind: .cut(from: from, to: to), duration: duration, flow: flow)
     }
 
-    static func liftOff(at p: SIMD2<Float>, flow: Float) -> PourMove {
-        PourMove(kind: .liftOff(at: p), duration: 0.25, flow: flow)
+    static func liftOff(at p: SIMD2<Float>, flow: Float) -> ScriptedMove {
+        ScriptedMove(kind: .liftOff(at: p), duration: 0.25, flow: flow)
     }
 
     /// Where the stream is when the move begins.
@@ -148,7 +148,7 @@ nonisolated struct ScriptedPour: Sendable {
     let pattern: ScriptedPattern
     let variant: ReferenceVariant
     /// The low-phase moves, in order. The first must pour (it sets where the pitcher drops).
-    let moves: [PourMove]
+    let moves: [ScriptedMove]
 
     // Shared phase timing (s).
     static let highStart = 0.5
@@ -214,7 +214,7 @@ nonisolated struct ScriptedPour: Sendable {
 
     // MARK: - Patterns
 
-    private static func moves(for pattern: ScriptedPattern) -> [PourMove] {
+    private static func moves(for pattern: ScriptedPattern) -> [ScriptedMove] {
         let cutEndY: Float = 0.62
         switch pattern {
         case .monksHead:
@@ -230,7 +230,7 @@ nonisolated struct ScriptedPour: Sendable {
         case .rippleHeart:
             // A heart whose push carries a small, gentle wiggle: the white grows in rings.
             let p = SIMD2<Float>(0, -0.15)
-            let wiggle = PourMove.wiggle(from: p, retreat: .zero, amplitude: (0.08, 0.08),
+            let wiggle = ScriptedMove.wiggle(from: p, retreat: .zero, amplitude: (0.08, 0.08),
                                          hertz: 2.5, rampIn: 0.2, for: 3.0, flow: (12, 12))
             let end = p
             return [.push(at: p, for: 0.6, flow: 12), wiggle, .cut(from: end, to: SIMD2(0, cutEndY), flow: 12)]
@@ -248,7 +248,7 @@ nonisolated struct ScriptedPour: Sendable {
         case .wingedHeart:
             // A short wiggle base (the wings), then a heart pushed into its middle, then the cut.
             let a = SIMD2<Float>(0, -0.08)
-            let wiggle = PourMove.wiggle(from: a, retreat: SIMD2(0, -0.08), amplitude: (0.16, 0.12),
+            let wiggle = ScriptedMove.wiggle(from: a, retreat: SIMD2(0, -0.08), amplitude: (0.16, 0.12),
                                          for: 1.6, flow: (13, 12))
             let b = SIMD2<Float>(0, -0.26)
             return [
@@ -264,7 +264,7 @@ nonisolated struct ScriptedPour: Sendable {
             let start = SIMD2<Float>(0, 0.12)
             let wiggleTime = 3.2
             let retreat: Float = 0.2
-            let wiggle = PourMove.wiggle(from: start, retreat: SIMD2(0, -retreat), amplitude: (0.19, 0.12),
+            let wiggle = ScriptedMove.wiggle(from: start, retreat: SIMD2(0, -retreat), amplitude: (0.19, 0.12),
                                          for: wiggleTime, flow: (14, 12))
             let back = SIMD2<Float>(0, start.y - retreat * Float(wiggleTime))
             return [.push(at: start, for: 0.5, flow: 14), wiggle, .cut(from: back, to: SIMD2(0, cutEndY), flow: 12)]
@@ -282,7 +282,7 @@ nonisolated struct ScriptedPour: Sendable {
             // Small separate blobs from the far side back toward the pitcher, then one cut
             // through the whole column.
             let ys: [Float] = [0.22, -0.16, -0.54]
-            var moves: [PourMove] = []
+            var moves: [ScriptedMove] = []
             for (i, y) in ys.enumerated() {
                 if i > 0 { moves.append(.pause(at: SIMD2(0, y), for: 0.35)) }
                 moves.append(.push(at: SIMD2(0, y), for: 0.8, flow: 11))
@@ -315,8 +315,8 @@ nonisolated struct ScriptedPour: Sendable {
     }
 
     private static func layeredTulip(ys: [Float], firstPush: Double, laterPush: Double,
-                                     pause: Double, cutTo: Float) -> [PourMove] {
-        var moves: [PourMove] = []
+                                     pause: Double, cutTo: Float) -> [ScriptedMove] {
+        var moves: [ScriptedMove] = []
         for (i, y) in ys.enumerated() {
             if i > 0 { moves.append(.pause(at: SIMD2(0, y), for: pause)) }
             moves.append(.push(at: SIMD2(0, y), for: i == 0 ? firstPush : laterPush, flow: 12))
@@ -381,7 +381,7 @@ nonisolated struct ScriptedPour: Sendable {
         return out
     }
 
-    private func hand(for move: PourMove, at tm: Double) -> PitcherHand {
+    private func hand(for move: ScriptedMove, at tm: Double) -> PitcherHand {
         var out = Self.low(flow: move.flow)
         switch move.kind {
         case .push(let p):

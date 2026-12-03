@@ -361,3 +361,17 @@ Each step gets its own branch and PR. Brand work (palette, icon) can run in para
   - **The foam-image recognizer is deleted** (`Pourfect/Recognition/` apart from Pattern, PourResult, PourTip). Hand matching is the only recognition. The fluid simulation stays for stray milk.
 - **Why:** the author wants Home as simple as possible: Gallery teaches a pattern step by step, Home tests it freely. Matching the hand against known moves works even though the simulation can't draw intermediate patterns. The swan is too hard to make look good for now.
 - **Supersedes:** in "Guided two-stage pour": "Home pours a chosen pattern" and the Home picker; "Gallery tap behavior" (tiles now open the tutorial); "Version 1 pattern set (10)" (now 9); the open Gallery orientation question (pour view everywhere).
+
+## 2026-12-04 — Free Home pour implementation choices
+
+- **How the hand is read:** one `GuidedPourEngine` per pattern runs on the same finger, in a new `free` judging mode (the tutorial mode is unchanged). Free judging is needed because nobody can follow a guide that isn't on screen:
+  - tolerance is 1.5× the tutorial's; lifting within 0.3 cup radii of a path's end finishes it;
+  - a push counts once held for 60% of its time, and hands over to the next move when the hand moves on;
+  - a wiggle counts swings, not a traced zigzag: 60% of the guide's swings (at least 3, each turn at least 0.06 cup radii), in one unbroken run (each turn within 0.8 s, inside the wiggle's band); its trace is the swing width against the guide's. Mostly done and still for 0.4 s hands over;
+  - a cut is one stroke: leaving it or lifting short of its end starts it over;
+  - once a pattern is complete, more milk is stray for it.
+- **Leader (the art on screen):** value = moves done + 0.1·progress share − stray mL / 8 − 0.1·mean deviation. A new leader needs 0.15 more and must hold it for 0.3 s; a finished pattern takes over from an unfinished one. Nothing leads until something is drawn. A leader change crossfades the art over 0.35 s (a radial reveal); Reduce Motion swaps it.
+- **End:** a lift after the leader's cut, 2 s lifted after drawing began (drawing begins only with a press after a lift), or a full cup.
+- **Verdict:** all moves done first, then more moves done, then more of the current move, then the higher score (when more than 2 points apart), then lower deviation. A match needs a finished pattern scoring ≥40; ≥70 counts through `store.record`. Below 40 or unfinished: "Didn't match a pattern — closest to X", recorded for the streak only. Fill stops at 0.35 at the earliest (lowest band start) and at 0.7 at the latest (highest fill limit); the fill is scored against the matched pattern's band, and the fill tip names it.
+- **Known ambiguity:** stacked hearts and the 3-layer tulip share their first moves. A stacked-hearts pour shifted forward reads, honestly, as a 3-layer tulip: its landing spots move onto the tulip's. Not nudged.
+- **No title** on the free pour (the calmer option). Tutorials keep "Drill: X" until the tutorial-side rename.

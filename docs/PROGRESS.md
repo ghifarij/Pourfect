@@ -1,5 +1,16 @@
 # Progress
 
+## Free Home pour, Home side (`feat/guided-pour`, 2026-12-04)
+
+Home now pours free: no picker, no band, no guides. The hand is matched live against all 9 patterns; the leader's art appears, the closest match is scored at the end. See DECISIONS "Free Home pour, Gallery tutorials, 9 patterns" and "Free Home pour implementation choices".
+
+- **Code:** `Pourfect/Pour/Free/` (`FreePourEngine` + `FreePourEndRule`, `FreePourLeader`, `FreePourVerdict`, `FreePourSession`, `FreePourPanel`); `GuidedPourEngine` gains `judging: .free`; `PourScreenSession` protocol lets `PourScreen` run either session; `PourRequest.Kind` is `.free` / `.drill(Pattern)`; `AppRouter.startPour()` takes no pattern. `HomePatternPicker` and the stored home pattern are gone (an old stored value is cleared).
+- **Debug:** `-startPour free` opens a free pour; `-startPour <pattern>` opens the tutorial. `-pourDebugTools YES` lists the leader and each pattern's live match (moves done, ✓ when complete, leader value).
+- **Verified in the Simulator (iPhone Duo):** a free heart shows no guides, the heart art appears, the card says Heart 100. A scribble gives "Didn't match a pattern — closest to …" (it first read as Ripple heart 73; fixed and covered by a test). The tutorial (`-startPour heart`) still shows guides, ring and move panel, and scored Drill: Heart 85. Screens in `docs/screens/free-pour-*.png`.
+- **Tests:** 556 pass. New in `PourfectTests/Free/`: engine, leader, end rule, free judging.
+- **Left for the tutorial side:** Gallery tile → tutorial, tutorial result card (Again / Done, no Save), first-time hint on Home, "Practice" → "Tutorial", "drill" → "tutorial" naming and the "Drill: X" title, tutorial-unfinished wording. The free `.pourTheMoves` tip already points to "its tutorial in the Gallery".
+- **Watch on device:** the leader and recognition thresholds are tuned on scripted hands. The author's real pours on the iPhone 15 will show whether they are too strict or too loose.
+
 ## Guided two-stage pour (`feat/guided-pour`, PR #8 open, 2026-12-03)
 
 **Start here next session:** PR #8 is built, tested and pushed, and waits for the author's revision round. Make revisions on `feat/guided-pour`; the author squash-merges #8, and later work branches from `main` (no stacked PRs). For a Simulator check, launch with `-startPour <pattern rawValue>` (e.g. `heart`, `rosetta`, `fiveLayerTulip`) and `-pourDebugTools YES` for the live readout of fill, move, progress, stray milk and deviation.

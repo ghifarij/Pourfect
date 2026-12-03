@@ -71,6 +71,14 @@ nonisolated enum Pattern: String, CaseIterable, Sendable, Codable, Identifiable 
         }
     }
 
+    /// The name in a sentence: "a heart", "stacked hearts".
+    var withArticle: String {
+        switch self {
+        case .stackedHearts: "stacked hearts"
+        default: "a " + displayName.lowercased()
+        }
+    }
+
     /// The moves in order, short and plain, for the gallery's "how to pour it" card. They
     /// follow the guided pour's choreography (`PourChoreography`), so the card and the pour
     /// teach the same moves.

@@ -63,10 +63,12 @@ nonisolated struct GuidedPourScore: Sendable, Equatable {
 
     var isFinished: Bool { finished >= 1 }
 
-    var score: Int {
+    var score: Int { Int(total.rounded()) }
+
+    /// The score before rounding (0…100).
+    var total: Float {
         let w = Self.weights
-        let total = trace * w.trace + fill * w.fill + clean * w.clean + cut * w.cut
-        return Int((100 * total * finished).rounded())
+        return 100 * (trace * w.trace + fill * w.fill + clean * w.clean + cut * w.cut) * finished
     }
 
     var breakdown: ScoreBreakdown {
@@ -74,8 +76,11 @@ nonisolated struct GuidedPourScore: Sendable, Equatable {
     }
 
     /// The one tip: the largest weighted shortfall, with the pour's own details.
+    ///
+    /// A free pour's engine gets wording without guides, and its fill tip names the pattern.
     func tip(for engine: GuidedPourEngine) -> PourTip {
-        guard isFinished else { return PourTip(.stayOnGuide) }
+        let free = engine.judging == .free
+        guard isFinished else { return PourTip(free ? .pourTheMoves : .stayOnGuide) }
         let w = Self.weights
         let shortfalls: [(Float, Component)] = [
             (w.trace * (1 - trace), .trace),
@@ -89,12 +94,13 @@ nonisolated struct GuidedPourScore: Sendable, Equatable {
         switch worst.1 {
         case .trace:
             return engine.choreography.moves.contains { if case .wiggle = $0.kind { true } else { false } }
-                ? PourTip(.evenWiggle) : PourTip(.followGuide)
+                ? PourTip(.evenWiggle) : PourTip(free ? .steadySpots : .followGuide)
         case .clean:
             let stats = engine.stats
-            return stats.overpourVolume > stats.strayVolume / 2 ? PourTip(.stopBetweenMoves) : PourTip(.stayOnGuide)
+            if stats.overpourVolume > stats.strayVolume / 2 { return PourTip(.stopBetweenMoves) }
+            return PourTip(free ? .lessStray : .stayOnGuide)
         case .fill:
-            return PourTip(.stopFillSooner)
+            return free ? PourTip.stopFillSooner(for: engine.choreography.pattern) : PourTip(.stopFillSooner)
         case .cut:
             return PourTip(.quickerCut)
         }

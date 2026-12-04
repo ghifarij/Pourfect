@@ -385,3 +385,19 @@ Each step gets its own branch and PR. Brand work (palette, icon) can run in para
 - **Buttons:** tutorial card: **Again** (primary, wide) and **Done** (bordered, narrower), which closes the pour back to wherever it started (Gallery or Home). The detail card's button and the long-press item read **Tutorial** with a `graduationcap` symbol.
 - **Removed as unused:** the "how to pour it" card (`GalleryHowToCard`, `GalleryHowToModel`), `GallerySheet` (the detail card is a plain `sheet(item: Pattern)`), `Pattern.howToPour`, and `DrillGuide` (its image helper moved to `PatternSilhouette`; its tests now cover `PatternArt.guideMask`, the tutorial's outline).
 - **Home fill panel:** "Fill" and the gauge in a floating capsule (the same chrome as "Level and draw"), one VoiceOver element "Cup fill, N percent". No instructions; the tutorial keeps its full panel.
+
+## 2026-12-04 — Five patterns redrawn from the author's photos
+
+- **What:** the art redraw from "Free Home pour, Gallery tutorials, 9 patterns". Ripple heart, simple tulip, winged heart, rosetta and 5-layer tulip are redrawn in `PatternArt` to match the author's reference photos, turned into the pour view (point at the top). Monk's head, heart, 3-layer tulip and stacked hearts are unchanged (their fingerprints still match the art from before stages).
+  - **Ripple heart:** eight nested round-lobed heart rings around a small solid heart, wide apart in the lobes and converging into the cut's long point (was round rings).
+  - **Simple tulip:** a tall, notched heart pushed deep into a broad round base, whose arms rise to the heart's shoulders; the crema gap is wider on the side the heart pushed furthest; long tail.
+  - **Winged heart:** a small heart in the cup of seven thin nested wing bands: chevrons under the heart that bend up beside it, rise past its shoulders and curl out toward the rim (was six wider bands).
+  - **Rosetta:** a tall fern of fourteen thin leaf pairs on a hairline spine, cradled by the bloom: stripes up both sides (a broad band and a thin one on the right, three thinner on the left) whose ends curl in like waves. The old small end heart is gone, as in the photo.
+  - **5-layer tulip:** in the photo's style (fat leaf-like layers, each split down the middle by the cut and joined only at its point), with five layers where the photo has four: a small heart on top, a second heart, three chevrons widening toward the base.
+- **Choreography (`PourChoreography`), kept in step with the art's stages (`moveCount` unchanged):**
+  - **Rosetta:** a short **Bloom** wiggle (4 swings, drifting forward from 0.08 to 0.28) now comes first; **Wiggle back** follows without a lift (13 swings, 0.28 → −0.66), then the cut. The **Small heart** push is removed: the photo's rosetta has none, and the bloom is what makes the side stripes.
+  - **Winged heart:** the wiggle has 7 swings (was 6), one per wing band.
+  - **5-layer tulip:** pushes at −0.06, −0.22, −0.39, −0.55, −0.69 (same durations), where the new layers sit.
+  - **Cuts** run from just behind the art to its new point: ripple heart −0.48 → 0.84, simple tulip −0.52 → 0.84, winged heart −0.46 → 0.76, rosetta −0.78 → 0.88, 5-layer tulip −0.74 → 0.86.
+- **Why:** the author picked the photos; following a tutorial should end on the cup in the photo. Every intermediate stage still looks like the pour partway (round blobs and ripples before the cut).
+- **Free pour:** recognition still tells all nine patterns apart; no fixture needed changing (the ripple heart's 9-swing wiggle and the tulips' push counts are unchanged).

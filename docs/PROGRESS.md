@@ -1,5 +1,16 @@
 # Progress
 
+## Five patterns redrawn from the author's photos (`feat/guided-pour`, 2026-12-04)
+
+Ripple heart, simple tulip, winged heart, rosetta and 5-layer tulip now follow the author's reference photos, in the pour view. See DECISIONS "Five patterns redrawn from the author's photos".
+
+- **Art:** `PatternArt` gains `roundHeart` (round sides) and `pointyHeart` (straight V sides) and a `tail` width; the five patterns are rewritten. The other four are bit-identical. Masks are still textures, so the shader's cost is unchanged.
+- **Choreography:** rosetta = Bloom → Wiggle back → Cut (the small heart push is gone); winged heart wiggles 7 swings; the 5-layer pushes and all five cuts moved to the new art.
+- **Verified in the Simulator (iPhone Duo):** each of the five poured as a tutorial (`-startPour rippleHeart`, `simpleTulip`, `wingedHeart`, `rosetta`, `fiveLayerTulip`) ends on the new art; simple tulip, winged heart and 5-layer tulip scored 100, ripple heart 85. Screens: `docs/screens/art-ripple-heart.png`, `art-simple-tulip.png`, `art-winged-heart.png`, `art-rosetta.png`, `art-five-layer-tulip.png`. The reference photos stay out of git (`.art-refs/` is ignored).
+- **Tests:** 554 pass (0 warnings). The final-stage fingerprints of the five are regenerated (`PatternArtStageTests`); free pour recognition tests pass unchanged.
+- **For the author to judge:** how close each one is to its photo. Weakest: the rosetta's side stripes are thinner and more regular than the photo's swirling bloom, and the winged heart's bands are more even than the photo's.
+- **Next:** the reference photos can be deleted from `.art-refs/` once the author is happy with the art.
+
 ## Gallery tutorials and Home hint (`feat/guided-pour`, 2026-12-04)
 
 The tutorial side of "Free Home pour, Gallery tutorials, 9 patterns" is built. See DECISIONS "Gallery tutorials implementation choices".
@@ -11,7 +22,7 @@ The tutorial side of "Free Home pour, Gallery tutorials, 9 patterns" is built. S
 - **Verified in the Simulator (iPhone Duo):** fresh install → onboarding → Home with the hint → hint → monk's head tutorial → poured (100) → tutorial card (Again / Done, practice line, no Save) → Done → Home: hint gone, 1-day streak, Monk's head still Locked in the Gallery. Locked Heart tile → heart tutorial → 85 → Again resets → Close back to the Gallery, Heart still Locked. Seeded (`-seedPractice YES`): mastered Heart → detail card → Tutorial → heart tutorial; long-press shows Tutorial / Save to Photos / Share. Free pour fill shows only the gauge. Dark Mode on Home (with hint) and the tutorial card.
 - **Screens:** `docs/screens/home.png`, `home-hint.png`, `home-dark.png`, `tutorial-result.png`, `tutorial-result-dark.png`, `gallery-detail.png`, `free-pour-fill.png`. `gallery-how-to.png` is deleted.
 - **Tests:** 554 pass (0 warnings). New: `TutorialHintTests`; tutorial card, routing, mastery and store tests updated; the how-to tests went with the card.
-- **Still left from the 2026-12-03 decision:** the art redraw of ripple heart, simple tulip, winged heart, rosetta and 5-layer tulip from reference photos the author picks.
+- **Still left from the 2026-12-03 decision:** the art redraw (done, see above).
 
 ## Free Home pour, Home side (`feat/guided-pour`, 2026-12-04)
 

@@ -145,9 +145,9 @@ nonisolated struct PourChoreography: Sendable, Equatable {
                 wiggle(zigzag(from: SIMD2(0, -0.24), to: SIMD2(0, 0.0), swings: 7, width: 0.36, endWidth: 0.28),
                        title: "Wiggle the wings", "Rock side to side along the zigzag, drifting forward.",
                        lift: true, reveal: .radial(from: SIMD2(0, -0.2)), share: 1.4),
-                push(at: 0, -0.38, for: 1.3, title: "Push the heart",
+                push(at: 0, -0.24, for: 1.3, title: "Push the heart",
                      "Stop, then hold on the circle so the heart pushes the wings apart.", lift: true),
-                pull(from: -0.46, to: 0.76),
+                pull(from: -0.42, to: 0.78),
             ]
         case .rosetta:
             return [
@@ -171,17 +171,17 @@ nonisolated struct PourChoreography: Sendable, Equatable {
             ]
         case .fiveLayerTulip:
             return [
-                push(at: 0, -0.06, for: 1.2, title: "Push the base",
+                push(at: 0, -0.08, for: 1.2, title: "Push the base",
                      "Hold the stream on the circle and let the first blob grow forward.", lift: true),
-                push(at: 0, -0.22, for: 1.0, title: "Push layer two",
+                push(at: 0, -0.13, for: 1.0, title: "Push layer two",
                      "Stop, then push again on the new circle.", lift: true),
-                push(at: 0, -0.39, for: 0.9, title: "Push layer three",
+                push(at: 0, -0.2, for: 0.9, title: "Push layer three",
                      "Keep each push short so the layers stay thin.", lift: true),
-                push(at: 0, -0.55, for: 0.8, title: "Push layer four",
+                push(at: 0, -0.5, for: 0.8, title: "Push layer four",
                      "Stop, then a short push just behind.", lift: true),
-                push(at: 0, -0.69, for: 0.6, title: "Push the heart",
+                push(at: 0, -0.72, for: 0.6, title: "Push the heart",
                      "The last and smallest push.", lift: true),
-                pull(from: -0.74, to: 0.86),
+                pull(from: -0.8, to: 0.9),
             ]
         case .stackedHearts:
             return [

@@ -22,12 +22,14 @@ struct PatternArtStageTests {
         .threeLayerTulip: 0xd6cb074bb4b23084,
         .stackedHearts: 0x735191a1d6bc85a2,
         // Redrawn from the author's reference photos (DECISIONS "Five patterns redrawn from
-        // the author's photos").
+        // the author's photos"); the author approved these two.
         .rippleHeart: 0x8e6305f0f8b54d6b,
         .simpleTulip: 0xa58c29af894cdd26,
-        .wingedHeart: 0x290a433c3a176eb0,
-        .rosetta: 0x095ee666741e846f,
-        .fiveLayerTulip: 0x8ecf98ac7ff36ba8,
+        // Redrawn again from new references (DECISIONS "Winged heart, rosetta and 5-layer
+        // tulip redrawn again").
+        .wingedHeart: 0xab62ac5fbe298dba,
+        .rosetta: 0xd018cb46a64757a5,
+        .fiveLayerTulip: 0xa5c72c4ee0b40a31,
     ]
 
     private static func fingerprint(_ bytes: [UInt8]) -> UInt64 {

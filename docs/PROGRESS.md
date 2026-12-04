@@ -1,5 +1,15 @@
 # Progress
 
+## Winged heart, rosetta and 5-layer tulip redrawn again (`feat/guided-pour`, 2026-12-04)
+
+The author approved ripple heart and simple tulip and sent back the other three. See DECISIONS "Winged heart, rosetta and 5-layer tulip redrawn again".
+
+- **References:** a new search everywhere. The new picks are in `.art-refs/` (ignored by git), with other candidates in `.art-refs/candidates/`; the table is in `docs/research/real-latte-art-reference.md`.
+- **Art:** the winged heart's wings now wrap the whole heart, two bands frame the whole rosetta, and the 5-layer tulip's layers are smooth round shapes with no split. Every stage was checked in a scratch renderer. Ripple heart, simple tulip and the other four are bit-identical.
+- **Verified in the Simulator (iPhone Duo):** each of the three poured as a tutorial ends on the new art: winged heart 82, rosetta 83, 5-layer tulip 99. Screens: `docs/screens/art-winged-heart.png`, `art-rosetta.png` (the result card covers the bottom of the cup), `art-five-layer-tulip.png`.
+- **Tests:** 554 pass, no warnings. Only the three final-stage fingerprints changed.
+- **For the author to judge:** the three against their new photos. Once all five are approved, delete `.art-refs/` and the picks table.
+
 ## Five patterns redrawn from the author's photos (`feat/guided-pour`, 2026-12-04)
 
 Ripple heart, simple tulip, winged heart, rosetta and 5-layer tulip now follow the author's reference photos, in the pour view. See DECISIONS "Five patterns redrawn from the author's photos".

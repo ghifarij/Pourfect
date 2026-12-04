@@ -234,65 +234,64 @@ nonisolated enum PatternArt {
         return max(fill(d, s), tail(p, from: -0.52, to: -0.82, s, width: 0.03))
     }
 
-    /// A small heart in the cup of seven thin nested wing bands: chevrons under the heart
-    /// that bend upward beside it, rise past its shoulders and curl out toward the rim.
-    /// Moves: the wiggle (a rippled blob), the heart pushed into its middle (the ripples
-    /// part into round-bottomed wing bands), the cut (the chevrons' points).
+    /// A solid heart wrapped all round by eight thin nested wing bands: heart-shaped rings
+    /// wide apart at the sides, converging into the cut's point below the heart and rising
+    /// past its lobes, where they curl in toward a narrow crema V above the notch (where the
+    /// stream entered to push the heart) and end in fine tips.
+    /// Moves: the wiggle (a rippled blob), the heart pushed into its middle (the ripples part
+    /// into round rings open at the top), the cut (the rings' points).
     private static func wingedHeart(_ p: P, _ s: Float, _ k: Int) -> Float {
         let isCut = k >= 3
         let lean = p.rotated(-0.02)
-        let q = isCut ? cut(lean, depth: 0.05, width: 0.05) : lean
-        let bandCount = 7
-        let pitch: Float = 0.078, line: Float = 0.026
+        let q = isCut ? cut(lean, depth: 0.08, width: 0.045) : lean
+        let bandCount = 8
         guard k >= 2 else {
             // The wiggled blob: round ripples around a solid middle.
+            let pitch: Float = 0.078, line: Float = 0.026
             let r = P(q.x, (q.y - 0.02) / 1.08).length
             let g = r - 0.24
-            let d = max(line / 2 - abs(g - (g / pitch).rounded() * pitch), g - (Float(bandCount) * pitch - line / 2))
+            let d = max(line / 2 - abs(g - (g / pitch).rounded() * pitch), g - (Float(bandCount - 1) * pitch - line / 2))
             return fill(min(d, r - 0.24 + line / 2), s)
         }
         let heart = isCut
-            ? roundHeart(P(q.x - 0.02, q.y), halfWidth: 0.225, lobe: 0.125, lobeY: 0.39, pointY: 0.05, bias: 0.04)
-            : ellipse(q, P(0.02, 0.27), 0.2, 0.22)
-        // The bands: offsets of a U around the heart, round at the bottom (the cut pulls each
-        // into a point) and upright at the sides, a little closer together there. Each band's
-        // arm ends higher than the one inside it, its tip curling out toward the rim.
-        let ax = abs(q.x)
-        func field(curl: Float) -> Float {
-            // Narrower toward the bottom, so the U's lean in like a tulip's.
-            let lower = max(0.36 - q.y, 0)
-            let wide = (ax - curl) * 1.21 * (1 + 0.06 * lower)
-            let round = (q.y < 0.36 ? P(wide, lower * 0.82).length : wide) - 0.28
-            guard isCut else { return round }
-            // Close to the heart the cut pulls the bands into chevrons that follow its point.
-            let chevron = smax((0.04 + ax * 0.8 - q.y) * 0.78, wide - 0.28, 0.16)
-            return mix(chevron, round, 0.75 * smoothstep(0.0, 0.5, round))
+            ? roundHeart(q, halfWidth: 0.26, lobe: 0.145, lobeY: 0.2, pointY: -0.17, bias: 0.04)
+            : ellipse(q, P(0, 0.12), 0.22, 0.24)
+        // The crema V above the notch: the bands stop at it, thinning into fine tips.
+        let notch: Float = isCut ? 0.26 : 0.3
+        let opening = abs(q.x) - (0.012 + 0.36 * max(q.y - notch, 0))
+        let above = smoothstep(notch - 0.05, notch + 0.05, q.y)
+        var bands: Float = .greatestFiniteMagnitude
+        var inner = heart
+        for i in 0..<bandCount {
+            // t = 0: the band hugging the heart; t = 1: the outer wing.
+            let t = Float(i) / Float(bandCount - 1)
+            let d: Float
+            if isCut {
+                d = roundHeart(q, halfWidth: mix(0.355, 0.74, t), lobe: mix(0.19, 0.36, t), lobeY: mix(0.23, 0.32, t),
+                               pointY: mix(-0.28, -0.66, t), bias: 0.03 * t)
+            } else {
+                d = ellipse(q, P(0, mix(0.1, 0.03, t)), mix(0.31, 0.77, t), mix(0.33, 0.72, t))
+            }
+            // Thin crema lines; the outer wings are a little thinner foam.
+            let band = layered(d, over: inner, line: 0.022 + 0.004 * t, round: 0.008)
+            bands = min(bands, band)
+            inner = min(inner, d)
         }
-        func bandIndex(_ g: Float) -> Float { min(max((g / pitch).rounded(.down), 0), Float(bandCount - 1)) }
-        func armEnd(_ index: Float) -> Float { 0.37 + 0.026 * index }
-        // Up high the arms lean in a little before their tips curl out.
-        let sway = -0.5 * pow(max(q.y - 0.3, 0), 2)
-        let first = bandIndex(field(curl: sway))
-        let g = field(curl: sway + 9 * pow(max(q.y - (armEnd(first) - 0.1), 0), 2))
-        let index = bandIndex(g)
-        let centre = (index + 0.5) * pitch
-        // Outer bands are thinner foam.
-        let half = (pitch - line) / 2 * (1 - 0.035 * index)
-        let end = armEnd(index)
-        let across = abs(g - centre)
-        let band = q.y < end - half ? across - half : P(across, q.y - (end - half)).length - half
-        let bands = max(band, max(line / 2 - g, g - Float(bandCount) * pitch))
-        let d = min(heart, layered(bands, over: heart, line: 0.028, round: 0.01))
+        // Near the V each band thins to a point, so the tips curl in finely.
+        let tipped = bands + 0.035 * above * (1 - smoothstep(0, 0.24, opening))
+        let wings = smax(tipped, -opening * above - (1 - above) * 1, 0.01)
+        let d = min(heart, wings)
         guard isCut else { return fill(d, s) }
-        return max(fill(d, s), tail(p, from: -0.62, to: -0.74, s))
+        return max(fill(d, s), tail(p, from: -0.67, to: -0.8, s))
     }
 
     /// A tall fern of fourteen thin leaf pairs on a hairline spine, from a fine point at the
-    /// far tip to the widest leaves low down, cradled by the bloom poured first: stripes up
-    /// both sides (a broad band and a thin one on the right, three thinner on the left) whose
-    /// ends curl in like waves, the right side reaching higher.
-    /// Moves: the bloom (a rippled blob), the wiggle back (the arcs pushed out, round waves
-    /// with no spine yet), the cut (the waves pulled into V leaves on the spine, the tail).
+    /// far tip to the widest leaves low down, framed by the bloom poured first: two bands that
+    /// wrap the whole fern, from under its base up both sides, curling in over the top
+    /// beside the tip in round ends.
+    /// Moves: the bloom (a rippled blob), the wiggle back (the bloom pushed out into the two
+    /// bands, round waves with no spine yet), the cut (the waves pulled into V leaves on the
+    /// spine, the tail).
     private static func rosetta(_ p: P, _ s: Float, _ k: Int) -> Float {
         let isCut = k >= 3
         let lean = p.rotated(-0.03)
@@ -314,7 +313,7 @@ nonisolated enum PatternArt {
             let pitch = mix(0.125, 0.078, t)
             defer { vertex += pitch }
             // A flame: widest low down, the lowest leaves a little shorter, a long taper.
-            let span = (0.44 * (1 - pow(t, 1.6)) + 0.035) * (0.82 + 0.18 * smoothstep(0, 0.22, t))
+            let span = (0.38 * (1 - pow(t, 1.6)) + 0.035) * (0.72 + 0.28 * smoothstep(0, 0.3, t))
             guard ax < span + 0.05 else { continue }
             // The cut pulls each round wave into a V on the spine; the leaves curve on toward
             // the tip.
@@ -333,30 +332,36 @@ nonisolated enum PatternArt {
         let tip = isCut ? ellipse(q, P(0, vertex + 0.02), 0.024, 0.075) : Float.greatestFiniteMagnitude
         let spine = isCut ? max(ax - 0.006, max(q.y - 0.7, first - 0.04 - q.y)) : Float.greatestFiniteMagnitude
         let fern = min(min(best, tip), spine)
-        // The bloom, pushed out into stripes up both sides that start from the lowest leaves,
-        // each side ending in a wave that curls in toward the fern.
-        let rel = P(q.x, q.y + 0.05)
-        let r = rel.length
-        let angle = atan2(rel.x, -rel.y)  // 0 = down, + toward the right, ±π = up
-        let right = angle > 0
-        let end: Float = right ? 2.35 : 1.95
-        let along = abs(angle)
+        // The bloom, pushed out by the wiggle into two bands that wrap the whole fern: from
+        // its base, where they meet under the lowest leaves, up both sides, hooking in over
+        // the top and curling down beside the tip like waves. Their outlines are nested hearts
+        // whose lobes share a centre, open at the top where the stream came in.
+        let frame = isCut ? q : lean
+        let rings: [(Float, Float, Float, Float)] = [  // (half width, lobe, lobe height, point)
+            (0.46, 0.16, 0.34, -0.72),
+            (0.58, 0.28, 0.34, -0.77),
+            (0.7, 0.4, 0.34, -0.82),
+        ]
         var arcs: Float = .greatestFiniteMagnitude
-        if along < end + 0.1 {
-            let curl = (right ? 0.34 : 0.34) * smoothstep(end - 0.8, end + 0.1, along)
-            let base = 0.58 + 0.08 * smoothstep(0.3, 1.4, along) - curl
-            let halves: [Float] = right ? [0.115, 0.026] : [0.05, 0.03, 0.024]
-            var radius = base
-            for (j, half) in halves.enumerated() {
-                // Outer stripes end a little before the inner ones, each in a round tip.
-                let stripeEnd = end - 0.12 * Float(j)
-                let taper = sqrt(max(0, 1 - pow(max(along - (stripeEnd - 0.4), 0) / 0.4, 2)))
-                    * smoothstep(0.3, 0.75, along)
-                if j > 0 { radius += halves[j - 1] + 0.032 + half }
-                arcs = min(arcs, max(abs(r - radius) - half * taper, along - stripeEnd))
-            }
+        var inside = roundHeart(frame, halfWidth: rings[0].0, lobe: rings[0].1, lobeY: rings[0].2, pointY: rings[0].3)
+        for (w, r, lobeY, pointY) in rings.dropFirst() {
+            let d = roundHeart(frame, halfWidth: w, lobe: r, lobeY: lobeY, pointY: pointY, bias: -0.02)
+            arcs = min(arcs, layered(d, over: inside, line: 0.034, round: 0.012))
+            inside = min(inside, d)
         }
-        let milk = min(fern, layered(arcs, over: min(best, tip), line: 0.032, round: 0.02))
+        // Over the top the bands are arcs around the lobes' shared centre; each ends just
+        // short of its highest point in a round cap, clear of the fern's upper leaves.
+        let side: Float = frame.x < 0 ? 1 : 1.02
+        let rel = P(abs(frame.x) / side - 0.3, frame.y - 0.34)
+        if rel.y > -0.15, atan2(-rel.x, rel.y) > -0.16 {
+            let end = P(-sin(Float(-0.16)), cos(Float(-0.16)))
+            var caps: Float = .greatestFiniteMagnitude
+            for (radius, half) in [(Float(0.237), Float(0.043)), (0.357, 0.043)] {
+                caps = min(caps, P(rel.x - radius * end.x, rel.y - radius * end.y).length - half)
+            }
+            arcs = caps * side
+        }
+        let milk = min(fern, arcs)
         guard isCut else { return fill(milk, s) }
         return max(fill(milk, s), tail(p, from: first - 0.04, to: -0.88, s))
     }
@@ -378,53 +383,49 @@ nonisolated enum PatternArt {
         return max(milk, tail(p, from: -0.44, to: -0.62, s))
     }
 
-    /// Five layers, evenly spaced: a small heart on top, a second heart, then three chevrons
-    /// widening toward the base. Each layer is a heart pushed out by the next one poured into
-    /// it, so it shows as two leaf-like arms cupping the layer above; the long cut splits
-    /// every layer down the middle (joined only at its point) and leaves a thin tail.
+    /// Five smooth layers: a small heart on top, a second heart tucked under its point, a
+    /// big full heart, then two U bands (the first layers poured, pushed out by the rest)
+    /// whose arms hug the big heart's shoulders and curl in at round tips. Thin, even crema
+    /// lines between them; the cut is a hairline that only pulls each layer's bottom into a
+    /// small V, and leaves a thin tail.
     /// Moves: the base and three more layers pushed in from behind, the top heart, the cut.
     /// Before the cut every layer is a round blob.
     private static func fiveLayerTulip(_ p: P, _ s: Float, _ k: Int) -> Float {
         let isCut = k >= 6
         let lean = p.rotated(-0.02)
-        let q = isCut ? cut(lean, depth: 0.05, width: 0.03) : lean
-        // (half width, lobe radius, lobe height, point, x), from the top heart to the base.
+        let q = isCut ? cut(lean, depth: 0.045, width: 0.022) : lean
+        // (half width, lobe radius, lobe height, point, where the arms end), from the top
+        // heart to the base. The U bands' arms end at round tips this far from the axis.
         let hearts: [(Float, Float, Float, Float, Float)] = [
-            (0.19, 0.105, 0.72, 0.47, -0.03),
-            (0.28, 0.145, 0.36, 0.06, -0.01),
-            (0.43, 0.23, 0.17, -0.21, 0),
-            (0.56, 0.29, 0.02, -0.48, 0),
-            (0.68, 0.34, -0.13, -0.75, 0),
+            (0.18, 0.1, 0.76, 0.53, 0),
+            (0.245, 0.13, 0.5, 0.24, 0),
+            (0.36, 0.18, 0.11, -0.3, 0),
+            (0.52, 0.2, 0.1, -0.48, 0.26),
+            (0.7, 0.26, 0.14, -0.68, 0.4),
         ]
         // Poured from the base inward: after k moves the last k layers are in, the newest
         // one still whole.
         let poured = hearts.suffix(min(k, 5))
         var result: Float = .greatestFiniteMagnitude
         var inner: Float = .greatestFiniteMagnitude
-        for (w, r, lobeY, pointY, x) in poured {
-            let h = P(q.x - x, q.y)
-            var d: Float
+        for (w, r, lobeY, pointY, armEnd) in poured {
+            let d: Float
             if isCut {
-                d = pointyHeart(h, halfWidth: w, lobe: r, lobeY: lobeY, pointY: pointY, bias: 0.03)
+                d = roundHeart(q, halfWidth: w, lobe: r, lobeY: lobeY, pointY: pointY, bias: 0.02)
             } else {
                 // The blob as poured: round, a little above the heart's middle.
                 let top = lobeY + r
-                d = ellipse(h, P(0, (top + pointY) / 2 + 0.03), w * 0.95, (top - pointY) / 2)
+                d = ellipse(q, P(0, (top + pointY) / 2 + 0.03), w * 0.95, (top - pointY) / 2)
             }
-            // The crema line between layers is thin on the axis and opens toward the arms' tips.
-            let line = 0.04 + 0.06 * smoothstep(0.12, 0.6, abs(q.x))
-            let visible = inner == .greatestFiniteMagnitude ? d : layered(d, over: inner, line: line, round: 0.03)
+            var visible = inner == .greatestFiniteMagnitude ? d : layered(d, over: inner, line: 0.038, round: 0.05)
+            if isCut && armEnd > 0 {
+                visible = smax(visible, armEnd - abs(q.x) - 0.6 * (1 - smoothstep(lobeY - 0.1, lobeY + 0.05, q.y)), 0.06)
+            }
             inner = min(inner, d)
-            guard isCut else { result = min(result, visible); continue }
-            // The cut parts the layer down the middle, narrowing to its point, where it stays
-            // joined.
-            let join = pointY + 0.09
-            let half = 0.004 + 0.009 * smoothstep(join, join + 0.12, q.y)
-            let slit = max(abs(q.x) - half, join - q.y)
-            result = min(result, smax(visible, -slit, 0.006))
+            result = min(result, visible)
         }
         guard isCut else { return fill(result, s) }
-        return max(fill(result, s), tail(p, from: -0.76, to: -0.87, s))
+        return max(fill(result, s), tail(p, from: -0.67, to: -0.9, s, width: 0.016))
     }
 
     /// Three hearts poured into each other: two heart-shaped bands, thick at the sides and

@@ -2,8 +2,9 @@
 //  PatternArtStageTests.swift
 //  PourfectTests
 //
-//  The art drawn in stages, one per move: the final stage is exactly the gallery art from
-//  before the guided pour, stage 0 is an empty cup, and every move changes the picture.
+//  The art drawn in stages, one per move: the final stage is exactly the gallery art (from
+//  before the guided pour, or from the 2026-12-04 redraw), stage 0 is an empty cup, and every
+//  move changes the picture.
 //
 
 import Testing
@@ -12,18 +13,21 @@ import Testing
 struct PatternArtStageTests {
     private let side = 64
 
-    /// FNV-1a over `PatternArt.mask(for:side: 64)` as drawn before stages existed (commit
-    /// c2929b1). If the art is changed on purpose, regenerate these from the new art.
-    private static let preGuidedFingerprints: [Pattern: UInt64] = [
+    /// FNV-1a over `PatternArt.mask(for:side: 64)`. If the art is changed on purpose,
+    /// regenerate these from the new art.
+    private static let fingerprints: [Pattern: UInt64] = [
+        // As drawn before stages existed (commit c2929b1).
         .monksHead: 0x134da98df9e31ed2,
         .heart: 0x22ae95cf6adfdb47,
-        .rippleHeart: 0x9fe9e00aeaa2a341,
-        .simpleTulip: 0xea1841380fb11291,
-        .wingedHeart: 0xcf410d053046f112,
-        .rosetta: 0xc34066e3aaa3e3f4,
         .threeLayerTulip: 0xd6cb074bb4b23084,
-        .fiveLayerTulip: 0x2e4d50750f53f325,
         .stackedHearts: 0x735191a1d6bc85a2,
+        // Redrawn from the author's reference photos (DECISIONS "Five patterns redrawn from
+        // the author's photos").
+        .rippleHeart: 0x8e6305f0f8b54d6b,
+        .simpleTulip: 0xa58c29af894cdd26,
+        .wingedHeart: 0x290a433c3a176eb0,
+        .rosetta: 0x095ee666741e846f,
+        .fiveLayerTulip: 0x8ecf98ac7ff36ba8,
     ]
 
     private static func fingerprint(_ bytes: [UInt8]) -> UInt64 {
@@ -33,9 +37,9 @@ struct PatternArtStageTests {
     }
 
     @Test(arguments: Pattern.allCases)
-    func theFinalStageIsTheArtFromBeforeStages(_ pattern: Pattern) {
+    func theFinalStageIsTheGalleryArt(_ pattern: Pattern) {
         let mask = PatternArt.mask(for: pattern, side: side, stage: PatternArt.finalStage)
-        #expect(Self.fingerprint(mask) == Self.preGuidedFingerprints[pattern])
+        #expect(Self.fingerprint(mask) == Self.fingerprints[pattern])
     }
 
     @Test(arguments: Pattern.allCases)

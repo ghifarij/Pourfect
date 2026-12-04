@@ -130,7 +130,7 @@ nonisolated struct PourChoreography: Sendable, Equatable {
                 wiggle(zigzag(from: SIMD2(0, -0.26), to: SIMD2(0, -0.38), swings: 9, width: 0.3, endWidth: 0.26),
                        title: "Wiggle in place", "Rock the stream gently side to side on the zigzag as the blob grows.",
                        lift: true, reveal: .radial(from: SIMD2(0, -0.22)), share: 1.4),
-                pull(from: -0.42, to: 0.74),
+                pull(from: -0.48, to: 0.84),
             ]
         case .simpleTulip:
             return [
@@ -138,25 +138,26 @@ nonisolated struct PourChoreography: Sendable, Equatable {
                      "Hold the stream on the circle and let the first blob grow forward.", lift: true),
                 push(at: 0, -0.46, for: 1.3, title: "Push the heart",
                      "Stop, then start again on the new circle, just behind, and push into the first blob.", lift: true),
-                pull(from: -0.5, to: 0.68),
+                pull(from: -0.52, to: 0.84),
             ]
         case .wingedHeart:
             return [
-                wiggle(zigzag(from: SIMD2(0, -0.24), to: SIMD2(0, 0.0), swings: 6, width: 0.36, endWidth: 0.28),
+                wiggle(zigzag(from: SIMD2(0, -0.24), to: SIMD2(0, 0.0), swings: 7, width: 0.36, endWidth: 0.28),
                        title: "Wiggle the wings", "Rock side to side along the zigzag, drifting forward.",
                        lift: true, reveal: .radial(from: SIMD2(0, -0.2)), share: 1.4),
                 push(at: 0, -0.38, for: 1.3, title: "Push the heart",
                      "Stop, then hold on the circle so the heart pushes the wings apart.", lift: true),
-                pull(from: -0.42, to: 0.78),
+                pull(from: -0.46, to: 0.76),
             ]
         case .rosetta:
             return [
-                wiggle(zigzag(from: SIMD2(0, 0.3), to: SIMD2(0, -0.54), swings: 11, width: 0.4, endWidth: 0.12),
-                       title: "Wiggle back", "Rock side to side along the zigzag while you move back toward you.",
-                       lift: true, reveal: .sweep(from: SIMD2(0, 0.62), to: SIMD2(0, -0.58)), share: 2),
-                push(at: 0, -0.63, for: 0.6, title: "Small heart",
-                     "Pause on the circle for a small heart at the end.", lift: false),
-                pull(from: -0.66, to: 0.8),
+                wiggle(zigzag(from: SIMD2(0, 0.08), to: SIMD2(0, 0.28), swings: 4, width: 0.34, endWidth: 0.34),
+                       title: "Bloom", "Rock side to side on the zigzag, drifting forward, so a wide ripple grows.",
+                       lift: true, reveal: .radial(from: SIMD2(0, 0.2)), share: 0.8),
+                wiggle(zigzag(from: SIMD2(0, 0.28), to: SIMD2(0, -0.66), swings: 13, width: 0.4, endWidth: 0.1),
+                       title: "Wiggle back", "Keep rocking along the zigzag while you move back toward you.",
+                       lift: false, reveal: .sweep(from: SIMD2(0, 0.75), to: SIMD2(0, -0.9)), share: 2),
+                pull(from: -0.78, to: 0.88),
             ]
         case .threeLayerTulip:
             return [
@@ -170,17 +171,17 @@ nonisolated struct PourChoreography: Sendable, Equatable {
             ]
         case .fiveLayerTulip:
             return [
-                push(at: 0, -0.05, for: 1.2, title: "Push the base",
+                push(at: 0, -0.06, for: 1.2, title: "Push the base",
                      "Hold the stream on the circle and let the first blob grow forward.", lift: true),
-                push(at: 0, -0.2, for: 1.0, title: "Push layer two",
+                push(at: 0, -0.22, for: 1.0, title: "Push layer two",
                      "Stop, then push again on the new circle.", lift: true),
-                push(at: 0, -0.37, for: 0.9, title: "Push layer three",
+                push(at: 0, -0.39, for: 0.9, title: "Push layer three",
                      "Keep each push short so the layers stay thin.", lift: true),
-                push(at: 0, -0.52, for: 0.8, title: "Push layer four",
+                push(at: 0, -0.55, for: 0.8, title: "Push layer four",
                      "Stop, then a short push just behind.", lift: true),
-                push(at: 0, -0.64, for: 0.6, title: "Push the heart",
+                push(at: 0, -0.69, for: 0.6, title: "Push the heart",
                      "The last and smallest push.", lift: true),
-                pull(from: -0.68, to: 0.76),
+                pull(from: -0.74, to: 0.86),
             ]
         case .stackedHearts:
             return [

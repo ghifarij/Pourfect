@@ -282,13 +282,13 @@ nonisolated enum PatternArt {
         return min(lobes, body)
     }
 
-    /// A tall fern of fourteen thin leaf pairs on a hairline spine, from a fine point at the
-    /// far tip to the widest leaves low down, framed by the bloom poured first: two bands that
-    /// wrap the whole fern, from under its base up both sides, curling in over the top
-    /// beside the tip in round ends.
+    /// A fern of nine pointed leaf pairs on a hairline spine, ending in a round bud at the far
+    /// tip, cupped by the bloom poured first: a thick outer band and a thin inner one that
+    /// meet in a point below the fern, rise up both sides and end beside its upper leaves in
+    /// horn tips that flick outward.
     /// Moves: the bloom (a rippled blob), the wiggle back (the bloom pushed out into the two
-    /// bands, round waves with no spine yet), the cut (the waves pulled into V leaves on the
-    /// spine, the tail).
+    /// round-bottomed bands, round waves with no spine yet), the cut (the waves pulled into
+    /// V leaves on the spine, the bands' point, the tail).
     private static func rosetta(_ p: P, _ s: Float, _ k: Int) -> Float {
         let isCut = k >= 3
         let lean = p.rotated(-0.03)
@@ -299,69 +299,68 @@ nonisolated enum PatternArt {
             return fill(min(ripples, r - 0.12), s)
         }
         let q = isCut ? cut(lean, depth: 0.025, width: 0.016) : lean
-        let leaves = 14
-        let first: Float = -0.66
         let ax = abs(q.x)
+        let leaves = 9
+        let first: Float = -0.53
         var best: Float = .greatestFiniteMagnitude
         var vertex = first
         for i in 0..<leaves {
             let t = Float(i) / Float(leaves - 1)
             // Leaves crowd closer toward the tip.
-            let pitch = mix(0.125, 0.078, t)
+            let pitch = mix(0.145, 0.11, t)
             defer { vertex += pitch }
             // A flame: widest low down, the lowest leaves a little shorter, a long taper.
-            let span = (0.38 * (1 - pow(t, 1.6)) + 0.035) * (0.72 + 0.28 * smoothstep(0, 0.3, t))
+            let span = (0.33 * (1 - pow(t, 1.5)) + 0.12) * (0.9 + 0.1 * smoothstep(0, 0.3, t))
             guard ax < span + 0.05 else { continue }
-            // The cut pulls each round wave into a V on the spine; the leaves curve on toward
-            // the tip.
-            let slope = mix(1.05, 1.5, t) * (isCut ? 1 : 0.2)
-            let curve: Float = isCut ? 0.8 : 1.8
+            // The cut pulls each round wave into a V on the spine; the leaves rise steeply low
+            // down, flatter near the tip, and curl up at their ends.
+            let slope = mix(0.95, 0.6, t) * (isCut ? 1 : 0.2)
+            let curve: Float = isCut ? 0.5 : 1.6
             let u = min(ax / span, 1)
             let centre = vertex + slope * ax + curve * ax * ax
             let grad = slope + 2 * curve * ax
             let norm = (1 + grad * grad).squareRoot()
-            // Full width out to a round end, a hairline of crema to the next leaf.
-            let thickness = (pitch - 0.015 * norm) * sqrt(max(1 - pow(max(u - 0.72, 0) / 0.28, 2), 0))
+            // Full near the spine, swelling a little, then narrowing to a point; a thin crema
+            // line to the next leaf.
+            let shape = pow(max(1 - u * u, 0), 0.45) * (0.85 + 0.4 * u * (1 - u))
+            let thickness = (pitch - 0.02 * norm) * shape
             let d = (abs(q.y - centre) - thickness * 0.5) / norm
             best = min(best, max(d, ax - span))
         }
-        // The fine point at the far tip, drawn out by the cut.
-        let tip = isCut ? ellipse(q, P(0, vertex + 0.02), 0.024, 0.075) : Float.greatestFiniteMagnitude
-        let spine = isCut ? max(ax - 0.006, max(q.y - 0.7, first - 0.04 - q.y)) : Float.greatestFiniteMagnitude
-        let fern = min(min(best, tip), spine)
-        // The bloom, pushed out by the wiggle into two bands that wrap the whole fern: from
-        // its base, where they meet under the lowest leaves, up both sides, hooking in over
-        // the top and curling down beside the tip like waves. Their outlines are nested hearts
-        // whose lobes share a centre, open at the top where the stream came in.
-        let frame = isCut ? q : lean
-        let rings: [(Float, Float, Float, Float)] = [  // (half width, lobe, lobe height, point)
-            (0.46, 0.16, 0.34, -0.72),
-            (0.58, 0.28, 0.34, -0.77),
-            (0.7, 0.4, 0.34, -0.82),
-        ]
-        var arcs: Float = .greatestFiniteMagnitude
-        var inside = roundHeart(frame, halfWidth: rings[0].0, lobe: rings[0].1, lobeY: rings[0].2, pointY: rings[0].3)
-        for (w, r, lobeY, pointY) in rings.dropFirst() {
-            let d = roundHeart(frame, halfWidth: w, lobe: r, lobeY: lobeY, pointY: pointY, bias: -0.02)
-            arcs = min(arcs, layered(d, over: inside, line: 0.034, round: 0.012))
-            inside = min(inside, d)
+        // The round bud at the far tip, and the spine the cut draws through every leaf.
+        let bud = ellipse(q, P(0, vertex + 0.04), 0.075, 0.1)
+        let spine = isCut ? max(ax - 0.006, max(q.y - vertex, first - 0.06 - q.y)) : Float.greatestFiniteMagnitude
+        let fern = min(min(best, bud), spine)
+        // The bloom, pushed out into two bands: round-bottomed before the cut, pulled into a
+        // point by it.
+        // Drawn 0.9 × the size the curves give, a little up the cup, clear of the wall.
+        let f = isCut ? cut(lean, depth: 0.1, width: 0.07) : lean
+        let scale: Float = 0.9
+        let b = P(abs(f.x) / scale, (f.y - 0.04) / scale)
+        let outer = rosettaOuterBand.distance(b) { s in
+            // Thinner where the halves meet, thickest up the sides, tapering to the horn tip.
+            mix(0.045, 0.085, smoothstep(0, 0.45, s)) * pow(max(1 - pow(max(s - 0.6, 0) / 0.4, 2), 0), 0.8)
         }
-        // Over the top the bands are arcs around the lobes' shared centre; each ends just
-        // short of its highest point in a round cap, clear of the fern's upper leaves.
-        let side: Float = frame.x < 0 ? 1 : 1.02
-        let rel = P(abs(frame.x) / side - 0.3, frame.y - 0.34)
-        if rel.y > -0.15, atan2(-rel.x, rel.y) > -0.16 {
-            let end = P(-sin(Float(-0.16)), cos(Float(-0.16)))
-            var caps: Float = .greatestFiniteMagnitude
-            for (radius, half) in [(Float(0.237), Float(0.043)), (0.357, 0.043)] {
-                caps = min(caps, P(rel.x - radius * end.x, rel.y - radius * end.y).length - half)
-            }
-            arcs = caps * side
+        let inner = rosettaInnerBand.distance(b) { s in
+            0.028 * pow(max(1 - pow(max(s - 0.55, 0) / 0.45, 2), 0), 0.8)
         }
-        let milk = min(fern, arcs)
+        let milk = min(fern, min(outer, inner) * scale)
         guard isCut else { return fill(milk, s) }
-        return max(fill(milk, s), tail(p, from: first - 0.04, to: -0.88, s))
+        return max(fill(milk, s), tail(p, from: -0.8, to: -0.87, s))
     }
+
+    /// The centreline of the rosetta's outer band, right half: from the axis under the fern,
+    /// round the side, up to the horn tip that flicks outward.
+    private static let rosettaOuterBand = Curve([
+        P(-0.3, -0.75), P(0, -0.8), P(0.3, -0.75), P(0.56, -0.58), P(0.71, -0.33), P(0.76, -0.04),
+        P(0.74, 0.24), P(0.71, 0.42), P(0.745, 0.54), P(0.775, 0.58),
+    ])
+
+    /// The thin inner band's centreline, inside the outer one, ending lower and curling in.
+    private static let rosettaInnerBand = Curve([
+        P(-0.27, -0.64), P(0, -0.685), P(0.27, -0.64), P(0.48, -0.5), P(0.595, -0.29), P(0.625, -0.04),
+        P(0.59, 0.2), P(0.535, 0.34), P(0.5, 0.42),
+    ])
 
     /// A heart cupped by two crescents, each wrapping the layer above it.
     /// Moves: the base, the middle layer, the heart, the cut.
@@ -541,6 +540,62 @@ nonisolated enum PatternArt {
     static func smoothstep(_ a: Float, _ b: Float, _ x: Float) -> Float {
         let t = min(max((x - a) / (b - a), 0), 1)
         return t * t * (3 - 2 * t)
+    }
+
+    /// A smooth open curve (Catmull-Rom through the points, the first point only setting the
+    /// start's direction), sampled into short segments, for bands of varying width.
+    struct Curve {
+        private let points: [P]
+        /// Arc length from the start to each point, as a fraction of the whole.
+        private let along: [Float]
+        private let low: P, high: P
+
+        init(_ controls: [P], samples: Int = 10) {
+            var points: [P] = []
+            let c = controls + [controls[controls.count - 1]]
+            for i in 1..<(c.count - 2) {
+                let (a, b, d, e) = (c[i - 1], c[i], c[i + 1], c[i + 2])
+                for j in 0..<samples {
+                    let t = Float(j) / Float(samples), t2 = t * t, t3 = t2 * t
+                    func f(_ a: Float, _ b: Float, _ d: Float, _ e: Float) -> Float {
+                        0.5 * (2 * b + (d - a) * t + (2 * a - 5 * b + 4 * d - e) * t2 + (3 * b - a - 3 * d + e) * t3)
+                    }
+                    points.append(P(f(a.x, b.x, d.x, e.x), f(a.y, b.y, d.y, e.y)))
+                }
+            }
+            points.append(c[c.count - 2])
+            var along: [Float] = [0]
+            for i in 1..<points.count {
+                along.append(along[i - 1] + P(points[i].x - points[i - 1].x, points[i].y - points[i - 1].y).length)
+            }
+            let total = along[along.count - 1]
+            self.points = points
+            self.along = along.map { $0 / total }
+            low = P(points.map(\.x).min()!, points.map(\.y).min()!)
+            high = P(points.map(\.x).max()!, points.map(\.y).max()!)
+        }
+
+        /// Signed distance to the band around the curve whose half width at `s` (0 at the
+        /// start, 1 at the end) is `halfWidth(s)`.
+        func distance(_ p: P, halfWidth: (Float) -> Float) -> Float {
+            let margin: Float = 0.2
+            if p.x < low.x - margin || p.x > high.x + margin || p.y < low.y - margin || p.y > high.y + margin {
+                return margin
+            }
+            var nearest: Float = .greatestFiniteMagnitude
+            var at: Float = 0
+            for i in 1..<points.count {
+                let a = points[i - 1], b = points[i]
+                let ab = P(b.x - a.x, b.y - a.y), ap = P(p.x - a.x, p.y - a.y)
+                let h = min(max((ap.x * ab.x + ap.y * ab.y) / (ab.x * ab.x + ab.y * ab.y), 0), 1)
+                let d = P(ap.x - ab.x * h, ap.y - ab.y * h).length
+                if d < nearest {
+                    nearest = d
+                    at = mix(along[i - 1], along[i], h)
+                }
+            }
+            return nearest - halfWidth(at)
+        }
     }
 
     /// A plain 2D point (scalar maths keeps unoptimised builds quick).

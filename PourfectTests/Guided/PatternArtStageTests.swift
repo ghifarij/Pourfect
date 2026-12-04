@@ -27,8 +27,10 @@ struct PatternArtStageTests {
         .simpleTulip: 0xa58c29af894cdd26,
         // Redrawn again from new references (DECISIONS "Winged heart, rosetta and 5-layer
         // tulip redrawn again").
-        .rosetta: 0xd018cb46a64757a5,
         .fiveLayerTulip: 0xa5c72c4ee0b40a31,
+        // A fern of pointed leaves in a pointed U frame with outward horn tips (DECISIONS
+        // "Rosetta in a tulip-cup frame").
+        .rosetta: 0x7a8232fb717143ea,
         // Redrawn as one big heart, every wing ending on the heart (DECISIONS "Winged heart
         // is one big heart").
         .wingedHeart: 0x53b602d90c43e74c,

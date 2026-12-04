@@ -419,3 +419,11 @@ Each step gets its own branch and PR. Brand work (palette, icon) can run in para
 - **Choreography unchanged:** the heart still sits where the push lands (−0.24 in the pour view), and the cut −0.42 → 0.78 still runs from just behind the heart to the end of the tail.
 - **Why:** this is the winged heart's whole idea: one heart made of wings, with the solid heart inside.
 
+
+## 2026-12-04 — Rosetta in a tulip-cup frame
+
+- **What:** after the winged heart, the author sent the rosetta back with two new references in `.art-refs/rosetta/` (not in git): a real pour and a vector drawing. Both show the fern held in a U-shaped cup that comes to a point below it, with horn tips that flick outward beside the upper leaves.
+  - **Fern:** nine fuller, pointed leaf pairs (was fourteen thin stripes) on a hairline spine. They are widest low down and rise steeply there, flatter toward the tip, and end in a round bud. No small heart on top: the real pour has none, and adding one would need a push move in the choreography.
+  - **Frame:** a thick outer band and a thin inner band, with a crema line between them. Both meet under the fern, run up both sides and end beside its upper leaves: the outer band in horn tips that flick outward, the inner one curling in a little lower. Before the cut the bands are round at the bottom. The cut pulls them into one point with the fern's base, plus a short tail. (Was two bands that curled inward over the top in round caps beside the tip.) The bands are drawn along smooth curves (`PatternArt.Curve`), so each band's width can change along its length.
+- **Choreography unchanged:** bloom, wiggle back, cut −0.78 → 0.88. The bud and the frame's point sit inside the cut's ends.
+- **Why:** the references show the frame as an open cup around the fern, not a cage closed over it.

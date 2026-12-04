@@ -1,5 +1,13 @@
 # Progress
 
+## Rosetta in a tulip-cup frame (`feat/guided-pour`, 2026-12-04)
+
+The author sent the rosetta back with new references (`.art-refs/rosetta/`). See DECISIONS "Rosetta in a tulip-cup frame".
+
+- **Art:** nine pointed leaf pairs ending in a round bud, held in a thick outer band and a thin inner band. The bands meet in a point under the fern and end in outward-flicking horn tips beside its upper leaves. A new `PatternArt.Curve` draws a band along a smooth curve, with a width that changes along it. All three stages were checked in a scratch renderer; the other eight patterns are bit-identical.
+- **Verified:** all 554 unit tests pass (new rosetta fingerprint). In the Simulator (iPhone Duo) the rosetta tutorial (`-startPour rosetta`) poured end to end, scored 83 and ended on the new art (`docs/screens/art-rosetta.png`; the result card covers the bottom of the cup). With `-seedPractice YES`, the started Rosetta tile in the gallery shows the new shadow.
+- **For the author to judge:** the frame's horn tips (they stay inside the cup's dark ring, so they flick out less than in the photo), and whether to add the small heart on top that the vector drawing has. That would need a push move.
+
 ## Winged heart is one big heart (`feat/guided-pour`, 2026-12-04)
 
 The author judged the winged heart by its gallery shadow and asked for one heart made of wings. See DECISIONS "Winged heart is one big heart".

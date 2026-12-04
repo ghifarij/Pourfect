@@ -410,3 +410,12 @@ Each step gets its own branch and PR. Brand work (palette, icon) can run in para
   - **5-layer tulip:** all five layers are smooth round hearts: a small heart, a second heart, a big full heart, then two U bands whose arms end in round tips curling in over the big heart's shoulders. Even crema lines with soft joins; the cut is a hairline that only makes a small V at each layer's bottom. (Was pointed chevrons with kinks and a split down the middle.)
 - **Choreography (moves unchanged):** winged heart push at −0.24 (was −0.38), cut −0.42 → 0.78; 5-layer tulip pushes at −0.08, −0.13, −0.2, −0.5, −0.72, where each new blob sits, cut −0.8 → 0.9. The rosetta's moves stay.
 - **Why:** the author judges the art against real pours; these follow the new references and the three notes.
+
+## 2026-12-04 — Winged heart is one big heart
+
+- **What:** the author rejected the winged heart from "Winged heart, rosetta and 5-layer tulip redrawn again", judging it by the gallery's locked shadow: "the heart is at the center and the end of the wings are covering the heart so the whole art latte is a heart covered by wings … don't make the wing go outside the heart or the edge not touching the heart". New references are in `.art-refs/wingedheart/` (not in git).
+  - **Winged heart:** a solid heart (lobes level with the wing tops) held in seven thin nested wing bands. Every band starts at the shared point below, sweeps up and out round the side, curls back in over its own lobe and **ends against the heart's side**: inner bands low on it, outer bands at its shoulder. The outermost band's outline is one big heart, with the solid heart sitting in its notch. No band runs past the heart or ends in open crema. (Was eight bands closed round the heart, rising past its lobes into a crema V above the notch, with the point far below.)
+  - **Before the cut:** the pushed-heart stage draws the same bands with round bottoms (`wingBlob`), already ending on the round heart blob. The wiggle stage is unchanged.
+- **Choreography unchanged:** the heart still sits where the push lands (−0.24 in the pour view), and the cut −0.42 → 0.78 still runs from just behind the heart to the end of the tail.
+- **Why:** this is the winged heart's whole idea: one heart made of wings, with the solid heart inside.
+

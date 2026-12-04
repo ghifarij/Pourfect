@@ -27,9 +27,11 @@ struct PatternArtStageTests {
         .simpleTulip: 0xa58c29af894cdd26,
         // Redrawn again from new references (DECISIONS "Winged heart, rosetta and 5-layer
         // tulip redrawn again").
-        .wingedHeart: 0xab62ac5fbe298dba,
         .rosetta: 0xd018cb46a64757a5,
         .fiveLayerTulip: 0xa5c72c4ee0b40a31,
+        // Redrawn as one big heart, every wing ending on the heart (DECISIONS "Winged heart
+        // is one big heart").
+        .wingedHeart: 0x53b602d90c43e74c,
     ]
 
     private static func fingerprint(_ bytes: [UInt8]) -> UInt64 {

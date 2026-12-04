@@ -234,17 +234,17 @@ nonisolated enum PatternArt {
         return max(fill(d, s), tail(p, from: -0.52, to: -0.82, s, width: 0.03))
     }
 
-    /// A solid heart wrapped all round by eight thin nested wing bands: heart-shaped rings
-    /// wide apart at the sides, converging into the cut's point below the heart and rising
-    /// past its lobes, where they curl in toward a narrow crema V above the notch (where the
-    /// stream entered to push the heart) and end in fine tips.
+    /// A solid heart held in seven thin nested wing bands, the whole art one big heart: each
+    /// band starts at the shared point below, sweeps up and out round the side, then curls
+    /// back in over its own lobe and ends against the heart's side, inner bands low on it,
+    /// outer bands up at its shoulder. The heart's top sits in the big heart's notch.
     /// Moves: the wiggle (a rippled blob), the heart pushed into its middle (the ripples part
-    /// into round rings open at the top), the cut (the rings' points).
+    /// into round bands that end on the heart), the cut (the bands' shared point).
     private static func wingedHeart(_ p: P, _ s: Float, _ k: Int) -> Float {
         let isCut = k >= 3
         let lean = p.rotated(-0.02)
-        let q = isCut ? cut(lean, depth: 0.08, width: 0.045) : lean
-        let bandCount = 8
+        let q = isCut ? cut(lean, depth: 0.08, width: 0.04) : lean
+        let bandCount = 7
         guard k >= 2 else {
             // The wiggled blob: round ripples around a solid middle.
             let pitch: Float = 0.078, line: Float = 0.026
@@ -254,35 +254,32 @@ nonisolated enum PatternArt {
             return fill(min(d, r - 0.24 + line / 2), s)
         }
         let heart = isCut
-            ? roundHeart(q, halfWidth: 0.26, lobe: 0.145, lobeY: 0.2, pointY: -0.17, bias: 0.04)
-            : ellipse(q, P(0, 0.12), 0.22, 0.24)
-        // The crema V above the notch: the bands stop at it, thinning into fine tips.
-        let notch: Float = isCut ? 0.26 : 0.3
-        let opening = abs(q.x) - (0.012 + 0.36 * max(q.y - notch, 0))
-        let above = smoothstep(notch - 0.05, notch + 0.05, q.y)
+            ? roundHeart(q, halfWidth: 0.25, lobe: 0.14, lobeY: 0.24, pointY: -0.1, bias: 0.04)
+            : ellipse(q, P(0, 0.2), 0.22, 0.19)
         var bands: Float = .greatestFiniteMagnitude
         var inner = heart
         for i in 0..<bandCount {
-            // t = 0: the band hugging the heart; t = 1: the outer wing.
+            // t = 0: the band hugging the heart's lower sides; t = 1: the outer wing, whose
+            // lobes are the big heart's.
             let t = Float(i) / Float(bandCount - 1)
-            let d: Float
-            if isCut {
-                d = roundHeart(q, halfWidth: mix(0.355, 0.74, t), lobe: mix(0.19, 0.36, t), lobeY: mix(0.23, 0.32, t),
-                               pointY: mix(-0.28, -0.66, t), bias: 0.03 * t)
-            } else {
-                d = ellipse(q, P(0, mix(0.1, 0.03, t)), mix(0.31, 0.77, t), mix(0.33, 0.72, t))
-            }
+            let w = mix(0.32, 0.64, t), r = mix(0.11, 0.26, t), lobeY = mix(0.07, 0.15, t)
+            let d = isCut
+                ? roundHeart(q, halfWidth: w, lobe: r, lobeY: lobeY, pointY: mix(-0.2, -0.62, t), bias: 0.03 * t)
+                : wingBlob(q, halfWidth: w, lobe: r, lobeY: lobeY, bottom: mix(-0.14, -0.56, t))
             // Thin crema lines; the outer wings are a little thinner foam.
-            let band = layered(d, over: inner, line: 0.022 + 0.004 * t, round: 0.008)
-            bands = min(bands, band)
+            bands = min(bands, layered(d, over: inner, line: 0.022 + 0.004 * t, round: 0.008))
             inner = min(inner, d)
         }
-        // Near the V each band thins to a point, so the tips curl in finely.
-        let tipped = bands + 0.035 * above * (1 - smoothstep(0, 0.24, opening))
-        let wings = smax(tipped, -opening * above - (1 - above) * 1, 0.01)
-        let d = min(heart, wings)
+        let d = min(heart, bands)
         guard isCut else { return fill(d, s) }
-        return max(fill(d, s), tail(p, from: -0.67, to: -0.8, s))
+        return max(fill(d, s), tail(p, from: -0.63, to: -0.8, s))
+    }
+
+    /// A winged heart's band before the cut: two round lobes on a round-bottomed body.
+    private static func wingBlob(_ p: P, halfWidth w: Float, lobe r: Float, lobeY: Float, bottom: Float) -> Float {
+        let lobes = P(abs(p.x) - (w - r), p.y - lobeY).length - r
+        let body = max(ellipse(p, P(0, lobeY), w, lobeY - bottom), p.y - lobeY)
+        return min(lobes, body)
     }
 
     /// A tall fern of fourteen thin leaf pairs on a hairline spine, from a fine point at the

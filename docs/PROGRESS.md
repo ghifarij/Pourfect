@@ -1,5 +1,13 @@
 # Progress
 
+## Winged heart is one big heart (`feat/guided-pour`, 2026-12-04)
+
+The author judged the winged heart by its gallery shadow and asked for one heart made of wings. See DECISIONS "Winged heart is one big heart".
+
+- **Art:** seven wing bands share the point below the heart, sweep round its sides and end against it, inner bands low and outer bands at the shoulder. The outermost band outlines one big heart, with the solid heart in its notch. All three stages were checked in a scratch renderer; the other eight patterns are bit-identical.
+- **Verified:** the build passes and all 554 unit tests pass (new winged-heart fingerprint). In the Simulator (iPhone Duo, `-seedPractice YES`) the gallery's locked tile shows the new shadow. Not re-poured as a tutorial yet: `docs/screens/art-winged-heart.png` still shows the previous art.
+- **For the author to judge:** the shadow in the gallery, and whether the heart should be bigger relative to the wings.
+
 ## Winged heart, rosetta and 5-layer tulip redrawn again (`feat/guided-pour`, 2026-12-04)
 
 The author approved ripple heart and simple tulip and sent back the other three. See DECISIONS "Winged heart, rosetta and 5-layer tulip redrawn again".

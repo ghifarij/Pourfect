@@ -1,5 +1,13 @@
 # Progress
 
+## Rosetta traced from the vector reference (`feat/guided-pour`, 2026-12-04)
+
+The author asked for the rosetta to look exactly like the vector screenshot in `.art-refs/rosetta/`. See DECISIONS "Rosetta traced from the vector reference".
+
+- **Art:** the milk shapes are traced from the screenshot, mirrored so both halves match, and stored as outlines (`PatternArt.Outline`, which replaces `Curve`): a small heart, five leaf chevrons, a thick outer band and a thin inner band, both ending in a point below the fern. Overlaid on the reference, the final stage covers 97% of the same pixels; the rest is edge anti-aliasing. No tail. Before the cut, the same picture has its V's pushed up into round waves and a round dot where the heart goes.
+- **Verified:** all 554 unit tests pass (new rosetta fingerprint; the other eight patterns are unchanged). In the Simulator (iPhone Duo), the rosetta tutorial poured end to end, scored 83 and ended on the new art (`docs/screens/art-rosetta.png`; the result card covers the heart at the bottom of the cup).
+- **For the author to judge:** the reference's lighter-brown shading (halos around the bands, a faint line inside them) is left out, since the art only draws milk on crema.
+
 ## Rosetta in a tulip-cup frame (`feat/guided-pour`, 2026-12-04)
 
 The author sent the rosetta back with new references (`.art-refs/rosetta/`). See DECISIONS "Rosetta in a tulip-cup frame".

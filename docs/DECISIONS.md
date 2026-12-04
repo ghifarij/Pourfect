@@ -427,3 +427,13 @@ Each step gets its own branch and PR. Brand work (palette, icon) can run in para
   - **Frame:** a thick outer band and a thin inner band, with a crema line between them. Both meet under the fern, run up both sides and end beside its upper leaves: the outer band in horn tips that flick outward, the inner one curling in a little lower. Before the cut the bands are round at the bottom. The cut pulls them into one point with the fern's base, plus a short tail. (Was two bands that curled inward over the top in round caps beside the tip.) The bands are drawn along smooth curves (`PatternArt.Curve`), so each band's width can change along its length.
 - **Choreography unchanged:** bloom, wiggle back, cut −0.78 → 0.88. The bud and the frame's point sit inside the cut's ends.
 - **Why:** the references show the frame as an open cup around the fern, not a cage closed over it.
+
+## 2026-12-04 — Rosetta traced from the vector reference
+
+- **What:** the author asked for the rosetta to match the vector screenshot in `.art-refs/rosetta/` exactly. Its milk shapes are now traced from that image and stored as outlines in `PatternArt` (`Outline`: a closed polygon with a signed distance). The tracer mirrors the image so both halves match, so the art is symmetric.
+  - **Shapes:** a small heart on top; five leaf chevrons (pointed leaves rising out from a V on the axis, widest at the bottom); a thick outer band that hugs the rim and ends in a pointed tip beside the heart; a thin inner band that ends beside the second leaf pair. Both bands come to a point on the axis below the fern.
+  - **Supersedes** "Rosetta in a tulip-cup frame": nine leaf pairs and a round bud, horn tips flicking outward, the short tail. The reference has a heart and no tail, so the heart is in and the tail is out.
+  - **Stages:** the bloom is unchanged. Before the cut, the same picture has every V pushed up into a round wave, plus a round dot where the heart goes (where the wiggle back ends). The cut makes the V's, the band points and the heart.
+  - **Left out:** the reference's lighter-brown shading. The art only draws milk on crema.
+- **Choreography unchanged:** bloom, wiggle back, cut −0.78 → 0.88. The heart and the frame's point sit inside the cut's ends.
+- **Why:** "make exact like that". Tracing matches the picture more closely than hand-tuned curves.

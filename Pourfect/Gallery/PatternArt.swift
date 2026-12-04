@@ -8,7 +8,7 @@
 //  side against reference photos (scripts/render_pattern_art.swift renders the comparison).
 //
 //  The art shows the inside of a pour, not just an outline: thin crema lines between nested
-//  layers, ripple rings, rosetta leaves on a hairline spine, and the cut-through that pulls
+//  layers, ripple rings, rosetta leaf chevrons, and the cut-through that pulls
 //  every layer into a small V.
 //
 //  Each pattern is authored as the reference photos show it (heart lobes up, cut-through
@@ -282,84 +282,128 @@ nonisolated enum PatternArt {
         return min(lobes, body)
     }
 
-    /// A fern of nine pointed leaf pairs on a hairline spine, ending in a round bud at the far
-    /// tip, cupped by the bloom poured first: a thick outer band and a thin inner one that
-    /// meet in a point below the fern, rise up both sides and end beside its upper leaves in
-    /// horn tips that flick outward.
-    /// Moves: the bloom (a rippled blob), the wiggle back (the bloom pushed out into the two
-    /// round-bottomed bands, round waves with no spine yet), the cut (the waves pulled into
-    /// V leaves on the spine, the bands' point, the tail).
+    /// A fern of five leaf pairs under a small heart, held in a tulip cup of two bands, traced
+    /// from the author's vector reference (`.art-refs/rosetta/`, mirrored so both halves match).
+    /// Each leaf pair is one chevron: round, pointed leaves rising out from a V on the axis,
+    /// widest low down. The outer band is thick, hugs the rim and ends in a pointed tip beside
+    /// the heart; the thin inner band ends lower, beside the second leaf pair. Both come to a
+    /// point on the axis below the fern. No tail: the reference has none.
+    /// Moves: the bloom (a rippled blob), the wiggle back (the same picture with every V pushed
+    /// up into a round wave, and a round dot where the heart will be), the cut (the V's, the
+    /// bands' points and the heart).
     private static func rosetta(_ p: P, _ s: Float, _ k: Int) -> Float {
-        let isCut = k >= 3
-        let lean = p.rotated(-0.03)
         guard k >= 2 else {
             // The bloom: three ripples around a solid middle, ahead of the spout.
+            let lean = p.rotated(-0.03)
             let r = P(lean.x, (lean.y + 0.3) / 1.1).length
             let ripples = max(0.015 - abs(r - (r / 0.08).rounded() * 0.08), r - 0.37)
             return fill(min(ripples, r - 0.12), s)
         }
-        let q = isCut ? cut(lean, depth: 0.025, width: 0.016) : lean
-        let ax = abs(q.x)
-        let leaves = 9
-        let first: Float = -0.53
-        var best: Float = .greatestFiniteMagnitude
-        var vertex = first
-        for i in 0..<leaves {
-            let t = Float(i) / Float(leaves - 1)
-            // Leaves crowd closer toward the tip.
-            let pitch = mix(0.145, 0.11, t)
-            defer { vertex += pitch }
-            // A flame: widest low down, the lowest leaves a little shorter, a long taper.
-            let span = (0.33 * (1 - pow(t, 1.5)) + 0.12) * (0.9 + 0.1 * smoothstep(0, 0.3, t))
-            guard ax < span + 0.05 else { continue }
-            // The cut pulls each round wave into a V on the spine; the leaves rise steeply low
-            // down, flatter near the tip, and curl up at their ends.
-            let slope = mix(0.95, 0.6, t) * (isCut ? 1 : 0.2)
-            let curve: Float = isCut ? 0.5 : 1.6
-            let u = min(ax / span, 1)
-            let centre = vertex + slope * ax + curve * ax * ax
-            let grad = slope + 2 * curve * ax
-            let norm = (1 + grad * grad).squareRoot()
-            // Full near the spine, swelling a little, then narrowing to a point; a thin crema
-            // line to the next leaf.
-            let shape = pow(max(1 - u * u, 0), 0.45) * (0.85 + 0.4 * u * (1 - u))
-            let thickness = (pitch - 0.02 * norm) * shape
-            let d = (abs(q.y - centre) - thickness * 0.5) / norm
-            best = min(best, max(d, ax - span))
+        let isCut = k >= 3
+        // Before the cut nothing is pulled down along the axis yet: sample the cut picture
+        // lower there, which rounds every V into a wave.
+        let q = isCut ? p : P(p.x, p.y - 0.09 * exp(-abs(p.x) / 0.12))
+        var d = Float.greatestFiniteMagnitude
+        for outline in rosettaOutlines {
+            d = min(d, outline.distance(q))
         }
-        // The round bud at the far tip, and the spine the cut draws through every leaf.
-        let bud = ellipse(q, P(0, vertex + 0.04), 0.075, 0.1)
-        let spine = isCut ? max(ax - 0.006, max(q.y - vertex, first - 0.06 - q.y)) : Float.greatestFiniteMagnitude
-        let fern = min(min(best, bud), spine)
-        // The bloom, pushed out into two bands: round-bottomed before the cut, pulled into a
-        // point by it.
-        // Drawn 0.9 × the size the curves give, a little up the cup, clear of the wall.
-        let f = isCut ? cut(lean, depth: 0.1, width: 0.07) : lean
-        let scale: Float = 0.9
-        let b = P(abs(f.x) / scale, (f.y - 0.04) / scale)
-        let outer = rosettaOuterBand.distance(b) { s in
-            // Thinner where the halves meet, thickest up the sides, tapering to the horn tip.
-            mix(0.045, 0.085, smoothstep(0, 0.45, s)) * pow(max(1 - pow(max(s - 0.6, 0) / 0.4, 2), 0), 0.8)
-        }
-        let inner = rosettaInnerBand.distance(b) { s in
-            0.028 * pow(max(1 - pow(max(s - 0.55, 0) / 0.45, 2), 0), 0.8)
-        }
-        let milk = min(fern, min(outer, inner) * scale)
-        guard isCut else { return fill(milk, s) }
-        return max(fill(milk, s), tail(p, from: -0.8, to: -0.87, s))
+        let heart = isCut ? rosettaHeart.distance(p) : ellipse(p, P(0, 0.6), 0.11, 0.1)
+        return fill(min(d, heart), s)
     }
 
-    /// The centreline of the rosetta's outer band, right half: from the axis under the fern,
-    /// round the side, up to the horn tip that flicks outward.
-    private static let rosettaOuterBand = Curve([
-        P(-0.3, -0.75), P(0, -0.8), P(0.3, -0.75), P(0.56, -0.58), P(0.71, -0.33), P(0.76, -0.04),
-        P(0.74, 0.24), P(0.71, 0.42), P(0.745, 0.54), P(0.775, 0.58),
-    ])
+    /// The rosetta's shapes in the photo frame (+y toward the heart), cup radii.
+    private static let rosettaOutlines = [
+        // The outer band.
+        Outline([
+            -0.538, 0.499, -0.554, 0.493, -0.578, 0.479, -0.607, 0.457, -0.630, 0.433, -0.668, 0.384,
+            -0.702, 0.325, -0.741, 0.235, -0.762, 0.166, -0.775, 0.107, -0.788, -0.000, -0.788, -0.076,
+            -0.780, -0.150, -0.762, -0.239, -0.741, -0.303, -0.715, -0.363, -0.680, -0.423, -0.629, -0.492,
+            -0.592, -0.528, -0.544, -0.566, -0.490, -0.601, -0.404, -0.648, -0.330, -0.682, -0.233, -0.722,
+            -0.138, -0.756, -0.014, -0.794, 0.002, -0.796, 0.099, -0.768, 0.198, -0.735, 0.330, -0.682,
+            0.404, -0.648, 0.490, -0.601, 0.544, -0.566, 0.592, -0.528, 0.629, -0.492, 0.667, -0.444,
+            0.701, -0.388, 0.728, -0.334, 0.754, -0.265, 0.775, -0.183, 0.781, -0.142, 0.788, -0.073,
+            0.788, -0.004, 0.782, 0.060, 0.768, 0.142, 0.749, 0.212, 0.728, 0.269, 0.702, 0.325,
+            0.668, 0.384, 0.633, 0.431, 0.595, 0.467, 0.554, 0.493, 0.538, 0.499, 0.534, 0.498,
+            0.535, 0.496, 0.590, 0.393, 0.624, 0.310, 0.643, 0.244, 0.652, 0.197, 0.656, 0.159,
+            0.659, 0.099, 0.656, 0.034, 0.643, -0.043, 0.623, -0.108, 0.596, -0.175, 0.568, -0.228,
+            0.531, -0.286, 0.484, -0.347, 0.433, -0.403, 0.382, -0.451, 0.318, -0.502, 0.266, -0.536,
+            0.158, -0.600, 0.119, -0.626, 0.091, -0.649, 0.065, -0.674, 0.038, -0.708, 0.019, -0.744,
+            0.004, -0.785, -0.001, -0.788, -0.019, -0.744, -0.038, -0.708, -0.065, -0.674, -0.091, -0.649,
+            -0.119, -0.626, -0.158, -0.600, -0.266, -0.536, -0.325, -0.497, -0.382, -0.451, -0.444, -0.392,
+            -0.496, -0.333, -0.543, -0.268, -0.581, -0.204, -0.609, -0.145, -0.637, -0.065, -0.652, 0.004,
+            -0.659, 0.087, -0.656, 0.167, -0.643, 0.244, -0.617, 0.330, -0.582, 0.410, -0.535, 0.496,
+            -0.534, 0.498
+        ]),
+        // The inner band.
+        Outline([
+            -0.521, 0.275, -0.535, 0.239, -0.548, 0.192, -0.561, 0.124, -0.565, 0.060, -0.564, 0.007,
+            -0.555, -0.065, -0.541, -0.120, -0.522, -0.174, -0.488, -0.240, -0.461, -0.281, -0.416, -0.338,
+            -0.367, -0.389, -0.317, -0.433, -0.254, -0.481, -0.181, -0.528, -0.099, -0.575, -0.009, -0.622,
+            0.009, -0.622, 0.162, -0.540, 0.254, -0.481, 0.331, -0.421, 0.389, -0.367, 0.439, -0.311,
+            0.488, -0.240, 0.522, -0.174, 0.541, -0.120, 0.555, -0.065, 0.562, -0.026, 0.566, 0.043,
+            0.562, 0.116, 0.556, 0.156, 0.535, 0.239, 0.521, 0.275, 0.518, 0.266, 0.502, 0.124,
+            0.482, 0.029, 0.469, -0.014, 0.444, -0.079, 0.397, -0.170, 0.350, -0.239, 0.290, -0.307,
+            0.250, -0.344, 0.138, -0.434, 0.098, -0.471, 0.066, -0.504, 0.031, -0.550, 0.019, -0.572,
+            0.003, -0.613, -0.001, -0.616, -0.020, -0.570, -0.054, -0.518, -0.098, -0.471, -0.138, -0.434,
+            -0.252, -0.342, -0.301, -0.296, -0.363, -0.221, -0.410, -0.148, -0.436, -0.097, -0.457, -0.049,
+            -0.482, 0.029, -0.502, 0.124, -0.518, 0.266
+        ]),
+        // Leaf pairs, from the widest at the bottom to the smallest under the heart.
+        Outline([
+            -0.340, -0.082, -0.343, -0.094, -0.342, -0.120, -0.333, -0.153, -0.315, -0.194, -0.282, -0.243,
+            -0.227, -0.300, -0.099, -0.404, -0.001, -0.503, 0.006, -0.500, 0.058, -0.444, 0.104, -0.400,
+            0.224, -0.302, 0.272, -0.255, 0.295, -0.226, 0.321, -0.183, 0.334, -0.150, 0.342, -0.123,
+            0.343, -0.107, 0.342, -0.083, 0.339, -0.082, 0.334, -0.085, 0.294, -0.139, 0.254, -0.176,
+            0.205, -0.210, 0.124, -0.253, 0.075, -0.290, 0.053, -0.315, 0.032, -0.349, 0.019, -0.384,
+            0.004, -0.438, -0.001, -0.442, -0.032, -0.349, -0.044, -0.327, -0.067, -0.298, -0.091, -0.276,
+            -0.121, -0.254, -0.205, -0.210, -0.254, -0.176, -0.292, -0.141, -0.329, -0.089
+        ]),
+        Outline([
+            -0.311, 0.095, -0.316, 0.090, -0.317, 0.073, -0.315, 0.054, -0.307, 0.023, -0.282, -0.029,
+            -0.247, -0.080, -0.223, -0.107, -0.185, -0.142, -0.059, -0.239, -0.044, -0.254, -0.007, -0.311,
+            -0.002, -0.315, 0.007, -0.311, 0.039, -0.262, 0.061, -0.237, 0.185, -0.142, 0.223, -0.107,
+            0.245, -0.082, 0.269, -0.050, 0.294, -0.007, 0.308, 0.026, 0.317, 0.073, 0.315, 0.093,
+            0.309, 0.094, 0.264, 0.045, 0.245, 0.030, 0.186, -0.010, 0.106, -0.059, 0.077, -0.082,
+            0.056, -0.107, 0.037, -0.140, 0.019, -0.186, 0.004, -0.244, -0.001, -0.249, -0.029, -0.158,
+            -0.044, -0.126, -0.067, -0.093, -0.103, -0.060, -0.186, -0.010, -0.245, 0.030, -0.270, 0.052,
+            -0.300, 0.086
+        ]),
+        Outline([
+            -0.272, 0.275, -0.275, 0.270, -0.276, 0.253, -0.268, 0.208, -0.248, 0.156, -0.221, 0.109,
+            -0.195, 0.075, -0.173, 0.051, -0.081, -0.030, -0.046, -0.063, -0.001, -0.134, 0.006, -0.130,
+            0.032, -0.083, 0.046, -0.063, 0.081, -0.030, 0.162, 0.040, 0.185, 0.064, 0.212, 0.097,
+            0.234, 0.130, 0.259, 0.183, 0.273, 0.225, 0.276, 0.253, 0.274, 0.274, 0.267, 0.273,
+            0.229, 0.226, 0.214, 0.211, 0.156, 0.166, 0.093, 0.122, 0.066, 0.097, 0.043, 0.064,
+            0.029, 0.035, 0.019, 0.003, 0.004, -0.060, 0.001, -0.066, -0.001, -0.066, -0.019, 0.003,
+            -0.029, 0.035, -0.043, 0.064, -0.064, 0.095, -0.093, 0.122, -0.156, 0.166, -0.214, 0.211,
+            -0.229, 0.226, -0.265, 0.271
+        ]),
+        Outline([
+            -0.238, 0.446, -0.242, 0.440, -0.242, 0.427, -0.234, 0.383, -0.221, 0.349, -0.194, 0.299,
+            -0.173, 0.269, -0.148, 0.242, -0.045, 0.148, -0.032, 0.131, -0.006, 0.084, -0.001, 0.080,
+            0.006, 0.084, 0.030, 0.128, 0.047, 0.150, 0.148, 0.242, 0.187, 0.289, 0.221, 0.349,
+            0.234, 0.383, 0.243, 0.430, 0.242, 0.442, 0.236, 0.446, 0.189, 0.390, 0.081, 0.309,
+            0.057, 0.286, 0.043, 0.266, 0.029, 0.237, 0.019, 0.209, 0.004, 0.146, -0.001, 0.141,
+            -0.028, 0.234, -0.041, 0.263, -0.054, 0.281, -0.081, 0.309, -0.189, 0.390, -0.204, 0.405,
+            -0.232, 0.442
+        ]),
+        Outline([
+            -0.207, 0.582, -0.209, 0.575, -0.208, 0.559, -0.200, 0.525, -0.186, 0.492, -0.162, 0.452,
+            -0.126, 0.411, -0.038, 0.332, -0.001, 0.277, 0.006, 0.281, 0.023, 0.312, 0.038, 0.332,
+            0.126, 0.411, 0.162, 0.452, 0.186, 0.492, 0.195, 0.513, 0.207, 0.553, 0.209, 0.571,
+            0.207, 0.582, 0.201, 0.581, 0.163, 0.537, 0.078, 0.476, 0.053, 0.453, 0.040, 0.437,
+            0.028, 0.415, 0.018, 0.390, 0.004, 0.335, -0.001, 0.329, -0.020, 0.396, -0.030, 0.420,
+            -0.047, 0.446, -0.078, 0.476, -0.161, 0.535, -0.178, 0.552, -0.198, 0.579
+        ]),
+    ]
 
-    /// The thin inner band's centreline, inside the outer one, ending lower and curling in.
-    private static let rosettaInnerBand = Curve([
-        P(-0.27, -0.64), P(0, -0.685), P(0.27, -0.64), P(0.48, -0.5), P(0.595, -0.29), P(0.625, -0.04),
-        P(0.59, 0.2), P(0.535, 0.34), P(0.5, 0.42),
+    /// The small heart on top of the rosetta's fern.
+    private static let rosettaHeart = Outline([
+            -0.083, 0.739, -0.100, 0.734, -0.115, 0.724, -0.133, 0.699, -0.140, 0.669, -0.135, 0.641,
+            -0.122, 0.616, -0.101, 0.590, -0.025, 0.524, -0.004, 0.503, 0.001, 0.501, 0.090, 0.579,
+            0.120, 0.614, 0.134, 0.639, 0.139, 0.659, 0.140, 0.673, 0.135, 0.693, 0.126, 0.710,
+            0.115, 0.724, 0.100, 0.734, 0.079, 0.740, 0.058, 0.741, 0.034, 0.734, 0.018, 0.720,
+            0.001, 0.694, -0.004, 0.696, -0.020, 0.723, -0.034, 0.734, -0.058, 0.741
     ])
 
     /// A heart cupped by two crescents, each wrapping the layer above it.
@@ -542,59 +586,41 @@ nonisolated enum PatternArt {
         return t * t * (3 - 2 * t)
     }
 
-    /// A smooth open curve (Catmull-Rom through the points, the first point only setting the
-    /// start's direction), sampled into short segments, for bands of varying width.
-    struct Curve {
-        private let points: [P]
-        /// Arc length from the start to each point, as a fraction of the whole.
-        private let along: [Float]
+    /// A closed outline (x, y pairs, cup radii) for a shape traced from a reference: signed
+    /// distance, negative inside.
+    struct Outline {
+        private let xs: [Float], ys: [Float]
         private let low: P, high: P
 
-        init(_ controls: [P], samples: Int = 10) {
-            var points: [P] = []
-            let c = controls + [controls[controls.count - 1]]
-            for i in 1..<(c.count - 2) {
-                let (a, b, d, e) = (c[i - 1], c[i], c[i + 1], c[i + 2])
-                for j in 0..<samples {
-                    let t = Float(j) / Float(samples), t2 = t * t, t3 = t2 * t
-                    func f(_ a: Float, _ b: Float, _ d: Float, _ e: Float) -> Float {
-                        0.5 * (2 * b + (d - a) * t + (2 * a - 5 * b + 4 * d - e) * t2 + (3 * b - a - 3 * d + e) * t3)
-                    }
-                    points.append(P(f(a.x, b.x, d.x, e.x), f(a.y, b.y, d.y, e.y)))
-                }
-            }
-            points.append(c[c.count - 2])
-            var along: [Float] = [0]
-            for i in 1..<points.count {
-                along.append(along[i - 1] + P(points[i].x - points[i - 1].x, points[i].y - points[i - 1].y).length)
-            }
-            let total = along[along.count - 1]
-            self.points = points
-            self.along = along.map { $0 / total }
-            low = P(points.map(\.x).min()!, points.map(\.y).min()!)
-            high = P(points.map(\.x).max()!, points.map(\.y).max()!)
+        init(_ flat: [Float]) {
+            xs = stride(from: 0, to: flat.count, by: 2).map { flat[$0] }
+            ys = stride(from: 1, to: flat.count, by: 2).map { flat[$0] }
+            low = P(xs.min()!, ys.min()!)
+            high = P(xs.max()!, ys.max()!)
         }
 
-        /// Signed distance to the band around the curve whose half width at `s` (0 at the
-        /// start, 1 at the end) is `halfWidth(s)`.
-        func distance(_ p: P, halfWidth: (Float) -> Float) -> Float {
-            let margin: Float = 0.2
+        func distance(_ p: P) -> Float {
+            // Far from the shape only "outside" matters.
+            let margin: Float = 0.05
             if p.x < low.x - margin || p.x > high.x + margin || p.y < low.y - margin || p.y > high.y + margin {
                 return margin
             }
-            var nearest: Float = .greatestFiniteMagnitude
-            var at: Float = 0
-            for i in 1..<points.count {
-                let a = points[i - 1], b = points[i]
-                let ab = P(b.x - a.x, b.y - a.y), ap = P(p.x - a.x, p.y - a.y)
-                let h = min(max((ap.x * ab.x + ap.y * ab.y) / (ab.x * ab.x + ab.y * ab.y), 0), 1)
-                let d = P(ap.x - ab.x * h, ap.y - ab.y * h).length
-                if d < nearest {
-                    nearest = d
-                    at = mix(along[i - 1], along[i], h)
+            var nearest = Float.greatestFiniteMagnitude
+            var inside = false
+            var j = xs.count - 1
+            for i in 0..<xs.count {
+                let ax = xs[j], ay = ys[j], bx = xs[i], by = ys[i]
+                let ex = bx - ax, ey = by - ay, wx = p.x - ax, wy = p.y - ay
+                let h = min(max((wx * ex + wy * ey) / (ex * ex + ey * ey), 0), 1)
+                let dx = wx - ex * h, dy = wy - ey * h
+                nearest = min(nearest, dx * dx + dy * dy)
+                if (ay > p.y) != (by > p.y), p.x < ax + (p.y - ay) / (by - ay) * ex {
+                    inside.toggle()
                 }
+                j = i
             }
-            return nearest - halfWidth(at)
+            let d = nearest.squareRoot()
+            return inside ? -d : d
         }
     }
 

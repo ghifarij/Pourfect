@@ -5,7 +5,7 @@
 //  Which pattern Home's cup pours (DECISIONS "Home pours the picked pattern, guided"). It
 //  starts on the first pattern not yet mastered; a menu, grouped by tier, picks any other
 //  (the ladder stays open). The menu's rows are toggles, so the system draws the checkmark
-//  and every row lines up; each row says, under its name, how far that pattern has come.
+//  and every row lines up; under the menu, a line says how far the chosen pattern has come.
 //
 
 import SwiftUI
@@ -19,16 +19,14 @@ struct HomePatternPicker: View {
     var body: some View {
         VStack(spacing: 4) {
             Menu {
-                // Toggle rows, not a Picker: inside a Menu a Picker flattens its Sections and
-                // drops each row's second Text. A Toggle row gets the system checkmark column
-                // (so every row lines up) and shows its second Text as a subtitle.
+                // Toggle rows, not a Picker: inside a Menu a Picker flattens its Sections. A Toggle
+                // row gets the system checkmark column, so every row lines up. Rows show only the
+                // name (a progress subtitle made the menu too long); the label shows the chosen
+                // pattern's progress.
                 ForEach(PatternTier.withPatterns, id: \.self) { tier in
                     Section("Tier \(tier.rawValue) · \(tier.levelName)") {
                         ForEach(tier.patterns) { item in
-                            Toggle(isOn: isChosen(item)) {
-                                Text(item.displayName)
-                                Text(Self.status(of: progress(for: item)))
-                            }
+                            Toggle(item.displayName, isOn: isChosen(item))
                         }
                     }
                 }

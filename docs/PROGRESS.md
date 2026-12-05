@@ -4,9 +4,9 @@ Session-by-session history is in git (`git log docs/PROGRESS.md`) and in `docs/D
 
 ## Home picker back, Home pour guided (`feat/guided-pour`, 2026-12-05)
 
-- **Home:** a pattern menu above the cup again (`Pourfect/Home/HomePatternPicker.swift`): one Section per tier, a Toggle row per pattern with the system checkmark and a subtitle ("Mastered" / "2 of 5 good pours"). Every row lines up now. The pick is remembered (`home.pattern`); the default is the first unmastered pattern.
+- **Home:** a pattern menu above the cup again (`Pourfect/Home/HomePatternPicker.swift`): one Section per tier, a Toggle row per pattern (name only) with the system checkmark, so every row lines up. The chosen pattern's progress shows under the menu's label. The pick is remembered (`home.pattern`); the default is the first unmastered pattern.
 - **Home pour:** the cup starts a guided pour of the picked pattern (the same guidance as the tutorial), and a pour of 70 or more counts toward its mastery. The free pour is parked (DEBUG `-startPour free` only). See DECISIONS "Home pours the picked pattern, guided".
-- **Verified:** the build is clean, all 562 unit tests pass. Simulator screenshots of the open menu (headers, subtitles, aligned rows, picking) and a Home heart pour (guides, then a result card at 85 that counts toward Heart).
+- **Verified:** the build is clean, all 562 unit tests pass. Simulator screenshots of the open menu (headers, aligned rows, picking) and a Home heart pour (guides, then a result card at 85 that counts toward Heart).
 
 ## Repo cleanup and README (`feat/guided-pour`, 2026-12-05)
 

@@ -70,12 +70,4 @@ nonisolated enum Pattern: String, CaseIterable, Sendable, Codable, Identifiable 
         case .stackedHearts: "Stacked hearts"
         }
     }
-
-    /// The name in a sentence: "a heart", "stacked hearts".
-    var withArticle: String {
-        switch self {
-        case .stackedHearts: "stacked hearts"
-        default: "a " + displayName.lowercased()
-        }
-    }
 }

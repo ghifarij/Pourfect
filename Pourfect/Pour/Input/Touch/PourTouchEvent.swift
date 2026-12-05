@@ -13,8 +13,6 @@ import Foundation
 nonisolated struct TouchSample: Sendable, Equatable {
     /// Fingertip location in the pour view's points.
     var location: CGPoint
-    /// Contact radius (pt). Coarse and noisy; grows when the finger presses flatter.
-    var majorRadius: Double
     /// Seconds, system uptime base (same as `UITouch.timestamp`).
     var timestamp: TimeInterval
 }

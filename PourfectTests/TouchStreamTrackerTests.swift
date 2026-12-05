@@ -16,8 +16,8 @@ struct TouchStreamTrackerTests {
         tracker = TouchStreamTracker(geometry: geometry)
     }
 
-    private func sample(_ point: CGPoint, at time: Double, radius: Double = 20) -> TouchSample {
-        TouchSample(location: point, majorRadius: radius, timestamp: time)
+    private func sample(_ point: CGPoint, at time: Double) -> TouchSample {
+        TouchSample(location: point, timestamp: time)
     }
 
     /// Drags in a straight line at `speed` cup radii/s along +x with 120 Hz samples,
@@ -54,7 +54,6 @@ struct TouchStreamTrackerTests {
         dragAlongX(speed: 1.5, seconds: 0.5, from: SIMD2(-0.5, 0))
         #expect(isClose(tracker.velocity.x, 1.5, tolerance: 0.08))
         #expect(isClose(tracker.velocity.y, 0, tolerance: 0.02))
-        #expect(isClose(tracker.sustainedVelocity.x, 1.5, tolerance: 0.08))
     }
 
     @Test mutating func smoothedPathStaysCloseToTheFinger() {
@@ -67,23 +66,6 @@ struct TouchStreamTrackerTests {
         dragAlongX(speed: 1.5, seconds: 0.5, from: SIMD2(-0.5, 0))
         for _ in 0..<30 { tracker.advanceStep(dt: PourPhysics.stepDuration) }
         #expect(simd_length(tracker.velocity) < 0.05)
-        #expect(simd_length(tracker.sustainedVelocity) < 0.05)
-    }
-
-    @Test mutating func tracksPressDuration() {
-        dragAlongX(speed: 0.5, seconds: 0.75, from: .zero)
-        #expect(isClose(Float(tracker.pressDuration), 0.75, tolerance: 1e-3))
-    }
-
-    @Test mutating func flatterFingerRaisesTheRadiusRatio() {
-        let start = geometry.fingertip(for: .zero)
-        tracker.ingest(PourTouchEvent(phase: .began, samples: [sample(start, at: 0, radius: 20)]))
-        for i in 1...120 {
-            let t = Double(i) / 120
-            let radius: Double = t < 0.15 ? 20 : 26
-            tracker.ingest(PourTouchEvent(phase: .moved, samples: [sample(CGPoint(x: start.x + CGFloat(i) * 0.01, y: start.y), at: t, radius: radius)]))
-        }
-        #expect(isClose(tracker.touchRadiusRatio, 1.3, tolerance: 0.03))
     }
 
     @Test mutating func liftEndsThePress() {

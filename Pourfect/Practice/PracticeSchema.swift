@@ -37,7 +37,7 @@ nonisolated enum PourfectSchemaV1: VersionedSchema {
         var tipText: String
         /// A tutorial pour (stored under the concept's first name, "drill"; no migration).
         var isDrill: Bool
-        /// The tutorial's `Pattern.rawValue`, or nil for a free pour.
+        /// The tutorial's `Pattern.rawValue`, or nil for a Home pour.
         var drillTargetRaw: String?
         /// A small PNG of the finished cup, filled in by the result screen. Kept outside the
         /// store's main file.
@@ -74,7 +74,7 @@ nonisolated enum PourfectMigrationPlan: SchemaMigrationPlan {
 extension PourEntry {
     var pattern: Pattern? { patternRaw.flatMap(Pattern.init(rawValue:)) }
     var closest: Pattern { Pattern(rawValue: closestRaw) ?? pattern ?? .monksHead }
-    /// The pattern a tutorial poured, or nil for a free pour.
+    /// The pattern a tutorial poured, or nil for a Home pour.
     var tutorialTarget: Pattern? { drillTargetRaw.flatMap(Pattern.init(rawValue:)) }
 
     var breakdown: ScoreBreakdown {

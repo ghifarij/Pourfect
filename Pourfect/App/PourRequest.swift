@@ -8,9 +8,6 @@
 //  guided pour, which keeps the streak but counts for no pattern. Each request is a new
 //  identity, so starting another pour always presents a fresh cup.
 //
-//  `free` is the parked free pour (the hand read against every pattern). Nothing in the app
-//  opens it; only the DEBUG launch argument `-startPour free` does.
-//
 
 import Foundation
 
@@ -20,8 +17,6 @@ nonisolated struct PourRequest: Identifiable, Hashable, Sendable {
         case pour(Pattern)
         /// The step-by-step guided pour of one pattern (from the Gallery or Home's hint).
         case tutorial(Pattern)
-        /// The parked free pour (DEBUG only).
-        case free
     }
 
     let id: UUID
@@ -32,11 +27,10 @@ nonisolated struct PourRequest: Identifiable, Hashable, Sendable {
         self.kind = kind
     }
 
-    /// The pattern being poured; nil only for the free pour.
-    var pattern: Pattern? {
+    /// The pattern being poured.
+    var pattern: Pattern {
         switch kind {
         case .pour(let pattern), .tutorial(let pattern): pattern
-        case .free: nil
         }
     }
 
@@ -51,5 +45,4 @@ nonisolated struct PourRequest: Identifiable, Hashable, Sendable {
 
     static func pour(_ pattern: Pattern) -> PourRequest { PourRequest(kind: .pour(pattern)) }
     static func tutorial(_ pattern: Pattern) -> PourRequest { PourRequest(kind: .tutorial(pattern)) }
-    static func free() -> PourRequest { PourRequest(kind: .free) }
 }

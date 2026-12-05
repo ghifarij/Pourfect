@@ -3,7 +3,7 @@
 //  Pourfect
 //
 //  The finger is the milk stream. A UIKit view forwards raw touches (with coalesced
-//  touches for a smooth path, and `majorRadius`) because SwiftUI gestures expose neither.
+//  touches for a smooth path) because SwiftUI gestures don't expose them.
 //  Single touch only: extra fingers are ignored.
 //
 
@@ -74,10 +74,6 @@ final class PourTouchView: UIView {
     }
 
     private func sample(_ touch: UITouch) -> TouchSample {
-        TouchSample(
-            location: touch.location(in: self),
-            majorRadius: Double(touch.majorRadius),
-            timestamp: touch.timestamp
-        )
+        TouchSample(location: touch.location(in: self), timestamp: touch.timestamp)
     }
 }

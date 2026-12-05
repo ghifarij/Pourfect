@@ -51,9 +51,6 @@ nonisolated struct FixedTimestepAccumulator: Sendable, Equatable {
         return steps
     }
 
-    /// 0..<1: how far the display is between the last step and the next one.
-    var interpolationAlpha: Double { min(accumulated / stepDuration, 1) }
-
     mutating func reset() {
         accumulated = 0
         totalSteps = 0

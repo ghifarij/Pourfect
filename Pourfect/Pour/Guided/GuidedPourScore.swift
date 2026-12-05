@@ -76,11 +76,8 @@ nonisolated struct GuidedPourScore: Sendable, Equatable {
     }
 
     /// The one tip: the largest weighted shortfall, with the pour's own details.
-    ///
-    /// A free pour's engine gets wording without guides, and its fill tip names the pattern.
     func tip(for engine: GuidedPourEngine) -> PourTip {
-        let free = engine.judging == .free
-        guard isFinished else { return PourTip(free ? .pourTheMoves : .stayOnGuide) }
+        guard isFinished else { return PourTip(.stayOnGuide) }
         let w = Self.weights
         let shortfalls: [(Float, Component)] = [
             (w.trace * (1 - trace), .trace),
@@ -94,13 +91,13 @@ nonisolated struct GuidedPourScore: Sendable, Equatable {
         switch worst.1 {
         case .trace:
             return engine.choreography.moves.contains { if case .wiggle = $0.kind { true } else { false } }
-                ? PourTip(.evenWiggle) : PourTip(free ? .steadySpots : .followGuide)
+                ? PourTip(.evenWiggle) : PourTip(.followGuide)
         case .clean:
             let stats = engine.stats
             if stats.overpourVolume > stats.strayVolume / 2 { return PourTip(.stopBetweenMoves) }
-            return PourTip(free ? .lessStray : .stayOnGuide)
+            return PourTip(.stayOnGuide)
         case .fill:
-            return free ? PourTip.stopFillSooner(for: engine.choreography.pattern) : PourTip(.stopFillSooner)
+            return PourTip(.stopFillSooner)
         case .cut:
             return PourTip(.quickerCut)
         }

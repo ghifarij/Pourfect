@@ -88,13 +88,6 @@ final class PracticeStore {
         return outcome
     }
 
-    /// Adds or replaces the cup image of a recorded pour.
-    func setImage(_ image: Data?, forPour id: UUID) throws {
-        guard let entry = entry(id: id) else { return }
-        entry.image = image
-        try context.save()
-    }
-
     /// The stored pour, for its image and full result (e.g. the gallery's best pour).
     func entry(id: UUID) -> PourEntry? {
         var descriptor = FetchDescriptor<PourEntry>(predicate: #Predicate { $0.id == id })

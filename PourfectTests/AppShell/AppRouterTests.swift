@@ -24,8 +24,6 @@ struct AppRouterTests {
         #expect(router.path == [.gallery])
         router.showSettings()
         #expect(router.path == [.gallery, .settings])
-        router.popToHome()
-        #expect(router.path.isEmpty)
     }
 
     @Test func homesPourIsThePickedPatternNotATutorial() {
@@ -39,16 +37,6 @@ struct AppRouterTests {
         #expect(router.pour == nil)
         #expect(router.path.isEmpty)
     }
-
-    #if DEBUG
-    @Test func theParkedFreePourHasNoPattern() {
-        let router = AppRouter()
-        router.startFreePour()
-        #expect(router.pour?.kind == .free)
-        #expect(router.pour?.pattern == nil)
-        #expect(router.pour?.isTutorial == false)
-    }
-    #endif
 
     @Test func aTutorialFromTheGalleryKeepsTheGalleryUnderneath() {
         let router = AppRouter(path: [.gallery])

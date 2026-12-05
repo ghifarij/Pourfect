@@ -30,13 +30,6 @@ final class AppRouter {
         pour = .pour(pattern)
     }
 
-    #if DEBUG
-    /// DEBUG (`-startPour free`): the parked free pour.
-    func startFreePour() {
-        pour = .free()
-    }
-    #endif
-
     /// A gallery tile, the detail card's **Tutorial** button or Home's first-time hint: the
     /// step-by-step guided pour of `pattern`. When the pour screen closes, the user is back
     /// where they started (the gallery stays pushed). Call it while no sheet is up: dismiss a
@@ -57,11 +50,6 @@ final class AppRouter {
 
     func showSettings() {
         show(.settings)
-    }
-
-    /// Back to Home from anywhere.
-    func popToHome() {
-        path.removeAll()
     }
 
     /// Pushes `route` unless it is already on top, so a double tap doesn't stack two copies.

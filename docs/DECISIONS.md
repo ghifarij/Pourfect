@@ -465,3 +465,15 @@ Each step gets its own branch and PR. Brand work (palette, icon) can run in para
 
 - **What:** `scripts/render_pattern_art.sh` is deleted. It only ran `swiftc` on `scripts/render_pattern_art.swift`, so the build command now sits at the top of that file. The repo has no shell scripts: helper tools are Swift files with their run command in the header.
 - **Why:** the author wants GitHub to report the repo as 100% Swift.
+
+## 2026-12-05 — Dead-code cleanup
+
+- **What:** everything the app no longer reaches is deleted, about 4,000 lines:
+  - **The parked free pour:** `Pourfect/Pour/Free/`, `.free` judging in `GuidedPourEngine`, DEBUG `-startPour free`, `AppRouter.startFreePour`, the free-pour tips, and their tests.
+  - **The old input pipeline:** `PourInputDebugView` (only its preview opened it), `PourSession`, `PourEnd`/`PourEndDetector`, `GestureLogger`/`GestureLog`, `PourHapticCueMapper`, `DebugStepDriver`, `PitcherController` (its stream radius moved to `JetModel`), and the `PourTuning` fields only they read.
+  - **Helpers only tests called:** `GalleryReveal`, `PatternArt.moveCount`, `AppRouter.popToHome`, and others.
+- **Also:** the merged branches are deleted, so only `main` remains. `PourfectTests` now depends on the app target, so a build on fresh DerivedData no longer fails with "Unable to resolve module dependency".
+- **Kept:** the debug tilt pad, `ScriptedStepSource`, `PourDebugTools` and the other launch arguments (used for verification), `Brand.milk` (part of the brand palette), `MasteryOutcome.countedTowardMastery` (a mastery rule under test), and the `.art-refs/` ignore line (guards against committing reference photos).
+- **Saved pours:** they keep the tip text the user saw. A tip kind that no longer exists reads as "follow the guide". The stored format is unchanged.
+- **Why:** the author asked to clean out everything unused. Git history keeps a copy of the removed code.
+- **Supersedes:** "the free pour is parked" in "Home pours the picked pattern, guided". Older entries that mention the removed types are history.

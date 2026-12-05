@@ -18,7 +18,7 @@ struct TutorialHintTests {
         #expect(TutorialHint.isShown(for: []))
     }
 
-    @Test func freePoursDontHideIt() {
+    @Test func homePoursDontHideIt() {
         let pours = F.dailyPours(.heart, score: 95, from: day, count: 4) + [F.pour(nil, score: 30, at: day)]
         #expect(TutorialHint.isShown(for: pours))
     }

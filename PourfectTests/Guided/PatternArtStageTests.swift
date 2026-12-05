@@ -53,8 +53,8 @@ struct PatternArtStageTests {
     func theLastMoveDrawsTheFinalStage(_ pattern: Pattern) {
         let final = PatternArt.coverage(for: pattern, side: side)
         #expect(PatternArt.coverage(for: pattern, side: side, stage: PatternArt.finalStage) == final)
-        #expect(PatternArt.coverage(for: pattern, side: side, stage: PatternArt.moveCount(for: pattern)) == final)
-        #expect(PatternArt.coverage(for: pattern, side: side, stage: PatternArt.moveCount(for: pattern) + 3) == final)
+        #expect(PatternArt.coverage(for: pattern, side: side, stage: PourChoreography.of(pattern).moves.count) == final)
+        #expect(PatternArt.coverage(for: pattern, side: side, stage: PourChoreography.of(pattern).moves.count + 3) == final)
     }
 
     @Test(arguments: Pattern.allCases)
@@ -65,7 +65,7 @@ struct PatternArtStageTests {
     @Test(arguments: Pattern.allCases)
     func everyMoveChangesThePicture(_ pattern: Pattern) {
         var previous = PatternArt.coverage(for: pattern, side: side, stage: 0)
-        for stage in 1...PatternArt.moveCount(for: pattern) {
+        for stage in 1...PourChoreography.of(pattern).moves.count {
             let current = PatternArt.coverage(for: pattern, side: side, stage: stage)
             #expect(current.reduce(0, +) > 0, "\(pattern) stage \(stage) shows no milk")
             #expect(current != previous, "\(pattern): move \(stage) changes nothing")

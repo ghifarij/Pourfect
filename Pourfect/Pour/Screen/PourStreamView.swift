@@ -13,8 +13,6 @@ protocol PourStreamSource: AnyObject, Observable {
     var geometry: CupGeometry { get }
 }
 
-extension PourSession: PourStreamSource {}
-
 struct PourStreamView: View {
     let session: any PourStreamSource
 

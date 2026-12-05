@@ -58,7 +58,6 @@ nonisolated struct MasteryOutcome: Sendable, Equatable {
     }
     /// This pour reached the threshold: play the reveal.
     var justMastered: Bool { before?.isMastered == false && after?.isMastered == true }
-    var isNewBest: Bool { after?.bestPour?.id == pour.id }
 
     /// One short line for the result card: "Heart 2 / 3", "Heart 3 / 3 · Mastered" on the pour
     /// that masters it, "Heart · Mastered" afterwards, or nil when the pour counts for no pattern.

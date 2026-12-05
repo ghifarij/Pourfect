@@ -2,7 +2,7 @@
 //  MasteryTests.swift
 //  PourfectTests
 //
-//  Mastery counting: recognised Good free pours count, thresholds come from the tier, the
+//  Mastery counting: recognised Good Home pours count, thresholds come from the tier, the
 //  mastered date is the pour that reached it, best pour is the highest (earliest on ties),
 //  and a tutorial counts for no pattern (no mastery, pour count or best pour).
 //
@@ -115,7 +115,6 @@ struct MasteryTests {
         let tutorial = F.pour(.heart, score: 99, at: F.date(2026, 11, 10), tutorial: .heart)
         let outcome = MasteryRules.outcome(of: tutorial, history: free)
         #expect(outcome.after == nil)
-        #expect(outcome.isNewBest == false)
         #expect(outcome.justMastered == false)
         #expect(outcome.progressLine == nil)
         let heart = MasteryRules.progress(for: .heart, from: free + [tutorial])
@@ -127,7 +126,7 @@ struct MasteryTests {
     @Test func aTutorialIsFinishedOnlyWhenItReachedItsLastMove() {
         #expect(F.pour(.heart, at: start, tutorial: .heart).isFinishedTutorial)
         #expect(F.pour(nil, at: start, tutorial: .heart).isFinishedTutorial == false, "Unfinished.")
-        #expect(F.pour(.heart, at: start).isFinishedTutorial == false, "A free pour.")
+        #expect(F.pour(.heart, at: start).isFinishedTutorial == false, "A Home pour.")
     }
 
     @Test func progressCoversAllPatternsInCatalogOrder() {

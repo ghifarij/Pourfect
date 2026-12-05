@@ -3,8 +3,7 @@
 //  Pourfect
 //
 //  Builds each pattern's `GuidedPourArt` once, off the main actor, and keeps it for the
-//  session, so Pour again starts with the art ready. Art built without guides (for the free
-//  pour) is rebuilt with them the first time a tutorial needs them.
+//  session, so Pour again starts with the art ready.
 //
 
 import Foundation
@@ -18,28 +17,20 @@ final class GuidedPourArtCache {
         var side: Int
     }
 
-    private struct BuildKey: Hashable {
-        var art: Key
-        var guides: Bool
-    }
-
     private var built: [Key: GuidedPourArt] = [:]
-    private var building: [BuildKey: Task<GuidedPourArt, Never>] = [:]
+    private var building: [Key: Task<GuidedPourArt, Never>] = [:]
 
-    /// - Parameter guides: false when the guides and outline aren't needed (the free pour).
-    func art(for choreography: PourChoreography, side: Int, guides: Bool = true) async -> GuidedPourArt {
+    func art(for choreography: PourChoreography, side: Int) async -> GuidedPourArt {
         let key = Key(pattern: choreography.pattern, side: side)
-        if let art = built[key], art.hasGuides || guides == false { return art }
-        let buildKey = BuildKey(art: key, guides: guides)
-        if let task = building[buildKey] { return await task.value }
-        if guides == false, let task = building[BuildKey(art: key, guides: true)] { return await task.value }
+        if let art = built[key] { return art }
+        if let task = building[key] { return await task.value }
         let task = Task.detached(priority: .userInitiated) {
-            GuidedPourArt.build(choreography, side: side, guides: guides)
+            GuidedPourArt.build(choreography, side: side)
         }
-        building[buildKey] = task
+        building[key] = task
         let art = await task.value
-        if built[key]?.hasGuides != true { built[key] = art }
-        building[buildKey] = nil
+        built[key] = art
+        building[key] = nil
         return art
     }
 

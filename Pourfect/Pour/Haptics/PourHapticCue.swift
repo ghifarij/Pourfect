@@ -9,15 +9,12 @@
 nonisolated enum PourHapticTransient: Sendable, Equatable, Hashable {
     /// Foam first floats: the soft "catch" baristas feel and see.
     case foamSurfaced
-    /// A cut-through begins.
-    case cutThrough
     /// The wiggle changed direction.
     case wiggleReversal
 
     var intensity: Float {
         switch self {
         case .foamSurfaced: 0.5
-        case .cutThrough: 0.6
         case .wiggleReversal: 0.3
         }
     }
@@ -25,7 +22,6 @@ nonisolated enum PourHapticTransient: Sendable, Equatable, Hashable {
     var sharpness: Float {
         switch self {
         case .foamSurfaced: 0.2
-        case .cutThrough: 0.9
         case .wiggleReversal: 0.5
         }
     }
@@ -41,7 +37,7 @@ nonisolated struct PourHapticCue: Sendable, Equatable {
     static let silent = PourHapticCue(intensity: 0, sharpness: 0.5)
 }
 
-/// Plays pour haptics. `PourSession` feeds it one cue per step; tests use a fake.
+/// Plays pour haptics. The guided pour feeds it one cue per step.
 protocol PourHapticsOutput: AnyObject {
     /// Gets ready to play (starts the engine). Called once when a pour session starts.
     func prepare()

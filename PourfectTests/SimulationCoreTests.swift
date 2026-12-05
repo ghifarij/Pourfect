@@ -67,7 +67,7 @@ struct FixedTimestepAccumulatorTests {
         var acc = FixedTimestepAccumulator()
         #expect(acc.advance(by: 0.01) == 0)
         #expect(acc.advance(by: 0.01) == 1)
-        #expect(abs(acc.interpolationAlpha - (0.02 - 1.0 / 60.0) * 60) < 1e-9)
+        #expect(abs(acc.accumulated - (0.02 - 1.0 / 60.0)) < 1e-9)
         acc.reset()
         #expect(acc.accumulated == 0 && acc.totalSteps == 0)
     }
@@ -156,13 +156,6 @@ struct FoamSnapshotTests {
         #expect(s.foam(at: SIMD2(0.5, 0)) == 1)
         #expect(s.foam(at: SIMD2(-0.5, 0)) == 0)
         #expect(abs(s.foam(at: SIMD2(0, 0)) - 0.5) < 1e-5)
-    }
-
-    @Test func downsamplingAverages() {
-        let s = halfFoam(8).downsampled(by: 4)
-        #expect(s.width == 2 && s.height == 2)
-        #expect(s.foam == [0, 1, 0, 1])
-        #expect(s.crema == [1, 1, 1, 1])
     }
 }
 

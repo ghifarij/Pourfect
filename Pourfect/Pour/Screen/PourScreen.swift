@@ -12,8 +12,6 @@
 //  - **Tutorial (Gallery, Home's first-time hint):** recorded as a tutorial: it keeps the
 //    streak and counts for no pattern. Its card offers Again / Done, no Save to Photos.
 //
-//  The parked free pour (`FreePourSession`) runs here too, but only from DEBUG.
-//
 //  The cup fills the screen; Close, the pattern's name and Start over float at the
 //  top. When the pour ends it is scored, its picture rendered, the pour recorded, and the
 //  result card slides up.
@@ -34,7 +32,7 @@ struct PourScreen: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.colorScheme) private var colorScheme
 
-    @State private var session: any PourScreenSession
+    @State private var session: GuidedPourSession
     @State private var haptics: PourHaptics
     @State private var simulation: PourSimulation?
     @State private var stats: SimulationStats = .zero
@@ -59,12 +57,8 @@ struct PourScreen: View {
         let haptics = PourHaptics(isEnabled: settings.hapticsEnabled)
         _haptics = State(initialValue: haptics)
         let motion = CupMotionSources.makeDefault(calibration: settings.cupLevelCalibration)
-        let session: any PourScreenSession = switch request.kind {
-        case .pour(let pattern), .tutorial(let pattern):
-            GuidedPourSession(choreography: .of(pattern), motion: motion, haptics: haptics)
-        case .free: FreePourSession(motion: motion, haptics: haptics)
-        }
-        _session = State(initialValue: session)
+        _session = State(initialValue: GuidedPourSession(choreography: .of(request.pattern), motion: motion,
+                                                         haptics: haptics))
         quality = MTLCreateSystemDefaultDevice().map(SimulationQuality.recommended(for:)) ?? .reduced
     }
 
@@ -83,8 +77,8 @@ struct PourScreen: View {
                 .accessibilityLabel(cupLabel)
                 .accessibilityHint("Touch and drag to pour milk. Tilt the phone to tilt the cup.")
 
-                if card == nil, let guided = session as? GuidedPourSession {
-                    GuidedTargetView(session: guided)
+                if card == nil {
+                    GuidedTargetView(session: session)
                         .transition(.opacity)
                 }
 
@@ -132,11 +126,7 @@ struct PourScreen: View {
         .background(Brand.background)
         .statusBarHidden()
         .persistentSystemOverlays(.hidden)
-        .onAppear {
-            session.reduceMotion = reduceMotion
-            session.start()
-        }
-        .onChange(of: reduceMotion) { session.reduceMotion = reduceMotion }
+        .onAppear { session.start() }
         .task {
             await session.loadArt(side: GuidedPourArtCache.side(for: quality))
         }
@@ -151,26 +141,16 @@ struct PourScreen: View {
 
     // MARK: Chrome
 
-    /// The pattern being poured, plainly (the panel already teaches step by step).
-    private var titleText: String? {
-        request.pattern?.displayName
-    }
-
     private var cupLabel: String {
         switch request.kind {
         case .pour(let pattern): "Cup of espresso, \(pattern.displayName)"
         case .tutorial(let pattern): "Cup of espresso, \(pattern.displayName) tutorial"
-        case .free: "Cup of espresso"
         }
     }
 
     /// What to do now, under the cup.
-    @ViewBuilder private var panel: some View {
-        switch session {
-        case let guided as GuidedPourSession: GuidedPourPanel(session: guided)
-        case let free as FreePourSession: FreePourPanel(session: free)
-        default: EmptyView()
-        }
+    private var panel: some View {
+        GuidedPourPanel(session: session)
     }
 
     private var topBar: some View {
@@ -180,9 +160,10 @@ struct PourScreen: View {
 
             Spacer()
 
-            // The result card names the pattern itself once the pour ends.
-            if card == nil, let titleText {
-                Text(titleText)
+            // The pattern being poured, plainly (the panel already teaches step by step). The
+            // result card names it itself once the pour ends.
+            if card == nil {
+                Text(request.pattern.displayName)
                     .font(.subheadline.weight(.semibold))
                     .lineLimit(1)
                     .padding(.horizontal, 14)

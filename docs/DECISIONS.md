@@ -336,7 +336,7 @@ Each step gets its own branch and PR. Brand work (palette, icon) can run in para
 - **Locked tiles:** dark ink, with the inner lines showing, so the pattern is recognizable before it's mastered.
 - **Scoring is unchanged for now.** `CanonicalShapes` still drives recognition. It moves to the real art once the simulation can pour these shapes (the drill guide and the score differ until then).
 - **Orientation:** the pour frame (point away from the user, at the top of the screen). Whether the Gallery should show the served view (point down, as in photos) is open.
-- **Rendering for review:** `scripts/render_pattern_art.sh <outDir>` writes milk, locked and guide PNGs per pattern. The reference photos aren't in the repo (some are CC BY-NC).
+- **Rendering for review:** `scripts/render_pattern_art.swift` (build command at the top of the file) writes milk, locked and guide PNGs per pattern. The reference photos aren't in the repo (some are CC BY-NC).
 
 ## 2026-12-03 — Guided two-stage pour
 
@@ -460,3 +460,8 @@ Each step gets its own branch and PR. Brand work (palette, icon) can run in para
 - **Picker:** a system `Menu` with one `Section` per tier and a `Toggle` row per pattern, so the system draws the checkmark in its own column and every row lines up. Rows show only the pattern name: no status icon (the old picker put a checkmark or seal icon on some rows only, which indented them unevenly) and no progress subtitle (the author found it made the menu too long). The chosen pattern's progress ("2 of 5 good pours" / "Mastered") shows under the menu's label on Home. A `Picker` inside the `Menu` was tried first, but it flattened the Sections.
 - **Why:** the author found the free Home pour confusing because you don't know what you're pouring. Home should always know the pattern, and following the clues should draw it, as in the tutorial.
 - **Supersedes:** the Home half of "Free Home pour, Gallery tutorials, 9 patterns". The Gallery tutorials half still holds.
+
+## 2026-12-05 — Swift-only repo
+
+- **What:** `scripts/render_pattern_art.sh` is deleted. It only ran `swiftc` on `scripts/render_pattern_art.swift`, so the build command now sits at the top of that file. The repo has no shell scripts: helper tools are Swift files with their run command in the header.
+- **Why:** the author wants GitHub to report the repo as 100% Swift.

@@ -171,15 +171,15 @@ nonisolated struct PourChoreography: Sendable, Equatable {
             ]
         case .fiveLayerTulip:
             return [
-                push(at: 0, -0.08, for: 1.2, title: "Push the base",
+                push(at: 0, 0.2, for: 1.2, title: "Push the base",
                      "Hold the stream on the circle and let the first blob grow forward.", lift: true),
-                push(at: 0, -0.13, for: 1.0, title: "Push layer two",
+                push(at: 0, 0.26, for: 1.0, title: "Push layer two",
                      "Stop, then push again on the new circle.", lift: true),
-                push(at: 0, -0.2, for: 0.9, title: "Push layer three",
+                push(at: 0, 0.19, for: 0.9, title: "Push layer three",
                      "Keep each push short so the layers stay thin.", lift: true),
-                push(at: 0, -0.5, for: 0.8, title: "Push layer four",
+                push(at: 0, -0.12, for: 0.8, title: "Push layer four",
                      "Stop, then a short push just behind.", lift: true),
-                push(at: 0, -0.72, for: 0.6, title: "Push the heart",
+                push(at: 0, -0.54, for: 0.6, title: "Push the heart",
                      "The last and smallest push.", lift: true),
                 pull(from: -0.8, to: 0.9),
             ]

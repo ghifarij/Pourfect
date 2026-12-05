@@ -1,5 +1,15 @@
 # Progress
 
+## 5-layer tulip traced from the author's photo (`feat/guided-pour`, 2026-12-05)
+
+The author sent three 5-layer tulip photos (`.art-refs/5-layer-tulip/`) and asked for the art to match them. See DECISIONS "5-layer tulip traced from the author's photo".
+
+- **Art:** traced from the most top-down photo, turned upright, the cup made round again, mirrored: a heart, two leaf pairs, an inner band, a thin outer band with curled tips, and a stem tail. Before the cut, each poured layer is its band, the newest is a round blob, and the V's are waves.
+- **Tutorial:** pushes at 0.2, 0.26, 0.19, −0.12, −0.54, where each new blob sits; cut unchanged.
+- **Speed fix (also the rosetta):** traced outlines are read from a distance grid. In a Debug build the art had taken about a minute to appear on the pour screen; now it is there at once.
+- **Verified:** all 554 unit tests pass (new 5-layer tulip and rosetta fingerprints), and the build has no warnings. In the Simulator (iPhone Duo), the tutorial (`-startPour fiveLayerTulip`) showed the guide from the first push, poured end to end, scored 85 and ended on the new art (`docs/screens/art-five-layer-tulip.png`; the result card covers the heart).
+- **For the author to judge:** the art against the photos, especially the outer band's curled tips and the leaf shapes, which keep a little of the photo's unevenness.
+
 ## Rosetta traced from the vector reference (`feat/guided-pour`, 2026-12-04)
 
 The author asked for the rosetta to look exactly like the vector screenshot in `.art-refs/rosetta/`. See DECISIONS "Rosetta traced from the vector reference".

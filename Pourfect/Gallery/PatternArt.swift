@@ -303,16 +303,13 @@ nonisolated enum PatternArt {
         // Before the cut nothing is pulled down along the axis yet: sample the cut picture
         // lower there, which rounds every V into a wave.
         let q = isCut ? p : P(p.x, p.y - 0.09 * exp(-abs(p.x) / 0.12))
-        var d = Float.greatestFiniteMagnitude
-        for outline in rosettaOutlines {
-            d = min(d, outline.distance(q))
-        }
+        let d = rosettaOutlines.distance(q)
         let heart = isCut ? rosettaHeart.distance(p) : ellipse(p, P(0, 0.6), 0.11, 0.1)
         return fill(min(d, heart), s)
     }
 
     /// The rosetta's shapes in the photo frame (+y toward the heart), cup radii.
-    private static let rosettaOutlines = [
+    private static let rosettaOutlines = OutlineSet([
         // The outer band.
         Outline([
             -0.538, 0.499, -0.554, 0.493, -0.578, 0.479, -0.607, 0.457, -0.630, 0.433, -0.668, 0.384,
@@ -395,7 +392,7 @@ nonisolated enum PatternArt {
             0.028, 0.415, 0.018, 0.390, 0.004, 0.335, -0.001, 0.329, -0.020, 0.396, -0.030, 0.420,
             -0.047, 0.446, -0.078, 0.476, -0.161, 0.535, -0.178, 0.552, -0.198, 0.579
         ]),
-    ]
+    ])
 
     /// The small heart on top of the rosetta's fern.
     private static let rosettaHeart = Outline([
@@ -423,50 +420,170 @@ nonisolated enum PatternArt {
         return max(milk, tail(p, from: -0.44, to: -0.62, s))
     }
 
-    /// Five smooth layers: a small heart on top, a second heart tucked under its point, a
-    /// big full heart, then two U bands (the first layers poured, pushed out by the rest)
-    /// whose arms hug the big heart's shoulders and curl in at round tips. Thin, even crema
-    /// lines between them; the cut is a hairline that only pulls each layer's bottom into a
-    /// small V, and leaves a thin tail.
-    /// Moves: the base and three more layers pushed in from behind, the top heart, the cut.
-    /// Before the cut every layer is a round blob.
+    /// Traced from the author's photo (`.art-refs/5-layer-tulip/`), mirrored so both halves
+    /// match: a heart on top, two leaf pairs, an inner band, and an outer band whose thin tips
+    /// curl in beside the first pair. Every layer comes to a V on the stem; the stem runs on
+    /// below the art as a thin tail.
+    /// Moves: the base and three more layers pushed in, the heart, the cut. Before the cut the
+    /// newest layer is a round blob, the earlier ones already pushed out into their bands, and
+    /// every V is still a round wave.
     private static func fiveLayerTulip(_ p: P, _ s: Float, _ k: Int) -> Float {
-        let isCut = k >= 6
-        let lean = p.rotated(-0.02)
-        let q = isCut ? cut(lean, depth: 0.045, width: 0.022) : lean
-        // (half width, lobe radius, lobe height, point, where the arms end), from the top
-        // heart to the base. The U bands' arms end at round tips this far from the axis.
-        let hearts: [(Float, Float, Float, Float, Float)] = [
-            (0.18, 0.1, 0.76, 0.53, 0),
-            (0.245, 0.13, 0.5, 0.24, 0),
-            (0.36, 0.18, 0.11, -0.3, 0),
-            (0.52, 0.2, 0.1, -0.48, 0.26),
-            (0.7, 0.26, 0.14, -0.68, 0.4),
-        ]
-        // Poured from the base inward: after k moves the last k layers are in, the newest
-        // one still whole.
-        let poured = hearts.suffix(min(k, 5))
-        var result: Float = .greatestFiniteMagnitude
-        var inner: Float = .greatestFiniteMagnitude
-        for (w, r, lobeY, pointY, armEnd) in poured {
-            let d: Float
-            if isCut {
-                d = roundHeart(q, halfWidth: w, lobe: r, lobeY: lobeY, pointY: pointY, bias: 0.02)
-            } else {
-                // The blob as poured: round, a little above the heart's middle.
-                let top = lobeY + r
-                d = ellipse(q, P(0, (top + pointY) / 2 + 0.03), w * 0.95, (top - pointY) / 2)
-            }
-            var visible = inner == .greatestFiniteMagnitude ? d : layered(d, over: inner, line: 0.038, round: 0.05)
-            if isCut && armEnd > 0 {
-                visible = smax(visible, armEnd - abs(q.x) - 0.6 * (1 - smoothstep(lobeY - 0.1, lobeY + 0.05, q.y)), 0.06)
-            }
-            inner = min(inner, d)
-            result = min(result, visible)
+        if k >= 6 {
+            let d = fiveLayerTulipOutlines.distance(p)
+            return max(fill(d, s), tail(p, from: -0.7, to: -0.9, s, width: 0.013))
         }
-        guard isCut else { return fill(result, s) }
-        return max(fill(result, s), tail(p, from: -0.67, to: -0.9, s, width: 0.016))
+        // Nothing is pulled down along the axis yet: read every layer a little off the axis,
+        // which rounds each V into a wave (the layers are symmetric).
+        let q = P((p.x * p.x + 0.07 * 0.07).squareRoot(), p.y)
+        // The newest layer is still a round blob (centre height, half width, half height),
+        // outer band first.
+        let newest = min(k, 5) - 1
+        let blob: Float
+        switch newest {
+        case 0: blob = ellipse(p, P(0, -0.2), 0.6, 0.5)
+        case 1: blob = ellipse(p, P(0, -0.26), 0.5, 0.35)
+        case 2: blob = ellipse(p, P(0, -0.19), 0.37, 0.24)
+        case 3: blob = ellipse(p, P(0, 0.12), 0.25, 0.2)
+        default: blob = ellipse(p, P(0, 0.54), 0.18, 0.21)
+        }
+        let layers = fiveLayerTulipLayers.distance(q, first: newest)
+        return fill(min(blob, layered(layers, over: blob, line: 0.03, round: 0.02)), s)
     }
+
+    /// The finished 5-layer tulip in the photo frame (+y toward the heart), cup radii: the heart,
+    /// the first leaf pair, then the rest joined along the stem (the second pair, the inner
+    /// band and the outer band with its tips curling in).
+    private static let fiveLayerTulipOutlines = OutlineSet([
+        // The heart.
+        Outline([
+            -0.101, 0.755, -0.122, 0.747, -0.151, 0.729, -0.162, 0.717, -0.173, 0.695, -0.184, 0.649,
+            -0.187, 0.618, -0.180, 0.555, -0.165, 0.506, -0.132, 0.449, -0.093, 0.392, -0.039, 0.330,
+            -0.010, 0.265, -0.004, 0.261, 0.004, 0.261, 0.010, 0.265, 0.018, 0.277, 0.039, 0.330,
+            0.096, 0.396, 0.131, 0.447, 0.165, 0.506, 0.183, 0.572, 0.188, 0.612, 0.184, 0.652,
+            0.174, 0.692, 0.159, 0.721, 0.125, 0.746, 0.108, 0.753, 0.096, 0.755, 0.063, 0.745,
+            0.037, 0.721, 0.025, 0.700, 0.018, 0.670, 0.005, 0.636, -0.001, 0.634, -0.005, 0.636,
+            -0.018, 0.670, -0.026, 0.702, -0.037, 0.721, -0.053, 0.738, -0.065, 0.746
+        ]),
+        // The first leaf pair.
+        Outline([
+            -0.210, 0.322, -0.225, 0.317, -0.236, 0.307, -0.250, 0.285, -0.255, 0.268, -0.260, 0.205,
+            -0.251, 0.150, -0.242, 0.120, -0.217, 0.078, -0.186, 0.036, -0.133, -0.014, -0.049, -0.070,
+            -0.032, -0.087, -0.025, -0.103, -0.016, -0.142, -0.008, -0.204, -0.005, -0.213, 0.001, -0.216,
+            0.008, -0.204, 0.016, -0.142, 0.025, -0.103, 0.032, -0.087, 0.049, -0.070, 0.133, -0.014,
+            0.186, 0.036, 0.217, 0.078, 0.241, 0.117, 0.251, 0.150, 0.260, 0.212, 0.256, 0.265,
+            0.251, 0.283, 0.236, 0.307, 0.220, 0.319, 0.195, 0.323, 0.166, 0.316, 0.092, 0.257,
+            0.050, 0.202, 0.036, 0.189, 0.023, 0.168, 0.009, 0.136, -0.001, 0.132, -0.010, 0.138,
+            -0.023, 0.168, -0.036, 0.189, -0.095, 0.260, -0.166, 0.316, -0.189, 0.322
+        ]),
+        // The second leaf pair and both bands, joined along the stem.
+        Outline([
+            -0.451, 0.305, -0.460, 0.302, -0.478, 0.283, -0.519, 0.257, -0.553, 0.218, -0.586, 0.171,
+            -0.610, 0.109, -0.628, 0.037, -0.633, -0.008, -0.631, -0.098, -0.625, -0.150, -0.606, -0.238,
+            -0.546, -0.371, -0.510, -0.428, -0.478, -0.463, -0.412, -0.531, -0.364, -0.569, -0.306, -0.611,
+            -0.213, -0.658, -0.048, -0.703, -0.024, -0.716, -0.022, -0.721, -0.024, -0.728, -0.020, -0.732,
+            -0.001, -0.735, 0.015, -0.733, 0.024, -0.730, 0.024, -0.716, 0.046, -0.704, 0.208, -0.660,
+            0.308, -0.610, 0.412, -0.531, 0.508, -0.430, 0.547, -0.369, 0.601, -0.253, 0.608, -0.233,
+            0.625, -0.147, 0.631, -0.098, 0.632, 0.007, 0.628, 0.039, 0.610, 0.109, 0.580, 0.182,
+            0.550, 0.222, 0.517, 0.259, 0.478, 0.283, 0.460, 0.302, 0.432, 0.308, 0.410, 0.301,
+            0.401, 0.287, 0.403, 0.265, 0.419, 0.234, 0.427, 0.231, 0.443, 0.242, 0.461, 0.243,
+            0.480, 0.235, 0.511, 0.213, 0.529, 0.191, 0.536, 0.164, 0.561, 0.113, 0.578, 0.013,
+            0.578, -0.014, 0.571, -0.112, 0.562, -0.157, 0.544, -0.219, 0.529, -0.244, 0.504, -0.302,
+            0.474, -0.352, 0.405, -0.434, 0.335, -0.497, 0.280, -0.535, 0.181, -0.587, 0.040, -0.628,
+            0.033, -0.626, 0.035, -0.616, 0.057, -0.592, 0.074, -0.579, 0.189, -0.544, 0.207, -0.532,
+            0.231, -0.522, 0.262, -0.500, 0.302, -0.480, 0.317, -0.465, 0.345, -0.443, 0.444, -0.339,
+            0.468, -0.293, 0.475, -0.273, 0.495, -0.247, 0.513, -0.204, 0.528, -0.124, 0.531, -0.075,
+            0.526, -0.052, 0.519, 0.021, 0.492, 0.080, 0.485, 0.086, 0.477, 0.087, 0.468, 0.080,
+            0.461, 0.067, 0.460, 0.055, 0.462, 0.019, 0.459, -0.000, 0.437, -0.082, 0.396, -0.184,
+            0.378, -0.209, 0.345, -0.266, 0.298, -0.326, 0.277, -0.359, 0.223, -0.411, 0.190, -0.435,
+            0.085, -0.480, 0.062, -0.494, 0.014, -0.535, 0.010, -0.531, 0.010, -0.522, 0.022, -0.457,
+            0.029, -0.437, 0.041, -0.419, 0.073, -0.398, 0.152, -0.364, 0.247, -0.296, 0.291, -0.250,
+            0.330, -0.198, 0.363, -0.125, 0.380, -0.062, 0.384, -0.015, 0.380, 0.008, 0.372, 0.024,
+            0.354, 0.042, 0.335, 0.046, 0.323, 0.042, 0.288, 0.017, 0.267, -0.006, 0.253, -0.028,
+            0.218, -0.066, 0.175, -0.096, 0.147, -0.122, 0.069, -0.181, 0.062, -0.193, 0.049, -0.203,
+            0.053, -0.228, 0.051, -0.236, 0.029, -0.254, 0.013, -0.278, -0.001, -0.286, -0.013, -0.278,
+            -0.029, -0.254, -0.051, -0.236, -0.053, -0.228, -0.049, -0.203, -0.062, -0.193, -0.069, -0.181,
+            -0.147, -0.122, -0.175, -0.096, -0.218, -0.066, -0.253, -0.028, -0.267, -0.006, -0.288, 0.017,
+            -0.323, 0.042, -0.335, 0.046, -0.354, 0.042, -0.370, 0.028, -0.377, 0.016, -0.382, -0.002,
+            -0.384, -0.032, -0.381, -0.059, -0.363, -0.125, -0.331, -0.196, -0.291, -0.250, -0.247, -0.296,
+            -0.152, -0.364, -0.073, -0.398, -0.041, -0.419, -0.029, -0.437, -0.022, -0.457, -0.010, -0.522,
+            -0.010, -0.531, -0.014, -0.535, -0.062, -0.494, -0.085, -0.480, -0.190, -0.435, -0.223, -0.411,
+            -0.277, -0.359, -0.298, -0.326, -0.345, -0.266, -0.378, -0.209, -0.396, -0.184, -0.437, -0.082,
+            -0.459, -0.000, -0.462, 0.019, -0.460, 0.055, -0.461, 0.067, -0.475, 0.086, -0.483, 0.087,
+            -0.490, 0.082, -0.501, 0.066, -0.519, 0.021, -0.526, -0.052, -0.531, -0.075, -0.529, -0.121,
+            -0.513, -0.204, -0.495, -0.247, -0.475, -0.273, -0.468, -0.293, -0.444, -0.339, -0.345, -0.443,
+            -0.317, -0.465, -0.302, -0.480, -0.262, -0.500, -0.231, -0.522, -0.207, -0.532, -0.189, -0.544,
+            -0.076, -0.578, -0.057, -0.592, -0.033, -0.620, -0.033, -0.626, -0.040, -0.628, -0.181, -0.587,
+            -0.280, -0.535, -0.333, -0.498, -0.408, -0.430, -0.484, -0.339, -0.512, -0.287, -0.530, -0.242,
+            -0.544, -0.219, -0.562, -0.157, -0.571, -0.112, -0.578, 0.013, -0.561, 0.116, -0.536, 0.164,
+            -0.530, 0.189, -0.511, 0.213, -0.469, 0.240, -0.449, 0.243, -0.427, 0.231, -0.420, 0.232,
+            -0.402, 0.267, -0.401, 0.287, -0.408, 0.300, -0.428, 0.307
+        ]),
+    ])
+
+    /// Each layer alone, from the outer band (poured first) to the heart (poured last), bridged
+    /// across the axis where the cut later makes the stem.
+    private static let fiveLayerTulipLayers = OutlineSet([
+        Outline([
+            -0.447, 0.306, -0.459, 0.301, -0.475, 0.284, -0.518, 0.256, -0.571, 0.193, -0.588, 0.163,
+            -0.615, 0.087, -0.629, 0.018, -0.630, -0.088, -0.626, -0.131, -0.609, -0.221, -0.599, -0.251,
+            -0.546, -0.367, -0.525, -0.403, -0.482, -0.457, -0.413, -0.528, -0.336, -0.588, -0.303, -0.611,
+            -0.274, -0.623, -0.214, -0.656, -0.189, -0.664, -0.037, -0.704, -0.001, -0.692, 0.014, -0.694,
+            0.031, -0.704, 0.037, -0.704, 0.209, -0.657, 0.277, -0.622, 0.305, -0.610, 0.413, -0.528,
+            0.508, -0.426, 0.546, -0.367, 0.597, -0.256, 0.608, -0.223, 0.626, -0.131, 0.630, -0.092,
+            0.630, 0.015, 0.609, 0.107, 0.588, 0.163, 0.574, 0.189, 0.546, 0.225, 0.514, 0.259,
+            0.477, 0.282, 0.457, 0.302, 0.432, 0.306, 0.412, 0.300, 0.404, 0.288, 0.405, 0.269,
+            0.419, 0.237, 0.425, 0.234, 0.445, 0.243, 0.465, 0.243, 0.479, 0.237, 0.505, 0.220,
+            0.529, 0.194, 0.541, 0.162, 0.560, 0.129, 0.566, 0.108, 0.579, 0.018, 0.580, -0.022,
+            0.572, -0.114, 0.552, -0.204, 0.541, -0.233, 0.486, -0.341, 0.413, -0.428, 0.333, -0.501,
+            0.287, -0.533, 0.232, -0.564, 0.201, -0.576, 0.183, -0.588, 0.056, -0.624, 0.016, -0.645,
+            0.001, -0.648, -0.016, -0.645, -0.056, -0.624, -0.183, -0.588, -0.285, -0.534, -0.333, -0.501,
+            -0.413, -0.428, -0.486, -0.341, -0.549, -0.214, -0.573, -0.111, -0.579, -0.048, -0.580, 0.012,
+            -0.562, 0.124, -0.541, 0.162, -0.529, 0.194, -0.505, 0.220, -0.479, 0.237, -0.465, 0.243,
+            -0.445, 0.243, -0.425, 0.234, -0.419, 0.237, -0.405, 0.269, -0.405, 0.293, -0.412, 0.300,
+            -0.423, 0.305
+        ]),
+        Outline([
+            -0.484, 0.082, -0.497, 0.069, -0.516, 0.025, -0.526, -0.072, -0.526, -0.115, -0.514, -0.166,
+            -0.511, -0.197, -0.493, -0.241, -0.476, -0.265, -0.464, -0.295, -0.441, -0.336, -0.377, -0.408,
+            -0.301, -0.479, -0.185, -0.543, -0.075, -0.576, -0.034, -0.609, -0.001, -0.598, 0.034, -0.609,
+            0.075, -0.576, 0.187, -0.542, 0.305, -0.476, 0.377, -0.408, 0.440, -0.338, 0.464, -0.295,
+            0.476, -0.265, 0.493, -0.241, 0.512, -0.194, 0.514, -0.166, 0.527, -0.112, 0.526, -0.072,
+            0.519, 0.008, 0.515, 0.030, 0.496, 0.071, 0.484, 0.082, 0.474, 0.081, 0.465, 0.064,
+            0.463, 0.009, 0.439, -0.081, 0.400, -0.179, 0.349, -0.267, 0.276, -0.365, 0.240, -0.395,
+            0.223, -0.415, 0.192, -0.437, 0.068, -0.493, 0.019, -0.534, 0.001, -0.538, -0.014, -0.536,
+            -0.025, -0.530, -0.064, -0.495, -0.087, -0.482, -0.194, -0.436, -0.223, -0.415, -0.240, -0.395,
+            -0.278, -0.363, -0.349, -0.267, -0.400, -0.179, -0.438, -0.083, -0.459, -0.007, -0.464, 0.015,
+            -0.465, 0.067, -0.474, 0.081
+        ]),
+        Outline([
+            -0.347, 0.042, -0.362, 0.033, -0.375, 0.016, -0.383, -0.019, -0.383, -0.035, -0.363, -0.118,
+            -0.340, -0.172, -0.324, -0.202, -0.290, -0.248, -0.246, -0.295, -0.151, -0.363, -0.071, -0.396,
+            -0.032, -0.423, -0.001, -0.412, 0.016, -0.415, 0.029, -0.422, 0.036, -0.421, 0.069, -0.397,
+            0.151, -0.363, 0.248, -0.293, 0.290, -0.248, 0.332, -0.190, 0.364, -0.116, 0.383, -0.035,
+            0.379, 0.004, 0.370, 0.025, 0.350, 0.041, 0.338, 0.043, 0.326, 0.039, 0.287, 0.012,
+            0.272, -0.004, 0.255, -0.030, 0.210, -0.075, 0.169, -0.104, 0.145, -0.126, 0.080, -0.178,
+            0.065, -0.207, 0.057, -0.232, 0.045, -0.247, 0.019, -0.267, -0.001, -0.272, -0.021, -0.266,
+            -0.047, -0.245, -0.057, -0.232, -0.065, -0.207, -0.080, -0.178, -0.145, -0.126, -0.169, -0.104,
+            -0.210, -0.075, -0.255, -0.030, -0.274, -0.002, -0.290, 0.015, -0.328, 0.040
+        ]),
+        Outline([
+            -0.211, 0.319, -0.230, 0.308, -0.245, 0.290, -0.252, 0.273, -0.256, 0.245, -0.256, 0.192,
+            -0.248, 0.150, -0.237, 0.121, -0.215, 0.080, -0.187, 0.041, -0.131, -0.013, -0.047, -0.069,
+            -0.033, -0.081, -0.001, -0.072, 0.033, -0.081, 0.047, -0.069, 0.129, -0.015, 0.189, 0.043,
+            0.215, 0.080, 0.237, 0.121, 0.248, 0.150, 0.256, 0.192, 0.256, 0.245, 0.252, 0.271,
+            0.246, 0.288, 0.232, 0.307, 0.216, 0.317, 0.185, 0.319, 0.164, 0.311, 0.098, 0.260,
+            0.050, 0.199, 0.027, 0.175, 0.016, 0.169, -0.001, 0.165, -0.016, 0.169, -0.028, 0.177,
+            -0.050, 0.199, -0.092, 0.253, -0.127, 0.285, -0.170, 0.315, -0.188, 0.320
+        ]),
+        Outline([
+            -0.104, 0.752, -0.125, 0.744, -0.147, 0.728, -0.163, 0.711, -0.175, 0.683, -0.187, 0.615,
+            -0.179, 0.555, -0.169, 0.519, -0.133, 0.452, -0.096, 0.399, -0.036, 0.329, -0.029, 0.328,
+            -0.014, 0.336, 0.001, 0.338, 0.034, 0.328, 0.096, 0.399, 0.133, 0.452, 0.168, 0.517,
+            0.179, 0.553, 0.187, 0.615, 0.174, 0.686, 0.163, 0.711, 0.145, 0.730, 0.125, 0.744,
+            0.104, 0.752, 0.093, 0.752, 0.067, 0.744, 0.023, 0.705, 0.001, 0.698, -0.023, 0.705,
+            -0.067, 0.744, -0.093, 0.752
+        ]),
+    ])
 
     /// Three hearts poured into each other: two heart-shaped bands, thick at the sides and
     /// thin over the lobes, around a solid heart sitting high and a little to one side.
@@ -587,40 +704,115 @@ nonisolated enum PatternArt {
     }
 
     /// A closed outline (x, y pairs, cup radii) for a shape traced from a reference: signed
-    /// distance, negative inside.
-    struct Outline {
-        private let xs: [Float], ys: [Float]
-        private let low: P, high: P
+    /// distance, negative inside, clamped to ±`margin`. Built once into a grid of distances
+    /// (near the edge by stamping each segment, inside by scanlines) and sampled bilinearly,
+    /// so a pixel costs four reads however many points the outline has. Debug builds draw it
+    /// in a blink instead of the minute a per-pixel walk over every segment took.
+    /// The grid sits behind a plain pointer, never freed (outlines are static art): an array
+    /// would be retained on every read in an unoptimised build, and the art's threads would
+    /// queue on its reference count. Immutable once built, so safe to share.
+    struct Outline: @unchecked Sendable {
+        /// Distances are exact up to this far from the edge (cup radii); beyond, ±margin.
+        static let margin: Float = 0.05
+        /// Grid spacing (cup radii): finer than a pixel of the 768 px art, well under the
+        /// edge softness.
+        static let cell: Float = 0.003
+        private let origin: P
+        private let columns: Int, rows: Int
+        private let grid: UnsafeMutablePointer<Float>
 
         init(_ flat: [Float]) {
-            xs = stride(from: 0, to: flat.count, by: 2).map { flat[$0] }
-            ys = stride(from: 1, to: flat.count, by: 2).map { flat[$0] }
-            low = P(xs.min()!, ys.min()!)
-            high = P(xs.max()!, ys.max()!)
+            let xs = stride(from: 0, to: flat.count, by: 2).map { flat[$0] }
+            let ys = stride(from: 1, to: flat.count, by: 2).map { flat[$0] }
+            let margin = Self.margin, cell = Self.cell
+            let origin = P(xs.min()! - margin, ys.min()! - margin)
+            let columns = Int(((xs.max()! + margin - origin.x) / cell).rounded(.up)) + 1
+            let rows = Int(((ys.max()! + margin - origin.y) / cell).rounded(.up)) + 1
+            var grid = [Float](repeating: margin, count: columns * rows)
+            grid.withUnsafeMutableBufferPointer { g in
+                // Unsigned distance near each segment.
+                var j = xs.count - 1
+                for i in 0..<xs.count {
+                    let ax = xs[j], ay = ys[j], ex = xs[i] - ax, ey = ys[i] - ay
+                    let length2 = max(ex * ex + ey * ey, 1e-12)
+                    let c0 = max(Int(((min(ax, xs[i]) - margin - origin.x) / cell).rounded(.down)), 0)
+                    let c1 = min(Int(((max(ax, xs[i]) + margin - origin.x) / cell).rounded(.up)), columns - 1)
+                    let r0 = max(Int(((min(ay, ys[i]) - margin - origin.y) / cell).rounded(.down)), 0)
+                    let r1 = min(Int(((max(ay, ys[i]) + margin - origin.y) / cell).rounded(.up)), rows - 1)
+                    for r in r0...r1 {
+                        let wy = origin.y + Float(r) * cell - ay
+                        for c in c0...c1 {
+                            let wx = origin.x + Float(c) * cell - ax
+                            let h = min(max((wx * ex + wy * ey) / length2, 0), 1)
+                            let dx = wx - ex * h, dy = wy - ey * h
+                            let d = (dx * dx + dy * dy).squareRoot()
+                            if d < g[r * columns + c] { g[r * columns + c] = d }
+                        }
+                    }
+                    j = i
+                }
+                // Inside: even-odd along each row.
+                var crossings: [Float] = []
+                for r in 0..<rows {
+                    let y = origin.y + Float(r) * cell
+                    crossings.removeAll(keepingCapacity: true)
+                    var j = xs.count - 1
+                    for i in 0..<xs.count {
+                        let ay = ys[j], by = ys[i]
+                        if (ay > y) != (by > y) {
+                            crossings.append(xs[j] + (y - ay) / (by - ay) * (xs[i] - xs[j]))
+                        }
+                        j = i
+                    }
+                    crossings.sort()
+                    for k in stride(from: 0, to: crossings.count - 1, by: 2) {
+                        let c0 = max(Int(((crossings[k] - origin.x) / cell).rounded(.up)), 0)
+                        let c1 = min(Int(((crossings[k + 1] - origin.x) / cell).rounded(.up)) - 1, columns - 1)
+                        guard c0 <= c1 else { continue }
+                        for c in c0...c1 { g[r * columns + c] = -g[r * columns + c] }
+                    }
+                }
+            }
+            self.origin = origin
+            self.columns = columns
+            self.rows = rows
+            self.grid = .allocate(capacity: grid.count)
+            self.grid.initialize(from: grid, count: grid.count)
         }
 
         func distance(_ p: P) -> Float {
-            // Far from the shape only "outside" matters.
-            let margin: Float = 0.05
-            if p.x < low.x - margin || p.x > high.x + margin || p.y < low.y - margin || p.y > high.y + margin {
-                return margin
+            let fx = (p.x - origin.x) / Self.cell, fy = (p.y - origin.y) / Self.cell
+            guard fx >= 0, fy >= 0, fx < Float(columns - 1), fy < Float(rows - 1) else { return Self.margin }
+            let c = Int(fx), r = Int(fy)
+            let tx = fx - Float(c), ty = fy - Float(r)
+            let i = r * columns + c
+            let top = grid[i] + (grid[i + 1] - grid[i]) * tx
+            let bottom = grid[i + columns] + (grid[i + columns + 1] - grid[i + columns]) * tx
+            return top + (bottom - top) * ty
+        }
+    }
+
+    /// Several outlines read together, behind a plain pointer for the same reason as
+    /// `Outline`'s grid.
+    struct OutlineSet: @unchecked Sendable {
+        private let items: UnsafeMutablePointer<Outline>
+        let count: Int
+
+        init(_ outlines: [Outline]) {
+            count = outlines.count
+            items = .allocate(capacity: count)
+            items.initialize(from: outlines, count: count)
+        }
+
+        subscript(i: Int) -> Outline { items[i] }
+
+        /// The nearest of the first `n` outlines (all by default).
+        func distance(_ p: P, first n: Int = .max) -> Float {
+            var d = Float.greatestFiniteMagnitude
+            for i in 0..<min(n, count) {
+                d = min(d, items[i].distance(p))
             }
-            var nearest = Float.greatestFiniteMagnitude
-            var inside = false
-            var j = xs.count - 1
-            for i in 0..<xs.count {
-                let ax = xs[j], ay = ys[j], bx = xs[i], by = ys[i]
-                let ex = bx - ax, ey = by - ay, wx = p.x - ax, wy = p.y - ay
-                let h = min(max((wx * ex + wy * ey) / (ex * ex + ey * ey), 0), 1)
-                let dx = wx - ex * h, dy = wy - ey * h
-                nearest = min(nearest, dx * dx + dy * dy)
-                if (ay > p.y) != (by > p.y), p.x < ax + (p.y - ay) / (by - ay) * ex {
-                    inside.toggle()
-                }
-                j = i
-            }
-            let d = nearest.squareRoot()
-            return inside ? -d : d
+            return d
         }
     }
 

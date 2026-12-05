@@ -25,12 +25,13 @@ struct PatternArtStageTests {
         // the author's photos"); the author approved these two.
         .rippleHeart: 0x8e6305f0f8b54d6b,
         .simpleTulip: 0xa58c29af894cdd26,
-        // Redrawn again from new references (DECISIONS "Winged heart, rosetta and 5-layer
-        // tulip redrawn again").
-        .fiveLayerTulip: 0xa5c72c4ee0b40a31,
+        // Traced from the author's photo: a heart, two leaf pairs, an inner band and an outer
+        // band with curled tips (DECISIONS "5-layer tulip traced from the author's photo").
+        .fiveLayerTulip: 0xddd464651c416e46,
         // Traced from the author's vector reference: five leaf chevrons under a small heart
-        // in a two-band tulip cup (DECISIONS "Rosetta traced from the vector reference").
-        .rosetta: 0x8a04f91527590368,
+        // in a two-band tulip cup (DECISIONS "Rosetta traced from the vector reference"),
+        // read from a distance grid since "5-layer tulip traced from the author's photo".
+        .rosetta: 0xb53019ed62ff1425,
         // Redrawn as one big heart, every wing ending on the heart (DECISIONS "Winged heart
         // is one big heart").
         .wingedHeart: 0x53b602d90c43e74c,

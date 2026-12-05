@@ -437,3 +437,14 @@ Each step gets its own branch and PR. Brand work (palette, icon) can run in para
   - **Left out:** the reference's lighter-brown shading. The art only draws milk on crema.
 - **Choreography unchanged:** bloom, wiggle back, cut −0.78 → 0.88. The heart and the frame's point sit inside the cut's ends.
 - **Why:** "make exact like that". Tracing matches the picture more closely than hand-tuned curves.
+
+## 2026-12-05 — 5-layer tulip traced from the author's photo
+
+- **What:** the author sent three new 5-layer tulip photos (`.art-refs/5-layer-tulip/`, not in git) and asked for the art to match them as closely as possible. The art is now traced from the most top-down one (15.31.54): turned so its axis is upright, the tilted cup stretched back to a circle, mirrored so both halves match. The other two show the same design and served as a cross-check.
+  - **Shapes (from the top):** a heart; a first leaf pair; a wider second pair; an inner band; a thin outer band whose tips curl in beside the first pair. Every layer comes to a V on the stem, and the stem runs on below the art as a thin tail.
+  - **Tracing:** each pixel's milk is judged against the brightest milk near it, so the outer band's thin, dim tips survive. Overlaid on the photo, the edges match except at the dim tips.
+  - **Supersedes** "Winged heart, rosetta and 5-layer tulip redrawn again" for this pattern: smooth round hearts in two U bands with a hairline cut.
+  - **Stages:** after each push, the layers already poured show as their bands and the newest is a round blob. Until the cut, each V is still a round wave. The cut makes the V's, the stem and the tail.
+- **Choreography:** the pushes move to where each new blob sits: 0.2, 0.26, 0.19, −0.12, −0.54 (durations and texts unchanged). The cut stays −0.8 → 0.9.
+- **Outlines read from a grid:** `Outline` (used by the rosetta and now this pattern) used to walk every segment for every pixel. In the Debug build the author runs on the phone, the art then took about a minute to appear (75 s for this pattern, 47 s for the rosetta, on a Mac). Each outline is now built once into a signed-distance grid (0.003 cup radii) and sampled bilinearly. Its data sits behind plain pointers, so the art's threads don't queue on array reference counts. Both build in about 0.1 s, plus about 0.15 s once per launch. The rosetta looks the same; its fingerprint changed slightly.
+- **Why:** "match exact same as close as possible to those". Tracing matches a picture more closely than hand-tuned shapes.

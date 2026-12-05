@@ -72,7 +72,7 @@ final class PracticeStore {
     /// ended; a discarded pour is never recorded. Also re-plans reminders, which removes
     /// today's.
     ///
-    /// - Parameter tutorialTarget: the pattern of a tutorial, or nil for a free pour on Home.
+    /// - Parameter tutorialTarget: the pattern of a tutorial, or nil for Home's pour (which counts).
     @discardableResult
     func record(_ result: PourResult, tutorialTarget: Pattern? = nil, image: Data? = nil) throws -> MasteryOutcome {
         let entry = PourEntry(date: now(), result: result, tutorialTarget: tutorialTarget, image: image)

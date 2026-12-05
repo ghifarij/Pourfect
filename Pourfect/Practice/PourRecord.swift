@@ -17,7 +17,7 @@ nonisolated struct PourRecord: Sendable, Equatable, Identifiable {
     var closest: Pattern
     /// 0…100.
     var score: Int
-    /// The pattern a tutorial poured, or nil for a free pour on Home.
+    /// The pattern a tutorial poured, or nil for Home's pour.
     var tutorialTarget: Pattern?
 
     init(id: UUID = UUID(), date: Date, pattern: Pattern?, closest: Pattern, score: Int,
@@ -40,7 +40,7 @@ nonisolated struct PourRecord: Sendable, Equatable, Identifiable {
     /// A tutorial that reached its last move (an unfinished one records no pattern).
     var isFinishedTutorial: Bool { isTutorial && pattern != nil }
 
-    /// The pattern this pour counts for: its recognised pattern on a free pour. A tutorial
+    /// The pattern this pour counts for: its pattern on Home's pour, when finished. A tutorial
     /// keeps the streak but counts for no pattern: no mastery, pour count or best pour
     /// (DECISIONS "Free Home pour, Gallery tutorials, 9 patterns", "Gallery tutorials
     /// implementation choices").
@@ -48,7 +48,7 @@ nonisolated struct PourRecord: Sendable, Equatable, Identifiable {
         isTutorial ? nil : pattern
     }
 
-    /// A free pour, recognised and Good (≥ 70).
+    /// Home's pour, finished and Good (≥ 70).
     var countsTowardMastery: Bool {
         creditedPattern != nil && score >= PourResult.goodScore
     }

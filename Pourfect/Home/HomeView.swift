@@ -3,9 +3,9 @@
 //  Pourfect
 //
 //  The root of the app (DECISIONS "Navigation (Fuely pattern)", "Two screens only"): one tap
-//  on the cup starts a free pour, which names no pattern: the hand is read as it pours
-//  (DECISIONS "Free Home pour, Gallery tutorials, 9 patterns"). The streak sits top-left;
-//  Gallery and Settings top-right.
+//  on the cup starts the guided pour of the pattern named above it, which counts toward that
+//  pattern's mastery; a menu changes the pattern (DECISIONS "Home pours the picked pattern,
+//  guided"). The streak sits top-left; Gallery and Settings top-right.
 //  Under the cup, until the first finished tutorial, one line opens the monk's head
 //  tutorial. Below that, the streak in plain words, rest days held, and the longest run and
 //  total days practiced, quietly.
@@ -19,6 +19,8 @@ struct HomeView: View {
 
     var body: some View {
         let streak = StreakDisplay(store.streak)
+        let progress = store.progress
+        let pattern = PracticeSettings.homePattern(chosen: store.settings.chosenHomePattern, progress: progress)
         GeometryReader { proxy in
             ScrollView {
                 VStack(spacing: 28) {
@@ -27,8 +29,9 @@ struct HomeView: View {
                             .transition(.opacity)
                     }
                     Spacer(minLength: 0)
+                    HomePatternPicker(pattern: pattern, progress: progress) { store.settings.chosenHomePattern = $0 }
                     VStack(spacing: 8) {
-                        HomeCupButton(action: router.startPour)
+                        HomeCupButton(pattern: pattern) { router.startPour(pattern) }
                         if TutorialHint.isShown(for: store.pours) {
                             HomeTutorialHint { router.startTutorial(TutorialHint.pattern) }
                         }

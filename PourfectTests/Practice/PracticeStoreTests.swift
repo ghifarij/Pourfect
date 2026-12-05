@@ -88,6 +88,31 @@ struct PracticeStoreTests {
         #expect(makeStore().pours.last?.isFinishedTutorial == true)
     }
 
+    /// Home's pour and the tutorial are the same guided pour; only the request differs. The
+    /// pour screen records `request.tutorialPattern` as the tutorial target.
+    @Test func homesGuidedPourCountsTowardItsPatternAndTheTutorialDoesNot() throws {
+        let store = makeStore()
+        func guidedResult() -> PourResult {
+            var driver = GuidedDriver(.heart)
+            driver.perfectPour()
+            return GuidedPourScore(engine: driver.engine).result(for: driver.engine)
+        }
+
+        let home = PourRequest.pour(.heart)
+        let result = guidedResult()
+        let counted = try store.record(result, tutorialTarget: home.tutorialPattern)
+        #expect(counted.countedTowardMastery)
+        #expect(counted.progressLine == "Heart 1 / 3")
+        let card = ResultCardModel(result: result, outcome: counted, tutorial: home.tutorialPattern)
+        #expect(card.actions == .pourAgainAndSave)
+        #expect(card.progressLine == "Heart 1 / 3")
+
+        let tutorial = PourRequest.tutorial(.heart)
+        let practice = try store.record(guidedResult(), tutorialTarget: tutorial.tutorialPattern)
+        #expect(practice.countedTowardMastery == false)
+        #expect(store.progress(for: .heart).qualifyingPours == 1)
+    }
+
     @Test func unrecognisedPoursKeepTheStreakButNotMastery() throws {
         let store = makeStore()
         for day in 28...30 {

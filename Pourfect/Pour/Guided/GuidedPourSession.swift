@@ -13,8 +13,8 @@
 //  - Off the guide: a real low pour, so the simulation floats stray white where it lands.
 //
 //  It is also the renderer's `ArtOverlaySource`. Driven on the main actor by the display loop.
-//  Used for the tutorial (`PourRequest.Kind.tutorial`); the free Home pour is
-//  `FreePourSession`.
+//  Used for every pour in the app: Home's pour of the picked pattern (`PourRequest.Kind.pour`)
+//  and the tutorial (`.tutorial`). The parked free pour (DEBUG only) is `FreePourSession`.
 //
 
 import CoreGraphics

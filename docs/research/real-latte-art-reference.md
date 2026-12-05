@@ -2,9 +2,7 @@
 
 Research date: 2026-12-01. Goal: describe real, barista-poured latte art precisely enough to redraw Pourfect's 10 pattern illustrations.
 
-Photos are in the session scratchpad. They are temporary and may be cleared:
-`/private/tmp/claude-501/-Users-afgaghifari-Vibecoding-Pourfect/3c044dd1-64c6-4ffe-80e3-00bdbefdbe15/scratchpad/latte-refs/<pattern>/`
-(In this doc, `latte-refs/` means that folder.)
+The photos were private drawing references and are not kept. The file names below are kept with each photo's source and license.
 
 Sources: Wikimedia Commons and Openverse (Flickr). Licenses are listed per photo. Several Flickr photos are CC BY-NC or NC-SA. Use them only as private drawing references. Do not ship or redistribute them in the app.
 
@@ -221,15 +219,3 @@ Sources: Wikimedia Commons and Openverse (Flickr). Licenses are listed per photo
 - **5-layer tulip:** the clean photos show 4 stacked layers. The Maxstein5 photo has 5 or more layers, but its base is a winged ripple. Layer widths for 5 layers are interpolated from these photos.
 - **Stacked hearts:** the name is used for different things. These photos show the nested (wrapped) form, which matches what the app wants.
 - Many photos are taken at an angle (an ellipse, not a circle). Proportions were estimated by correcting for the angle by eye. Treat the numbers as ±20%.
-
-## Author's picks (2026-12-03)
-
-The author picked one target photo per pattern for the art redraw; winged heart, rosetta and 5-layer tulip were re-picked on 2026-12-04 from a wider search (other candidates in `.art-refs/candidates/`). Ripple heart and simple tulip are approved. They are temporary, private targets only (licenses don't matter: nothing is uploaded or shipped). Copies live in `.art-refs/` (gitignored). Draw in the pour view: point at the top of the screen. **Once the in-app art matches, delete `.art-refs/` and this table: the app's own `PatternArt` becomes the only reference.**
-
-| Pattern | Photo | Source | Notes from the author |
-|---|---|---|---|
-| Ripple heart | `.art-refs/ripple-heart.jpg` | https://commons.wikimedia.org/wiki/File:Latte-heart.jpg (Calebhsimone, CC BY-SA 4.0) | Wide heart, 6–7 crisp nested rings, widest in the lobes, converging to the point. |
-| Simple tulip | `.art-refs/simple-tulip.jpg` | https://www.flickr.com/photos/10559879@N00/54153148113 (avlxyz, CC BY-NC 2.0, reference only) | High-contrast 2-stack: notched top heart in a broad base whose arms rise to the heart's shoulders; long cut tail. |
-| Winged heart | `.art-refs/winged-heart.jpg` (also `candidates/winged-heart/03.jpg`) | https://www.youtube.com/watch?v=Z1E3pS4TzcU (thumbnail); https://www.youtube.com/watch?v=HHyeonS6A34 | Re-picked 2026-12-04: **the wings cover the whole heart.** Solid heart wrapped by 8–10 fine bands that rise past its lobes and curl in toward a narrow crema V above the notch; the cut pulls them into chevrons below the point. |
-| Rosetta | `.art-refs/rosetta.jpg` (also `candidates/rosetta/07.jpg`) | https://www.pinterest.com/pin/291819250831883082/; https://gem.flightfm.co.uk/how-to-pour-a-rosetta-latte-how-to-rosetta-latte-art-a-step-by-step-guide-for-beginners/ | Re-picked 2026-12-04: **two layers cover the whole rosetta** ("frame rosetta"): two bands per side from the base, where they meet under the fern, up its full length, curling in over the top beside the tip. |
-| 5-layer tulip | `.art-refs/five-layer-tulip.jpg` | https://www.youtube.com/shorts/fzScsa0Dlxg | Re-picked 2026-12-04: **smooth layers.** Small heart, second heart, a big full heart, then two U bands whose round arm tips curl in over the big heart's shoulders; even thin crema lines; the cut is a hairline, not a split. |

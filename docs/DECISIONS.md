@@ -203,7 +203,7 @@ Each step gets its own branch and PR. Brand work (palette, icon) can run in para
   - Reset never produces a result. A recognition still running for a reset cup is dropped.
 - **Cost:** about 5–10 ms per pour in a release build on a Mac. Hot loops use scalar math on raw buffers, so a Debug build stays at about 40 ms. Recognition runs in a detached task off the main actor.
 - **Reference pours:**
-  - Scripted pours for all 10 patterns run headless through the real simulation (DEBUG `-exportReferencePours YES`). They are stored as 128² fixtures in `PourfectTests/Fixtures/ReferencePours` and shown in `docs/prototype/reference-pours*.png`.
+  - Scripted pours for all 10 patterns run headless through the real simulation (DEBUG `-exportReferencePours YES`). They are stored as 128² fixtures in `PourfectTests/Fixtures/ReferencePours`.
   - Sim physics were not retuned.
 - **Simulation gaps:**
   - **Rosetta:** reads as a fan with curls at the base (recognized, 42).
@@ -448,3 +448,8 @@ Each step gets its own branch and PR. Brand work (palette, icon) can run in para
 - **Choreography:** the pushes move to where each new blob sits: 0.2, 0.26, 0.19, −0.12, −0.54 (durations and texts unchanged). The cut stays −0.8 → 0.9.
 - **Outlines read from a grid:** `Outline` (used by the rosetta and now this pattern) used to walk every segment for every pixel. In the Debug build the author runs on the phone, the art then took about a minute to appear (75 s for this pattern, 47 s for the rosetta, on a Mac). Each outline is now built once into a signed-distance grid (0.003 cup radii) and sampled bilinearly. Its data sits behind plain pointers, so the art's threads don't queue on array reference counts. Both build in about 0.1 s, plus about 0.15 s once per launch. The rosetta looks the same; its fingerprint changed slightly.
 - **Why:** "match exact same as close as possible to those". Tracing matches a picture more closely than hand-tuned shapes.
+
+## 2026-12-05 — Repo cleanup
+
+- **What:** the reference photos (`.art-refs/`) and the "Author's picks" table are deleted; `PatternArt` is the only reference for the art from now on. If a pattern needs another redraw, the author sends a new photo for that round. Also removed from git: `docs/prototype/`, `docs/brand/`, `docs/screens/` (session screenshots) and `docs/research/skills-candidates.md`. The README screenshots live in `docs/screenshots/`, and only those four are kept. Session screenshots go in the scratchpad, not in git.
+- **Why:** the author asked to clear everything temporary and keep the project as small as possible. Old screenshots went stale with every redraw, and git history keeps them anyway.

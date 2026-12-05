@@ -4,8 +4,8 @@
 //
 //  What each pattern looks like when a barista pours it, for display: the gallery's locked
 //  silhouettes and milk stand-ins, and the tutorial's guide outline.
-//  Built from the anatomy in docs/research/real-latte-art-reference.md and checked side by
-//  side against reference photos (scripts/render_pattern_art.swift renders the comparison).
+//  Built from the anatomy in docs/research/real-latte-art-reference.md. To review it,
+//  scripts/render_pattern_art.sh renders every pattern to PNGs.
 //
 //  The art shows the inside of a pour, not just an outline: thin crema lines between nested
 //  layers, ripple rings, rosetta leaf chevrons, and the cut-through that pulls
@@ -283,7 +283,7 @@ nonisolated enum PatternArt {
     }
 
     /// A fern of five leaf pairs under a small heart, held in a tulip cup of two bands, traced
-    /// from the author's vector reference (`.art-refs/rosetta/`, mirrored so both halves match).
+    /// from the author's vector reference (mirrored so both halves match).
     /// Each leaf pair is one chevron: round, pointed leaves rising out from a V on the axis,
     /// widest low down. The outer band is thick, hugs the rim and ends in a pointed tip beside
     /// the heart; the thin inner band ends lower, beside the second leaf pair. Both come to a
@@ -420,7 +420,7 @@ nonisolated enum PatternArt {
         return max(milk, tail(p, from: -0.44, to: -0.62, s))
     }
 
-    /// Traced from the author's photo (`.art-refs/5-layer-tulip/`), mirrored so both halves
+    /// Traced from the author's photo, mirrored so both halves
     /// match: a heart on top, two leaf pairs, an inner band, and an outer band whose thin tips
     /// curl in beside the first pair. Every layer comes to a V on the stem; the stem runs on
     /// below the art as a thin tail.

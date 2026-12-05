@@ -2,13 +2,20 @@
 //  PourScreen.swift
 //  Pourfect
 //
-//  The pour: the phone is the cup and a finger is the milk. The cup fills the screen with
-//  no bars; only a close button and Start over float at the top, away from the pouring
-//  hand. When the pour ends it is recognised, its picture rendered, the pour recorded, and
-//  the result card slides up.
+//  The pour: the phone is the cup and a finger is the milk. Every pour has two stages: fill
+//  the base, then draw. Two kinds share this screen through `PourScreenSession`:
 //
-//  A drill (`PourRequest.target`) shows the target's faint guide outline and records the
-//  pour with `drillTarget`.
+//  - **Free (Home):** `FreePourSession`. No pattern is named; the hand is read against every
+//    pattern and the closest match's art appears as it's poured. The panel shows only the
+//    fill, then "Level and draw" (DECISIONS "Free Home pour, Gallery tutorials, 9 patterns").
+//  - **Tutorial (Gallery, Home's first-time hint):** `GuidedPourSession`, the step-by-step
+//    pour with guide lines, target ring/dot and move panel (DECISIONS "Guided two-stage
+//    pour"). Recorded as a tutorial: it keeps the streak and counts for no pattern. Its card
+//    offers Again / Done, no Save to Photos.
+//
+//  The cup fills the screen; Close, the tutorial's pattern name and Start over float at the
+//  top. When the pour ends it is scored, its picture rendered, the pour recorded, and the
+//  result card slides up.
 //
 //  DEBUG: the stats readout, haptic–gyro probe and Set level come back with the
 //  `-pourDebugTools YES` launch argument or by long-pressing Start over. In the Simulator the
@@ -26,7 +33,7 @@ struct PourScreen: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.colorScheme) private var colorScheme
 
-    @State private var session: PourSession
+    @State private var session: any PourScreenSession
     @State private var haptics: PourHaptics
     @State private var simulation: PourSimulation?
     @State private var stats: SimulationStats = .zero
@@ -36,6 +43,8 @@ struct PourScreen: View {
     @State private var photoState: PhotoSaveState = .idle
     /// How far down the floating buttons reach, so the result card never covers Close.
     @State private var topBarBottom: CGFloat = 0
+    /// Height of the guide panel, so the DEBUG tilt pad sits above it.
+    @State private var panelHeight: CGFloat = 0
     /// Bumped by every reset, so work still running for an old cup is dropped.
     @State private var cupGeneration = 0
     #if DEBUG
@@ -48,10 +57,12 @@ struct PourScreen: View {
         self.request = request
         let haptics = PourHaptics(isEnabled: settings.hapticsEnabled)
         _haptics = State(initialValue: haptics)
-        // The cup hand is stored for later (pour audio panning, which side the pitcher
-        // comes from); nothing in today's pour depends on it.
         let motion = CupMotionSources.makeDefault(calibration: settings.cupLevelCalibration)
-        _session = State(initialValue: PourSession(motion: motion, haptics: haptics))
+        let session: any PourScreenSession = switch request.kind {
+        case .free: FreePourSession(motion: motion, haptics: haptics)
+        case .tutorial(let pattern): GuidedPourSession(choreography: .of(pattern), motion: motion, haptics: haptics)
+        }
+        _session = State(initialValue: session)
         quality = MTLCreateSystemDefaultDevice().map(SimulationQuality.recommended(for:)) ?? .reduced
     }
 
@@ -67,11 +78,12 @@ struct PourScreen: View {
                         if case .success(let sim) = result { simulation = sim }
                     }
                 )
-                .accessibilityLabel(request.target.map { "Cup of espresso, drill: \($0.displayName)" } ?? "Cup of espresso")
+                .accessibilityLabel(request.tutorialPattern.map { "Cup of espresso, \($0.displayName) tutorial" }
+                                    ?? "Cup of espresso")
                 .accessibilityHint("Touch and drag to pour milk. Tilt the phone to tilt the cup.")
 
-                if let target = request.target, card == nil {
-                    DrillGuideOverlay(pattern: target, geometry: session.geometry)
+                if card == nil, let guided = session as? GuidedPourSession {
+                    GuidedTargetView(session: guided)
                         .transition(.opacity)
                 }
 
@@ -86,7 +98,7 @@ struct PourScreen: View {
                     DebugTiltPad(source: tiltSource)
                         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
                         .padding()
-                        .padding(.bottom, proxy.safeAreaInsets.bottom)
+                        .padding(.bottom, proxy.safeAreaInsets.bottom + panelHeight)
                 }
                 #endif
             }
@@ -99,7 +111,7 @@ struct PourScreen: View {
             if let card {
                 PourResultCard(model: card, photoState: photoState, canSavePhoto: cupImage != nil,
                                hapticsEnabled: store.settings.hapticsEnabled,
-                               pourAgain: resetCup, saveToPhotos: saveToPhotos)
+                               pourAgain: resetCup, saveToPhotos: saveToPhotos, done: router.endPour)
                     .padding(.bottom, 8)
                     // Always sit at the bottom, under the cup, and stop below Close; a card
                     // taller than that (the largest text sizes) scrolls.
@@ -109,14 +121,26 @@ struct PourScreen: View {
                     // right inset is the camera column, clear of the card at the bottom.
                     .ignoresSafeArea(.container, edges: .horizontal)
                     .transition(reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
+            } else {
+                panel
+                    .padding(.bottom, 8)
+                    .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { panelHeight = $0 }
+                    .transition(.opacity)
             }
         }
         .background(Brand.background)
         .statusBarHidden()
         .persistentSystemOverlays(.hidden)
-        .onAppear { session.start() }
-        .onChange(of: session.endReason) { _, reason in
-            if reason != nil { finishPour() }
+        .onAppear {
+            session.reduceMotion = reduceMotion
+            session.start()
+        }
+        .onChange(of: reduceMotion) { session.reduceMotion = reduceMotion }
+        .task {
+            await session.loadArt(side: GuidedPourArtCache.side(for: quality))
+        }
+        .onChange(of: session.hasEnded) { _, ended in
+            if ended { finishPour() }
         }
         .onDisappear {
             session.stop()
@@ -126,6 +150,21 @@ struct PourScreen: View {
 
     // MARK: Chrome
 
+    /// A tutorial names its pattern, plainly (the panel already teaches step by step); the
+    /// free pour names none.
+    private var titleText: String? {
+        request.tutorialPattern?.displayName
+    }
+
+    /// What to do now, under the cup.
+    @ViewBuilder private var panel: some View {
+        switch session {
+        case let guided as GuidedPourSession: GuidedPourPanel(session: guided)
+        case let free as FreePourSession: FreePourPanel(session: free)
+        default: EmptyView()
+        }
+    }
+
     private var topBar: some View {
         HStack {
             Button("Close", systemImage: "xmark", action: router.endPour)
@@ -133,10 +172,11 @@ struct PourScreen: View {
 
             Spacer()
 
-            // The result card says "Drill: X" itself once the pour ends.
-            if let target = request.target, card == nil {
-                Text("Drill: \(target.displayName)")
+            // The result card names the pattern itself once the pour ends.
+            if card == nil, let titleText {
+                Text(titleText)
                     .font(.subheadline.weight(.semibold))
+                    .lineLimit(1)
                     .padding(.horizontal, 14)
                     .padding(.vertical, 8)
                     .brandFloatingCapsule()
@@ -198,28 +238,21 @@ struct PourScreen: View {
         simulation?.reset()
     }
 
-    /// Reads the final foam, renders the cup's picture, recognises the pour off the main
-    /// actor, records it, and shows the card.
+    /// Scores the pour from how the hand moved, renders the cup's picture (free pours only),
+    /// records it, and shows the card.
     private func finishPour() {
-        guard let simulation else { return }
+        let result = session.result()
         let generation = cupGeneration
-        let log = session.gestureLog
-        let target = request.target
+        let tutorial = request.tutorialPattern
         Task {
-            let snapshot = await simulation.snapshotFoam()
-            let image = await simulation.renderCupPNG()
-            #if DEBUG
-            PourCalibrationExport.saveLastPour(snapshot)
-            #endif
-            let evaluated = await Task.detached(priority: .userInitiated) {
-                PatternRecognizer.evaluate(snapshot, log: log)
-            }.value
+            // A tutorial is never shown in the Gallery or saved to Photos: no picture.
+            let image: Data? = if tutorial == nil { await simulation?.renderCupPNG() } else { nil }
             guard generation == cupGeneration else { return }
-            let outcome = try? store.record(evaluated, drillTarget: target, image: image)
+            let outcome = try? store.record(result, tutorialTarget: tutorial, image: image)
             cupImage = image
             photoState = .idle
             withAnimation(reduceMotion ? .easeOut(duration: 0.25) : Brand.Motion.cardEntrance) {
-                card = ResultCardModel(result: evaluated, outcome: outcome, drillTarget: target)
+                card = ResultCardModel(result: result, outcome: outcome, tutorial: tutorial)
             }
         }
     }
@@ -241,9 +274,9 @@ struct PourScreen: View {
         .environment(AppRouter())
 }
 
-#Preview("Drill") {
+#Preview("Tutorial") {
     let store = PracticeStore.preview()
-    PourScreen(request: .drill(.heart), settings: store.settings)
+    PourScreen(request: .tutorial(.heart), settings: store.settings)
         .environment(store)
         .environment(AppRouter())
 }

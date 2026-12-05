@@ -35,9 +35,9 @@ struct GalleryRevealTests {
         #expect(GalleryReveal.pending(all, revealed: [.heart]).isEmpty)
     }
 
-    @Test func drillsNeverMasterSoNeverReveal() {
-        let drills = (0..<5).map { F.pour(.heart, score: 95, at: F.date(2026, 11, 20 + $0), drill: .heart) }
-        #expect(GalleryReveal.pending(tiles(drills), revealed: []).isEmpty)
+    @Test func tutorialsNeverMasterSoNeverReveal() {
+        let tutorials = (0..<5).map { F.pour(.heart, score: 95, at: F.date(2026, 11, 20 + $0), tutorial: .heart) }
+        #expect(GalleryReveal.pending(tiles(tutorials), revealed: []).isEmpty)
     }
 
     @Test func revealedPatternsArePersisted() {
@@ -46,9 +46,9 @@ struct GalleryRevealTests {
         #expect(settings.revealedPatterns.isEmpty)
         settings.markRevealed(.heart)
         settings.markRevealed(.heart)
-        settings.markRevealed(.basicSwan)
-        #expect(settings.revealedPatterns == [.heart, .basicSwan])
-        #expect(PracticeSettings(defaults: defaults).revealedPatterns == [.heart, .basicSwan])
+        settings.markRevealed(.stackedHearts)
+        #expect(settings.revealedPatterns == [.heart, .stackedHearts])
+        #expect(PracticeSettings(defaults: defaults).revealedPatterns == [.heart, .stackedHearts])
     }
 
     @Test func unknownStoredPatternsAreDropped() {

@@ -87,7 +87,7 @@ nonisolated struct GalleryTile: Sendable, Equatable, Identifiable {
     }
 
     /// VoiceOver: "Heart, mastered on 30 November, best score 96", "Rosetta, locked, 2 of 5
-    /// good pours", "Basic swan, locked".
+    /// good pours", "Stacked hearts, locked".
     func accessibilityLabel(_ text: GalleryText) -> String {
         switch state {
         case .locked:

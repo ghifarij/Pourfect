@@ -32,6 +32,8 @@ final class PracticeSettings {
         static let remindersResumedAt = "reminders.resumedAt"
         static let scheduledReminders = "reminders.scheduledFireDates"
         static let revealedPatterns = "gallery.revealedPatterns"
+        /// Home's old pattern pick (removed 2026-12-03, the free Home pour): cleared on launch.
+        static let retiredHomePattern = "home.pattern"
     }
 
     @ObservationIgnored private let defaults: UserDefaults
@@ -111,6 +113,8 @@ final class PracticeSettings {
         // Most people pour with their right hand, so the left holds the cup.
         cupHand = defaults.string(forKey: Key.cupHand).flatMap(CupHand.init(rawValue:)) ?? .left
         hasCompletedOnboarding = defaults.bool(forKey: Key.onboardingComplete)
+        // Home no longer picks a pattern; an old pick is simply dropped.
+        defaults.removeObject(forKey: Key.retiredHomePattern)
         if let stored = defaults.array(forKey: Key.cupLevelReference) as? [Double], stored.count == 3 {
             cupLevelReference = SIMD3(Float(stored[0]), Float(stored[1]), Float(stored[2]))
         } else {

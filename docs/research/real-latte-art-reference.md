@@ -2,9 +2,7 @@
 
 Research date: 2026-12-01. Goal: describe real, barista-poured latte art precisely enough to redraw Pourfect's 10 pattern illustrations.
 
-Photos are in the session scratchpad. They are temporary and may be cleared:
-`/private/tmp/claude-501/-Users-afgaghifari-Vibecoding-Pourfect/3c044dd1-64c6-4ffe-80e3-00bdbefdbe15/scratchpad/latte-refs/<pattern>/`
-(In this doc, `latte-refs/` means that folder.)
+The photos were private drawing references and are not kept. The file names below are kept with each photo's source and license.
 
 Sources: Wikimedia Commons and Openverse (Flickr). Licenses are listed per photo. Several Flickr photos are CC BY-NC or NC-SA. Use them only as private drawing references. Do not ship or redistribute them in the app.
 

@@ -179,7 +179,6 @@ extension Pattern {
         case .threeLayerTulip: "tulip-3"
         case .fiveLayerTulip: "tulip-5"
         case .stackedHearts: "stacked-hearts"
-        case .basicSwan: "swan"
         }
     }
 }

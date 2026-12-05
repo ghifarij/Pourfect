@@ -3,9 +3,9 @@
 //  Pourfect
 //
 //  The pictures the gallery draws, built once and kept for the session: pattern art masks
-//  (computed from `PatternArt` off the main actor; tinted dark for a locked tile, milk for the
-//  "how to pour it" card and a picture-less mastered pour), and best-pour pictures (the stored PNG plus a decoded thumbnail), keyed by pour so a new best pour
-//  replaces the old one.
+//  (computed from `PatternArt` off the main actor; tinted dark for a locked tile, milk for a
+//  picture-less mastered pour), and best-pour pictures (the stored PNG plus a decoded
+//  thumbnail), keyed by pour so a new best pour replaces the old one.
 //
 
 import SwiftUI

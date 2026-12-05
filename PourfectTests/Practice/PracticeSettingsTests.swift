@@ -24,6 +24,18 @@ struct PracticeSettingsTests {
         #expect(settings.showsRemindersPausedNote == false)
     }
 
+    @Test func homesOldPatternPickIsDroppedSafely() {
+        // Home picked a pattern before the free pour (2026-12-03); a stored pick, valid or not,
+        // is ignored and cleared.
+        for stored in ["rosetta", "basicSwan", "nonsense"] {
+            let defaults = UserDefaults.fresh()
+            defaults.set(stored, forKey: "home.pattern")
+            let settings = PracticeSettings(defaults: defaults)
+            #expect(settings.hasCompletedOnboarding == false)
+            #expect(defaults.object(forKey: "home.pattern") == nil)
+        }
+    }
+
     @Test func valuesPersistAcrossInstances() {
         let defaults = UserDefaults.fresh()
         let settings = PracticeSettings(defaults: defaults)

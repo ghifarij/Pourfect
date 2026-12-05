@@ -35,13 +35,15 @@ nonisolated enum PourfectSchemaV1: VersionedSchema {
         var definitionScore: Double
         var tipKindRaw: String
         var tipText: String
+        /// A tutorial pour (stored under the concept's first name, "drill"; no migration).
         var isDrill: Bool
+        /// The tutorial's `Pattern.rawValue`, or nil for a free pour.
         var drillTargetRaw: String?
         /// A small PNG of the finished cup, filled in by the result screen. Kept outside the
         /// store's main file.
         @Attribute(.externalStorage) var image: Data?
 
-        init(id: UUID = UUID(), date: Date, result: PourResult, drillTarget: Pattern? = nil, image: Data? = nil) {
+        init(id: UUID = UUID(), date: Date, result: PourResult, tutorialTarget: Pattern? = nil, image: Data? = nil) {
             self.id = id
             self.date = date
             patternRaw = result.pattern?.rawValue
@@ -55,8 +57,8 @@ nonisolated enum PourfectSchemaV1: VersionedSchema {
             definitionScore = Double(result.breakdown.definition)
             tipKindRaw = result.tip.kind.rawValue
             tipText = result.tip.text
-            isDrill = drillTarget != nil
-            drillTargetRaw = drillTarget?.rawValue
+            isDrill = tutorialTarget != nil
+            drillTargetRaw = tutorialTarget?.rawValue
             self.image = image
         }
     }
@@ -72,7 +74,8 @@ nonisolated enum PourfectMigrationPlan: SchemaMigrationPlan {
 extension PourEntry {
     var pattern: Pattern? { patternRaw.flatMap(Pattern.init(rawValue:)) }
     var closest: Pattern { Pattern(rawValue: closestRaw) ?? pattern ?? .monksHead }
-    var drillTarget: Pattern? { drillTargetRaw.flatMap(Pattern.init(rawValue:)) }
+    /// The pattern a tutorial poured, or nil for a free pour.
+    var tutorialTarget: Pattern? { drillTargetRaw.flatMap(Pattern.init(rawValue:)) }
 
     var breakdown: ScoreBreakdown {
         ScoreBreakdown(shape: Float(shapeScore), symmetry: Float(symmetryScore), centering: Float(centeringScore),
@@ -81,7 +84,7 @@ extension PourEntry {
 
     /// The tip as stored; the text is what the user saw, even if the wording changes later.
     var tip: PourTip {
-        var tip = PourTip(PourTip.Kind(rawValue: tipKindRaw) ?? .startLow)
+        var tip = PourTip(PourTip.Kind(rawValue: tipKindRaw) ?? .followGuide)
         tip.text = tipText
         return tip
     }
@@ -91,10 +94,10 @@ extension PourEntry {
                    breakdown: breakdown, tip: tip)
     }
 
-    /// A stored drill whose target no longer exists stays a drill aimed at what it poured, so
-    /// it still never counts toward mastery.
+    /// A stored tutorial whose target no longer exists stays a tutorial aimed at what it
+    /// poured, so it still counts for no pattern.
     var record: PourRecord {
         PourRecord(id: id, date: date, pattern: pattern, closest: closest, score: score,
-                   drillTarget: isDrill ? (drillTarget ?? pattern ?? closest) : nil)
+                   tutorialTarget: isDrill ? (tutorialTarget ?? pattern ?? closest) : nil)
     }
 }

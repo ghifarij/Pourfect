@@ -125,6 +125,7 @@ struct PourMetalView: UIViewRepresentable {
             for _ in 0..<steps {
                 sim.encodeStep(source.nextStep(), commandBuffer: cb)
             }
+            sim.overlay = (source as? ArtOverlaySource)?.artOverlayFrame()
             // Fetch the drawable as late as possible.
             if let pass = view.currentRenderPassDescriptor, let drawable = view.currentDrawable {
                 let bounds = view.bounds.size

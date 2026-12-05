@@ -21,11 +21,8 @@ nonisolated struct GallerySection: Sendable, Equatable, Identifiable {
     /// Every tier that has a pattern, in order. `progress` may be in any order.
     static func sections(from progress: [PatternProgress]) -> [GallerySection] {
         let byPattern = Dictionary(progress.map { ($0.pattern, $0) }, uniquingKeysWith: { first, _ in first })
-        return PatternTier.allCases.compactMap { tier in
-            let tiles = Pattern.allCases
-                .filter { $0.tier == tier }
-                .map { GalleryTile(progress: byPattern[$0] ?? .empty($0)) }
-            return tiles.isEmpty ? nil : GallerySection(tier: tier, tiles: tiles)
+        return PatternTier.withPatterns.map { tier in
+            GallerySection(tier: tier, tiles: tier.patterns.map { GalleryTile(progress: byPattern[$0] ?? .empty($0)) })
         }
     }
 }

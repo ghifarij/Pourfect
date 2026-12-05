@@ -9,10 +9,9 @@
 //  - A free pour counts toward its pattern when it is recognised and scores ≥ 70.
 //  - The threshold comes from the tier (3/5/7/10). The mastered date is the date of the pour
 //    that reached it. Later pours never unlock it again.
-//  - Best pour = the highest score of any pour of the pattern (free or a drill hit); ties go
-//    to the earliest.
-//  - A drill never counts toward mastery. A drill whose pour comes out as another pattern is
-//    a miss and counts for no pattern; a drill hit can still replace the best pour.
+//  - Best pour = the highest score of any free pour of the pattern; ties go to the earliest.
+//  - A tutorial counts for no pattern: not toward mastery, the pour count or the best pour.
+//    It keeps the streak.
 //
 
 import Foundation
@@ -21,7 +20,7 @@ nonisolated struct PatternProgress: Sendable, Equatable, Identifiable {
     var pattern: Pattern
     /// Every pour that counted toward mastery, including any after it was mastered.
     var qualifyingPours: Int
-    /// Pours of this pattern at any score (free pours and drill hits), for the detail card.
+    /// Free pours of this pattern at any score, for the detail card.
     var pourCount: Int
     var masteredAt: Date?
     var bestPour: PourRecord?
@@ -48,7 +47,7 @@ nonisolated struct PatternProgress: Sendable, Equatable, Identifiable {
 nonisolated struct MasteryOutcome: Sendable, Equatable {
     var pour: PourRecord
     /// The credited pattern's progress before and after this pour (nil when the pour counts
-    /// for no pattern: unrecognised, or a drill miss).
+    /// for no pattern: unrecognised, or a tutorial).
     var before: PatternProgress?
     var after: PatternProgress?
 
@@ -60,7 +59,6 @@ nonisolated struct MasteryOutcome: Sendable, Equatable {
     /// This pour reached the threshold: play the reveal.
     var justMastered: Bool { before?.isMastered == false && after?.isMastered == true }
     var isNewBest: Bool { after?.bestPour?.id == pour.id }
-    var isDrillMiss: Bool { pour.isDrillMiss }
 
     /// One short line for the result card: "Heart 2 / 3", "Heart 3 / 3 · Mastered" on the pour
     /// that masters it, "Heart · Mastered" afterwards, or nil when the pour counts for no pattern.

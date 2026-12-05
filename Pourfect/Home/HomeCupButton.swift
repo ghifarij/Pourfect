@@ -2,7 +2,8 @@
 //  HomeCupButton.swift
 //  Pourfect
 //
-//  Home's one big control: the cup of espresso. Tap it (or its Pour label) to start pouring.
+//  Home's one big control: the cup of espresso. Tap it (or its Pour label) to start a free
+//  pour.
 //
 
 import SwiftUI
@@ -27,7 +28,7 @@ struct HomeCupButton: View {
         }
         .buttonStyle(CupPressStyle())
         .accessibilityLabel("Pour")
-        .accessibilityHint("Starts a free pour.")
+        .accessibilityHint("Starts a pour. Pour any pattern you like.")
     }
 }
 

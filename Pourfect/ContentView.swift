@@ -14,10 +14,8 @@ struct ContentView: View {
 
     var body: some View {
         #if DEBUG
-        // Debug launch arguments: -pourPlayground YES (scripted pours), -exportReferencePours YES.
-        if UserDefaults.standard.bool(forKey: "exportReferencePours") {
-            ReferencePourExportView()
-        } else if UserDefaults.standard.bool(forKey: "pourPlayground") {
+        // Debug launch argument: -pourPlayground YES (scripted pours).
+        if UserDefaults.standard.bool(forKey: "pourPlayground") {
             SimulationPlayground()
         } else {
             app
@@ -51,11 +49,14 @@ struct ContentView: View {
         }
         .task(watchForNewDay)
         #if DEBUG
-        // -startDrill heart: open straight into a drill, to check the guide in the Simulator.
+        // -startPour free: Home's free pour. -startPour heart: that pattern's tutorial. Opens
+        // straight into it, for the Simulator.
         .task {
-            if let name = UserDefaults.standard.string(forKey: "startDrill"),
-               let pattern = Pattern(rawValue: name) {
-                router.startDrill(pattern)
+            let defaults = UserDefaults.standard
+            if defaults.string(forKey: "startPour") == "free" {
+                router.startPour()
+            } else if let pattern = defaults.string(forKey: "startPour").flatMap(Pattern.init(rawValue:)) {
+                router.startTutorial(pattern)
             }
         }
         #endif

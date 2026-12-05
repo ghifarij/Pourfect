@@ -72,11 +72,10 @@ final class PracticeStore {
     /// ended; a discarded pour is never recorded. Also re-plans reminders, which removes
     /// today's.
     ///
-    /// - Parameter drillTarget: the pattern of a Practice drill from the gallery, or nil for a
-    ///   free pour on Home.
+    /// - Parameter tutorialTarget: the pattern of a tutorial, or nil for a free pour on Home.
     @discardableResult
-    func record(_ result: PourResult, drillTarget: Pattern? = nil, image: Data? = nil) throws -> MasteryOutcome {
-        let entry = PourEntry(date: now(), result: result, drillTarget: drillTarget, image: image)
+    func record(_ result: PourResult, tutorialTarget: Pattern? = nil, image: Data? = nil) throws -> MasteryOutcome {
+        let entry = PourEntry(date: now(), result: result, tutorialTarget: tutorialTarget, image: image)
         context.insert(entry)
         try context.save()
         let record = entry.record
@@ -105,7 +104,7 @@ final class PracticeStore {
 
     // MARK: Queries
 
-    /// All ten patterns in catalog order, for the gallery.
+    /// Every pattern in catalog order, for the gallery.
     var progress: [PatternProgress] { MasteryRules.progress(from: pours) }
 
     func progress(for pattern: Pattern) -> PatternProgress {

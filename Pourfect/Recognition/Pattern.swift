@@ -2,12 +2,13 @@
 //  Pattern.swift
 //  Pourfect
 //
-//  The version 1 pattern set (DECISIONS 2026-11-30): ten familiar free-pour patterns in four
-//  tiers. A tier sets how many Good pours (score ≥ 70) master a pattern.
+//  The pattern set (DECISIONS 2026-11-30, basic swan dropped 2026-12-03): nine familiar
+//  free-pour patterns in three tiers. A tier sets how many Good pours (score ≥ 70) master a
+//  pattern. Tier four has no pattern for now; it stays so a harder pattern can return to it.
 //
-//  Orientation used everywhere in recognition: cup space as the pourer sees it. The pitcher
-//  is at −y (near the user), pushes travel toward +y, and the cut-through runs −y → +y, so a
-//  heart's point sits toward +y and its cleft toward −y.
+//  Orientation: cup space as the pourer sees it. The pitcher is at −y (near the user), pushes
+//  travel toward +y, and the cut-through runs −y → +y, so a heart's point sits toward +y and
+//  its cleft toward −y.
 //
 
 nonisolated enum PatternTier: Int, CaseIterable, Sendable, Codable, Comparable {
@@ -24,6 +25,13 @@ nonisolated enum PatternTier: Int, CaseIterable, Sendable, Codable, Comparable {
     }
 
     static func < (a: PatternTier, b: PatternTier) -> Bool { a.rawValue < b.rawValue }
+
+    /// This tier's patterns in catalog order; empty for a tier with none in the current set.
+    var patterns: [Pattern] { Pattern.allCases.filter { $0.tier == self } }
+
+    /// The tiers that have a pattern, in order. Lists grouped by tier use this, so an empty
+    /// tier never shows up as an empty group.
+    static var withPatterns: [PatternTier] { allCases.filter { $0.patterns.isEmpty == false } }
 }
 
 nonisolated enum Pattern: String, CaseIterable, Sendable, Codable, Identifiable {
@@ -36,7 +44,6 @@ nonisolated enum Pattern: String, CaseIterable, Sendable, Codable, Identifiable 
     case threeLayerTulip
     case fiveLayerTulip
     case stackedHearts
-    case basicSwan
 
     var id: String { rawValue }
 
@@ -45,7 +52,6 @@ nonisolated enum Pattern: String, CaseIterable, Sendable, Codable, Identifiable 
         case .monksHead, .heart, .rippleHeart: .one
         case .simpleTulip, .wingedHeart, .rosetta: .two
         case .threeLayerTulip, .fiveLayerTulip, .stackedHearts: .three
-        case .basicSwan: .four
         }
     }
 
@@ -62,57 +68,14 @@ nonisolated enum Pattern: String, CaseIterable, Sendable, Codable, Identifiable 
         case .threeLayerTulip: "3-layer tulip"
         case .fiveLayerTulip: "5-layer tulip"
         case .stackedHearts: "Stacked hearts"
-        case .basicSwan: "Basic swan"
         }
     }
 
-    /// The moves in order, short and plain, for the gallery's "how to pour it" card.
-    var howToPour: [String] {
-        let start = "Pour high into the middle until the cup is half full."
-        let low = "Level the cup and bring the pitcher close to the surface."
+    /// The name in a sentence: "a heart", "stacked hearts".
+    var withArticle: String {
         switch self {
-        case .monksHead:
-            return [start, low, "Hold the stream in one spot and let a round white dot grow.",
-                    "Lift straight up to stop."]
-        case .heart:
-            return [start, low, "Hold the stream in one spot until a round blob grows.",
-                    "Lift a little and draw a thin line straight through it, away from you."]
-        case .rippleHeart:
-            return [start, low, "Hold low and rock the pitcher gently in a small wiggle.",
-                    "Let the rings grow into a round blob.",
-                    "Lift a little and draw a thin line straight through it."]
-        case .simpleTulip:
-            return [start, low, "Push a blob, then stop pouring.",
-                    "Push a second blob just behind the first so it wraps around it.",
-                    "Lift a little and draw a thin line through both."]
-        case .wingedHeart:
-            return [start, low, "Wiggle side to side in the middle for a moment to lay the wings.",
-                    "Stop wiggling and push a blob into the middle of them.",
-                    "Lift a little and draw a thin line through the heart."]
-        case .rosetta:
-            return [start, low, "Start wiggling side to side in the middle.",
-                    "Keep wiggling while you slowly move back toward yourself.",
-                    "Lift a little and draw a thin line through to the far side."]
-        case .threeLayerTulip:
-            return [start, low, "Push a blob, then stop pouring.",
-                    "Push a second blob just behind it, then stop.",
-                    "Push a third blob behind that one.",
-                    "Lift a little and draw a thin line through all three."]
-        case .fiveLayerTulip:
-            return [start, low, "Push a small blob, then stop pouring.",
-                    "Repeat four more times, each blob just behind the last.",
-                    "Keep each push short so the layers stay thin.",
-                    "Lift a little and draw a thin line through all five."]
-        case .stackedHearts:
-            return [start, low, "Push a small blob near the far side, then stop.",
-                    "Move back, leave a gap, and push another small blob.",
-                    "Push a third one near you.",
-                    "Lift a little and draw one thin line through all three."]
-        case .basicSwan:
-            return [start, low, "Wiggle down one side while moving back toward yourself: that's the wing.",
-                    "Keep a thin low stream and curve it around and up the other side for the neck.",
-                    "Push a small blob at the top of the neck for the head.",
-                    "Lift a little and pull a short line through the head."]
+        case .stackedHearts: "stacked hearts"
+        default: "a " + displayName.lowercased()
         }
     }
 }

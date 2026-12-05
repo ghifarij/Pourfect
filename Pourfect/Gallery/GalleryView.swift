@@ -3,12 +3,13 @@
 //  Pourfect
 //
 //  The gallery (DECISIONS "Gallery = locked silhouettes, your own best pour revealed",
-//  "Gallery tap behavior"): all ten patterns from the start, grouped by tier. Locked
-//  patterns are dark silhouettes in a cup, started ones add a ring and "2 / 5", mastered
-//  ones show your own best pour. A newly mastered pattern reveals itself once.
+//  "Free Home pour, Gallery tutorials, 9 patterns"): every pattern from the start, grouped by
+//  tier. Locked patterns are dark silhouettes in a cup, started ones add a ring and "2 / 5",
+//  mastered ones show your own best pour. A newly mastered pattern reveals itself once.
 //
-//  Tap a mastered tile for its detail card (Practice, Share); tap any other for its "how to
-//  pour it" card. Long-press a mastered tile for Practice / Save to Photos / Share.
+//  Tap a locked or started tile to open its tutorial straight away; tap a mastered tile for
+//  its detail card (Tutorial, Share). Long-press a mastered tile for Tutorial / Save to
+//  Photos / Share.
 //
 
 import SwiftUI
@@ -19,9 +20,10 @@ struct GalleryView: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.openURL) private var openURL
 
-    @State private var sheet: GallerySheet?
-    /// A drill asked for from a card; started once the card is gone.
-    @State private var drillAfterSheet: Pattern?
+    /// The mastered pattern whose detail card is up.
+    @State private var detail: Pattern?
+    /// A tutorial asked for from the detail card; started once the card is gone.
+    @State private var tutorialAfterCard: Pattern?
     @State private var width: CGFloat = 0
     /// The last Save to Photos from a tile's menu, for its short note.
     @State private var photoSave: PhotoSaveState = .idle
@@ -49,13 +51,8 @@ struct GalleryView: View {
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
         .background(Brand.background)
         .navigationTitle("Gallery")
-        .sheet(item: $sheet, onDismiss: startDrillAfterSheet) { sheet in
-            switch sheet {
-            case let .bestPour(pattern):
-                GalleryDetailCard(pattern: pattern) { practiceFromCard(pattern) }
-            case let .howTo(pattern):
-                GalleryHowToCard(pattern: pattern)
-            }
+        .sheet(item: $detail, onDismiss: startTutorialAfterCard) { pattern in
+            GalleryDetailCard(pattern: pattern) { tutorialFromCard(pattern) }
         }
         .overlay(alignment: .bottom) { photoNote }
         .sensoryFeedback(.success, trigger: photoSave) { _, new in
@@ -94,25 +91,34 @@ struct GalleryView: View {
             tile: tile,
             isRevealed: store.settings.revealedPatterns.contains(tile.pattern),
             text: text,
-            open: { sheet = tile.isMastered ? .bestPour(tile.pattern) : .howTo(tile.pattern) },
+            open: { open(tile) },
             markRevealed: { store.settings.markRevealed(tile.pattern) },
-            practice: { router.startDrill(tile.pattern) },
+            tutorial: { router.startTutorial(tile.pattern) },
             saveToPhotos: save
         )
     }
 
-    // MARK: Practice
+    // MARK: Tutorial
 
-    private func practiceFromCard(_ pattern: Pattern) {
-        drillAfterSheet = pattern
-        sheet = nil
+    /// A mastered tile shows its detail card; any other goes straight to the tutorial.
+    private func open(_ tile: GalleryTile) {
+        if tile.isMastered {
+            detail = tile.pattern
+        } else {
+            router.startTutorial(tile.pattern)
+        }
     }
 
-    /// The pour cover can't present over a sheet, so the drill waits for the card to go.
-    private func startDrillAfterSheet() {
-        guard let pattern = drillAfterSheet else { return }
-        drillAfterSheet = nil
-        router.startDrill(pattern)
+    private func tutorialFromCard(_ pattern: Pattern) {
+        tutorialAfterCard = pattern
+        detail = nil
+    }
+
+    /// The pour cover can't present over a sheet, so the tutorial waits for the card to go.
+    private func startTutorialAfterCard() {
+        guard let pattern = tutorialAfterCard else { return }
+        tutorialAfterCard = nil
+        router.startTutorial(pattern)
     }
 
     // MARK: Save to Photos

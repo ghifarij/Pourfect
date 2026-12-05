@@ -72,18 +72,20 @@ struct PracticeStoreTests {
         #expect(store.progress.count == Pattern.allCases.count)
     }
 
-    @Test func aDrillIsStoredAndCanReplaceTheBestPourButNeverUnlocks() throws {
+    @Test func aTutorialIsStoredKeepsTheStreakAndCountsForNoPattern() throws {
         let store = makeStore()
-        let drill = try store.record(F.result(.rosetta, score: 95), drillTarget: .rosetta)
-        #expect(drill.countedTowardMastery == false)
-        #expect(store.entry(id: drill.pour.id)?.drillTarget == .rosetta)
-        #expect(store.progress(for: .rosetta).progress == 0)
-        #expect(store.progress(for: .rosetta).bestPour?.id == drill.pour.id)
-
-        let miss = try store.record(F.result(.heart, score: 95), drillTarget: .rosetta)
-        #expect(miss.isDrillMiss)
-        #expect(store.progress(for: .heart).pourCount == 0)
-        #expect(makeStore().pours.last?.isDrillMiss == true, "Reads back as a drill miss.")
+        let tutorial = try store.record(F.result(.rosetta, score: 95), tutorialTarget: .rosetta)
+        #expect(tutorial.countedTowardMastery == false)
+        #expect(tutorial.progressLine == nil)
+        let entry = try #require(store.entry(id: tutorial.pour.id))
+        #expect(entry.tutorialTarget == .rosetta)
+        #expect(entry.isDrill, "Stored in the old drill columns, no migration.")
+        #expect(entry.drillTargetRaw == "rosetta")
+        #expect(store.progress(for: .rosetta).isStarted == false)
+        #expect(store.progress(for: .rosetta).bestPour == nil)
+        #expect(store.streak.pouredToday)
+        #expect(makeStore().pours.last?.tutorialTarget == .rosetta, "Reads back as a tutorial.")
+        #expect(makeStore().pours.last?.isFinishedTutorial == true)
     }
 
     @Test func unrecognisedPoursKeepTheStreakButNotMastery() throws {
@@ -95,6 +97,47 @@ struct PracticeStoreTests {
         #expect(store.streak.currentStreak == 3)
         #expect(store.streak.pouredToday)
         #expect(store.progress.allSatisfy { $0.isStarted == false })
+    }
+
+    /// Basic swan was dropped (DECISIONS 2026-12-03). Pours saved before that still say
+    /// "basicSwan" (and its "swanNeck" tip): they read back as no pattern, show nowhere in
+    /// mastery or the gallery, and still keep the streak, since each was a finished pour.
+    @Test func storedBasicSwanPoursAreIgnoredButKeepTheStreak() throws {
+        let context = ModelContext(container)
+        for (day, isDrill) in [(28, false), (29, false), (30, true)] {
+            let entry = PourEntry(date: F.date(2026, 11, day, 9), result: F.result(.heart, score: 95))
+            entry.patternRaw = "basicSwan"
+            entry.closestRaw = "basicSwan"
+            entry.tipKindRaw = "swanNeck"
+            entry.tipText = "After the wing, draw the neck."
+            if isDrill {
+                entry.isDrill = true
+                entry.drillTargetRaw = "basicSwan"
+            }
+            context.insert(entry)
+        }
+        try context.save()
+
+        let store = makeStore()
+        #expect(store.pours.count == 3)
+        #expect(store.pours.allSatisfy { $0.pattern == nil && $0.creditedPattern == nil })
+        #expect(store.pours.allSatisfy { $0.countsTowardMastery == false })
+
+        let entry = try #require(store.entry(id: store.pours[0].id))
+        #expect(entry.pattern == nil)
+        #expect(entry.tutorialTarget == nil)
+        #expect(entry.result.pattern == nil)
+        #expect(entry.result.tip.text == "After the wing, draw the neck.", "The words the user saw.")
+
+        #expect(store.progress.count == Pattern.allCases.count)
+        #expect(store.progress.allSatisfy { $0.isStarted == false && $0.bestPour == nil })
+        let tiles = GallerySection.sections(from: store.progress).flatMap(\.tiles)
+        #expect(tiles.count == Pattern.allCases.count)
+        #expect(tiles.allSatisfy { $0.state == .locked })
+        #expect(GalleryReveal.pending(tiles, revealed: []).isEmpty)
+
+        #expect(store.streak.currentStreak == 3)
+        #expect(store.streak.pouredToday)
     }
 
     @Test func setsTheImageLater() throws {

@@ -51,8 +51,7 @@ struct GalleryCup<Liquid: View>: View {
 enum GalleryLiquid {
     /// The silhouette of a pattern not yet mastered: darker than the crema, like its shadow.
     static let silhouetteInk = Color(red: 0.16, green: 0.08, blue: 0.04).opacity(0.78)
-    /// Steamed milk: the "how to pour it" picture, and a mastered pattern without a stored
-    /// picture.
+    /// Steamed milk: a mastered pattern without a stored picture.
     static let milk = Color(red: 0.98, green: 0.96, blue: 0.92)
 
     /// A white mask image tinted `color`.

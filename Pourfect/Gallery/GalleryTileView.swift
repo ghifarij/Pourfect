@@ -3,8 +3,8 @@
 //  Pourfect
 //
 //  One gallery tile: the cup (silhouette, progress ring, or your best pour), the pattern's
-//  serif name and one quiet caption. Tapping opens its card; long-pressing a mastered tile
-//  offers Practice / Save to Photos / Share.
+//  serif name and one quiet caption. Tapping opens its tutorial (or a mastered tile's detail
+//  card); long-pressing a mastered tile offers Tutorial / Save to Photos / Share.
 //
 //  The reveal: a mastered pattern whose reveal hasn't played still shows its silhouette with
 //  the ring one pour short. When the tile appears (its picture loaded), the ring closes, then
@@ -19,11 +19,12 @@ struct GalleryTileView: View {
     let tile: GalleryTile
     let isRevealed: Bool
     let text: GalleryText
-    /// Tap: the detail card (mastered) or the "how to pour it" card.
+    /// Tap: the detail card (mastered) or the tutorial.
     let open: () -> Void
     /// Marks the reveal played. Called inside the reveal's animation.
     let markRevealed: () -> Void
-    let practice: () -> Void
+    /// The long-press menu's Tutorial.
+    let tutorial: () -> Void
     let saveToPhotos: (Data) -> Void
 
     @Environment(PracticeStore.self) private var store
@@ -61,10 +62,10 @@ struct GalleryTileView: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(tile.accessibilityLabel(text))
-        .accessibilityHint(tile.isMastered ? "Shows your best pour." : "Shows how to pour it.")
+        .accessibilityHint(tile.isMastered ? "Shows your best pour." : "Opens its step-by-step tutorial.")
         .contextMenu {
             if tile.isMastered {
-                Button("Practice", systemImage: "drop.fill", action: practice)
+                Button("Tutorial", systemImage: "graduationcap", action: tutorial)
                 if let art {
                     Button("Save to Photos", systemImage: "square.and.arrow.down") { saveToPhotos(art.png) }
                     ShareLink(item: PourPicture(png: art.png, name: tile.name),

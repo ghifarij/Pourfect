@@ -2,7 +2,7 @@
 
 Session-by-session history is in git (`git log docs/PROGRESS.md`) and in `docs/DECISIONS.md`. This file keeps only where things stand and what comes next.
 
-## Home picker back, Home pour guided (`feat/guided-pour`, 2026-12-05)
+## Home picker back, Home pour guided (`feat/home-picker`, PR #9, 2026-12-05)
 
 - **Home:** a pattern menu above the cup again (`Pourfect/Home/HomePatternPicker.swift`): one Section per tier, a Toggle row per pattern (name only) with the system checkmark, so every row lines up. The chosen pattern's progress shows under the menu's label. The pick is remembered (`home.pattern`); the default is the first unmastered pattern.
 - **Home pour:** the cup starts a guided pour of the picked pattern (the same guidance as the tutorial), and a pour of 70 or more counts toward its mastery. The free pour is parked (DEBUG `-startPour free` only). See DECISIONS "Home pours the picked pattern, guided".
@@ -16,7 +16,7 @@ Session-by-session history is in git (`git log docs/PROGRESS.md`) and in `docs/D
 
 ## Where things stand
 
-**Start here next session:** PR #8 (`feat/guided-pour`) is built, tested and pushed, and waits for the author's revision round. Make revisions on `feat/guided-pour`; the author squash-merges #8, and later work branches from `main` (no stacked PRs).
+**Start here next session:** PR #8 (guided pour, art, README) is merged. PR #9 (`feat/home-picker`: Home picker, guided Home pour) is built, tested and pushed, and waits for the author. Make revisions on `feat/home-picker`; the author squash-merges #9, and later work branches from `main` (no stacked PRs).
 
 - **Home pours the picked pattern, guided:** a pattern menu above the cup; the pour has the full tutorial guidance and counts toward that pattern's mastery. The free pour (`Pourfect/Pour/Free/`) is parked behind DEBUG `-startPour free`.
 - **Gallery tutorials:** locked and started tiles open a guided two-stage pour (`Pourfect/Pour/Guided/`): fill high to the gauge's band and lift, then draw move by move along guide lines. Tutorials keep the streak but count for no pattern. Home shows "New here? Learn monk's head first" until the first finished tutorial.

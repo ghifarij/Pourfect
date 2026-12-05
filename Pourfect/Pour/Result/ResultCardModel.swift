@@ -3,7 +3,7 @@
 //  Pourfect
 //
 //  What the result card says about a finished pour (DECISIONS "Pour end and result card",
-//  "Make it game-like", "Free Home pour, Gallery tutorials, 9 patterns"): the pattern or
+//  "Make it game-like", "Home pours the picked pattern, guided"): the pattern or
 //  "Heart · unfinished", the honest score and band, one tip, and mastery progress. A
 //  tutorial shows no progress, says once that it's practice, and offers Again / Done instead
 //  of Pour again / Save to Photos. Nothing else: no near-miss lines, no next target, no
@@ -13,7 +13,8 @@
 nonisolated struct ResultCardModel: Sendable, Equatable {
     /// The card's buttons.
     enum Actions: Sendable, Equatable {
-        /// A free pour: **Pour again** (primary) and **Save to Photos**.
+        /// Home's pour (it counts toward mastery): **Pour again** (primary) and **Save to
+        /// Photos**.
         case pourAgainAndSave
         /// A tutorial: **Again** (primary) and **Done**, which closes the pour.
         case againAndDone
@@ -22,7 +23,7 @@ nonisolated struct ResultCardModel: Sendable, Equatable {
     var result: PourResult
     /// What recording the pour did; nil when it couldn't be recorded.
     var outcome: MasteryOutcome?
-    /// The tutorial's pattern, or nil for a free pour.
+    /// The tutorial's pattern, or nil for Home's pour.
     var tutorial: Pattern?
 
     init(result: PourResult, outcome: MasteryOutcome?, tutorial: Pattern? = nil) {
@@ -35,7 +36,7 @@ nonisolated struct ResultCardModel: Sendable, Equatable {
 
     var isTutorial: Bool { tutorial != nil }
     var actions: Actions { isTutorial ? .againAndDone : .pourAgainAndSave }
-    /// One neutral line on a tutorial's card; nil on a free pour.
+    /// One neutral line on a tutorial's card; nil on Home's pour.
     var practiceLine: String? { isTutorial ? Self.tutorialPracticeLine : nil }
 
     var title: String { result.title }

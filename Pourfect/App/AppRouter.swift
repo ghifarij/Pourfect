@@ -24,11 +24,18 @@ final class AppRouter {
         self.pour = pour
     }
 
-    /// Home's cup: a free pour. The hand is read against every pattern; a match can count
-    /// toward mastery.
-    func startPour() {
+    /// Home's cup: the guided pour of `pattern`, the one picked above the cup. It counts
+    /// toward that pattern's mastery.
+    func startPour(_ pattern: Pattern) {
+        pour = .pour(pattern)
+    }
+
+    #if DEBUG
+    /// DEBUG (`-startPour free`): the parked free pour.
+    func startFreePour() {
         pour = .free()
     }
+    #endif
 
     /// A gallery tile, the detail card's **Tutorial** button or Home's first-time hint: the
     /// step-by-step guided pour of `pattern`. When the pour screen closes, the user is back

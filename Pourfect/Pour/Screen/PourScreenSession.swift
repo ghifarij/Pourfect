@@ -2,10 +2,10 @@
 //  PourScreenSession.swift
 //  Pourfect
 //
-//  What the pour screen needs from a pour, so one screen runs both kinds: the Gallery's
-//  tutorial (`GuidedPourSession`) and the free Home pour (`FreePourSession`). Each is the
-//  renderer's step source and art overlay, the stream visual's source, and says when the
-//  pour has ended and what it scored.
+//  What the pour screen needs from a pour, so one screen runs both sessions: the guided pour
+//  (`GuidedPourSession`, Home's pour and the tutorial) and the parked free pour
+//  (`FreePourSession`, DEBUG only). Each is the renderer's step source and art overlay, the
+//  stream visual's source, and says when the pour has ended and what it scored.
 //
 
 import Observation
@@ -36,7 +36,7 @@ protocol PourScreenSession: AnyObject, Observable, PourStepSource, ArtOverlaySou
 }
 
 /// How a guided engine's stream turns into the simulation's jet and the haptics, shared by
-/// the tutorial and the free pour.
+/// the guided pour and the free pour.
 enum GuidedPourStream {
     static func jet(for stream: GuidedPourEngine.Stream, tracker: TouchStreamTracker, tuning: PourTuning) -> JetFrame {
         let (height, flow, floatShare): (Float, Float, Float)

@@ -2,8 +2,8 @@
 //  AppRouterTests.swift
 //  PourfectTests
 //
-//  Navigation: Gallery and Settings push on Home; pours are free or tutorials; closing a pour
-//  keeps the stack.
+//  Navigation: Gallery and Settings push on Home; Home pours the picked pattern, the Gallery
+//  and Home's hint open tutorials; closing a pour keeps the stack.
 //
 
 import Testing
@@ -28,13 +28,27 @@ struct AppRouterTests {
         #expect(router.path.isEmpty)
     }
 
-    @Test func aFreePourHasNoPattern() {
+    @Test func homesPourIsThePickedPatternNotATutorial() {
         let router = AppRouter()
-        router.startPour()
+        router.startPour(.heart)
+        #expect(router.pour?.kind == .pour(.heart))
+        #expect(router.pour?.pattern == .heart)
+        #expect(router.pour?.tutorialPattern == nil, "It counts toward mastery.")
+        #expect(router.pour?.isTutorial == false)
+        router.endPour()
+        #expect(router.pour == nil)
+        #expect(router.path.isEmpty)
+    }
+
+    #if DEBUG
+    @Test func theParkedFreePourHasNoPattern() {
+        let router = AppRouter()
+        router.startFreePour()
         #expect(router.pour?.kind == .free)
-        #expect(router.pour?.tutorialPattern == nil)
+        #expect(router.pour?.pattern == nil)
         #expect(router.pour?.isTutorial == false)
     }
+    #endif
 
     @Test func aTutorialFromTheGalleryKeepsTheGalleryUnderneath() {
         let router = AppRouter(path: [.gallery])
@@ -57,10 +71,11 @@ struct AppRouterTests {
 
     @Test func everyPourIsAFreshCup() {
         let router = AppRouter()
-        router.startPour()
+        router.startPour(.heart)
         let first = router.pour
         router.endPour()
-        router.startPour()
+        router.startPour(.heart)
         #expect(router.pour != first)
+        #expect(router.pour?.kind == first?.kind)
     }
 }

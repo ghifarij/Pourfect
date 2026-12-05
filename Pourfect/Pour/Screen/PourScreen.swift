@@ -3,17 +3,18 @@
 //  Pourfect
 //
 //  The pour: the phone is the cup and a finger is the milk. Every pour has two stages: fill
-//  the base, then draw. Two kinds share this screen through `PourScreenSession`:
+//  the base, then draw. Every pour in the app is the guided pour of one pattern
+//  (`GuidedPourSession`: fill gauge with its band, guide lines, target ring/dot, move panel;
+//  DECISIONS "Guided two-stage pour", "Home pours the picked pattern, guided"):
 //
-//  - **Free (Home):** `FreePourSession`. No pattern is named; the hand is read against every
-//    pattern and the closest match's art appears as it's poured. The panel shows only the
-//    fill, then "Level and draw" (DECISIONS "Free Home pour, Gallery tutorials, 9 patterns").
-//  - **Tutorial (Gallery, Home's first-time hint):** `GuidedPourSession`, the step-by-step
-//    pour with guide lines, target ring/dot and move panel (DECISIONS "Guided two-stage
-//    pour"). Recorded as a tutorial: it keeps the streak and counts for no pattern. Its card
-//    offers Again / Done, no Save to Photos.
+//  - **Home:** the pattern picked above the cup. It counts toward that pattern's mastery; its
+//    card offers Pour again / Save to Photos.
+//  - **Tutorial (Gallery, Home's first-time hint):** recorded as a tutorial: it keeps the
+//    streak and counts for no pattern. Its card offers Again / Done, no Save to Photos.
 //
-//  The cup fills the screen; Close, the tutorial's pattern name and Start over float at the
+//  The parked free pour (`FreePourSession`) runs here too, but only from DEBUG.
+//
+//  The cup fills the screen; Close, the pattern's name and Start over float at the
 //  top. When the pour ends it is scored, its picture rendered, the pour recorded, and the
 //  result card slides up.
 //
@@ -59,8 +60,9 @@ struct PourScreen: View {
         _haptics = State(initialValue: haptics)
         let motion = CupMotionSources.makeDefault(calibration: settings.cupLevelCalibration)
         let session: any PourScreenSession = switch request.kind {
+        case .pour(let pattern), .tutorial(let pattern):
+            GuidedPourSession(choreography: .of(pattern), motion: motion, haptics: haptics)
         case .free: FreePourSession(motion: motion, haptics: haptics)
-        case .tutorial(let pattern): GuidedPourSession(choreography: .of(pattern), motion: motion, haptics: haptics)
         }
         _session = State(initialValue: session)
         quality = MTLCreateSystemDefaultDevice().map(SimulationQuality.recommended(for:)) ?? .reduced
@@ -78,8 +80,7 @@ struct PourScreen: View {
                         if case .success(let sim) = result { simulation = sim }
                     }
                 )
-                .accessibilityLabel(request.tutorialPattern.map { "Cup of espresso, \($0.displayName) tutorial" }
-                                    ?? "Cup of espresso")
+                .accessibilityLabel(cupLabel)
                 .accessibilityHint("Touch and drag to pour milk. Tilt the phone to tilt the cup.")
 
                 if card == nil, let guided = session as? GuidedPourSession {
@@ -150,10 +151,17 @@ struct PourScreen: View {
 
     // MARK: Chrome
 
-    /// A tutorial names its pattern, plainly (the panel already teaches step by step); the
-    /// free pour names none.
+    /// The pattern being poured, plainly (the panel already teaches step by step).
     private var titleText: String? {
-        request.tutorialPattern?.displayName
+        request.pattern?.displayName
+    }
+
+    private var cupLabel: String {
+        switch request.kind {
+        case .pour(let pattern): "Cup of espresso, \(pattern.displayName)"
+        case .tutorial(let pattern): "Cup of espresso, \(pattern.displayName) tutorial"
+        case .free: "Cup of espresso"
+        }
     }
 
     /// What to do now, under the cup.
@@ -238,7 +246,7 @@ struct PourScreen: View {
         simulation?.reset()
     }
 
-    /// Scores the pour from how the hand moved, renders the cup's picture (free pours only),
+    /// Scores the pour from how the hand moved, renders the cup's picture (not for a tutorial),
     /// records it, and shows the card.
     private func finishPour() {
         let result = session.result()
@@ -269,7 +277,7 @@ struct PourScreen: View {
 
 #Preview {
     let store = PracticeStore.preview()
-    PourScreen(request: .free(), settings: store.settings)
+    PourScreen(request: .pour(.heart), settings: store.settings)
         .environment(store)
         .environment(AppRouter())
 }

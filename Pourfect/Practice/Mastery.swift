@@ -6,10 +6,10 @@
 //  behavior"). Pure functions of the pour history; nothing is cached, so progress can never
 //  drift from the pours that earned it.
 //
-//  - A free pour counts toward its pattern when it is recognised and scores ≥ 70.
+//  - Home's pour counts toward its pattern when it is finished (recognised) and scores ≥ 70.
 //  - The threshold comes from the tier (3/5/7/10). The mastered date is the date of the pour
 //    that reached it. Later pours never unlock it again.
-//  - Best pour = the highest score of any free pour of the pattern; ties go to the earliest.
+//  - Best pour = the highest score of any Home pour of the pattern; ties go to the earliest.
 //  - A tutorial counts for no pattern: not toward mastery, the pour count or the best pour.
 //    It keeps the streak.
 //
@@ -20,7 +20,7 @@ nonisolated struct PatternProgress: Sendable, Equatable, Identifiable {
     var pattern: Pattern
     /// Every pour that counted toward mastery, including any after it was mastered.
     var qualifyingPours: Int
-    /// Free pours of this pattern at any score, for the detail card.
+    /// Home pours of this pattern at any score, for the detail card.
     var pourCount: Int
     var masteredAt: Date?
     var bestPour: PourRecord?

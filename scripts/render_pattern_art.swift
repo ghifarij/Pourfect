@@ -1,9 +1,11 @@
 // Pattern art renderer: one picture per pattern from Pourfect/Gallery/PatternArt.swift, for
 // checking the art against reference photos.
 //
-//   scripts/render_pattern_art.sh <outDir>
+//   xcrun swiftc -O -parse-as-library Pourfect/Recognition/Pattern.swift \
+//     Pourfect/Gallery/PatternArt.swift scripts/render_pattern_art.swift \
+//     -o "$TMPDIR/render_pattern_art" && "$TMPDIR/render_pattern_art" <outDir>
 //
-// (The shell wrapper compiles this file with the app's Pattern.swift and PatternArt.swift.)
+// (Run from the repo root. It compiles this file with the app's Pattern.swift and PatternArt.swift.)
 //
 // Writes, per pattern, at 512 px:
 //   <pattern>.png         the art in milk on crema, with the darker ring at the cup wall

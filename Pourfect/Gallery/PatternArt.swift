@@ -5,7 +5,7 @@
 //  What each pattern looks like when a barista pours it, for display: the gallery's locked
 //  silhouettes and milk stand-ins, and the tutorial's guide outline.
 //  Built from the anatomy in docs/research/real-latte-art-reference.md. To review it,
-//  scripts/render_pattern_art.sh renders every pattern to PNGs.
+//  scripts/render_pattern_art.swift renders every pattern to PNGs.
 //
 //  The art shows the inside of a pour, not just an outline: thin crema lines between nested
 //  layers, ripple rings, rosetta leaf chevrons, and the cut-through that pulls

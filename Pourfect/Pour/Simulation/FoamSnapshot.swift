@@ -100,29 +100,6 @@ nonisolated struct FoamSnapshot: Sendable, Equatable {
         return count > 0 ? sum / Float(count) : nil
     }
 
-    /// Box-filtered copy at 1/factor resolution (factor must divide width and height).
-    func downsampled(by factor: Int) -> FoamSnapshot {
-        precondition(factor > 0 && width % factor == 0 && height % factor == 0)
-        let w = width / factor, h = height / factor
-        func reduce(_ values: [Float]) -> [Float] {
-            var out = [Float](repeating: 0, count: w * h)
-            let norm = 1 / Float(factor * factor)
-            for row in 0..<h {
-                for column in 0..<w {
-                    var s: Float = 0
-                    for dy in 0..<factor {
-                        for dx in 0..<factor {
-                            s += values[(row * factor + dy) * width + column * factor + dx]
-                        }
-                    }
-                    out[row * w + column] = s * norm
-                }
-            }
-            return out
-        }
-        return FoamSnapshot(width: w, height: h, foam: reduce(foam), crema: reduce(crema), milk: reduce(milk))
-    }
-
     /// IEEE 754 binary16 → Float. Portable (no reliance on the `Float16` type).
     static func float(fromHalf bits: UInt16) -> Float {
         let sign = UInt32(bits & 0x8000) << 16

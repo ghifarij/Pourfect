@@ -6,6 +6,16 @@
 	objectVersion = 110;
 	objects = {
 
+/* Begin PBXContainerItemProxy section */
+		FED3C88A30BC97CF00327D53 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = FE7EE23A30BC86930022FF63 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = FE7EE24130BC86930022FF63;
+			remoteInfo = Pourfect;
+		};
+/* End PBXContainerItemProxy section */
+
 /* Begin PBXFileReference section */
 		FE7EE24230BC86930022FF63 /* Pourfect.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Pourfect.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		FED3C88030BC97CF00327D53 /* PourfectTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = PourfectTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -87,6 +97,9 @@
 			);
 			buildRules = (
 			);
+			dependencies = (
+				FED3C88B30BC97CF00327D53 /* PBXTargetDependency */,
+			);
 			fileSystemSynchronizedGroups = (
 				FED3C88130BC97CF00327D53 /* PourfectTests */,
 			);
@@ -158,6 +171,14 @@
 			);
 		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		FED3C88B30BC97CF00327D53 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = FE7EE24130BC86930022FF63 /* Pourfect */;
+			targetProxy = FED3C88A30BC97CF00327D53 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		FE7EE24B30BC86930022FF63 /* Debug configuration for PBXProject "Pourfect" */ = {

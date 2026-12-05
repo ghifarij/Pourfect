@@ -32,7 +32,7 @@ nonisolated enum PatternArt {
     }
 
     /// `stage` = how many of the pattern's moves (`PourChoreography`) have been poured: 0 is an
-    /// empty cup, `moveCount(for:)` (or anything larger) the finished pattern. Earlier stages
+    /// empty cup, its move count (or anything larger) the finished pattern. Earlier stages
     /// show the cup as it looks partway: round blobs that the cut-through later turns into
     /// hearts, layers not yet pushed in, no cut and no tail.
     static let finalStage = Int.max
@@ -103,18 +103,6 @@ nonisolated enum PatternArt {
         case .stackedHearts: c = stackedHearts(p, soft, k)
         }
         return min(max(c, 0), 1)
-    }
-
-    /// Moves in each pattern's pour, the stages its art is drawn in (see `finalStage`). Must
-    /// match `PourChoreography`; a test checks it.
-    static func moveCount(for pattern: Pattern) -> Int {
-        switch pattern {
-        case .monksHead: 1
-        case .heart, .rippleHeart: 2
-        case .simpleTulip, .wingedHeart, .rosetta: 3
-        case .threeLayerTulip, .stackedHearts: 4
-        case .fiveLayerTulip: 6
-        }
     }
 
     // MARK: Patterns (photo frame: lobes up, cut ends at −y)
@@ -188,27 +176,6 @@ nonisolated enum PatternArt {
         let h = lobeY - pointY
         let big = (w * w + h * h) / (2 * w)
         let body = max(P(ax - (w - big), p.y - lobeY).length - big, p.y - lobeY)
-        return min(lobes, body) * side
-    }
-
-    /// A heart with straight sides, lobes up: two round lobes of radius `lobe` whose outer
-    /// sides reach `halfWidth` at height `lobeY`, on a V whose sides run tangent from them to
-    /// the point at `pointY`. Offsets of it stay sharp V's: the chevrons of a stacked tulip.
-    private static func pointyHeart(_ p: P, halfWidth w: Float, lobe r: Float, lobeY: Float, pointY: Float,
-                                    bias: Float = 0) -> Float {
-        let side: Float = p.x < 0 ? 1 + bias : 1 - bias
-        let ax = abs(p.x) / side
-        let centre = P(w - r, lobeY)
-        let lobes = P(ax - centre.x, p.y - centre.y).length - r
-        // The outer tangent from the point to the lobe.
-        let toCentre = P(centre.x, centre.y - pointY)
-        let reach = toCentre.length
-        let along = P(toCentre.x / reach, toCentre.y / reach).rotated(-asin(min(r / reach, 1)))
-        let normal = P(along.y, -along.x)
-        // Between the two tangents, up to where they touch the lobes and no higher than the
-        // lobes' middle (the notch is theirs).
-        let beyond = (ax - centre.x) * along.x + (p.y - centre.y) * along.y
-        let body = max(ax * normal.x + (p.y - pointY) * normal.y, max(beyond, p.y - lobeY))
         return min(lobes, body) * side
     }
 

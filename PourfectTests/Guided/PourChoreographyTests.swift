@@ -11,10 +11,8 @@ import Testing
 
 struct PourChoreographyTests {
     @Test(arguments: Pattern.allCases)
-    func movesMatchTheArtsStages(_ pattern: Pattern) {
-        let choreography = PourChoreography.of(pattern)
-        #expect(choreography.pattern == pattern)
-        #expect(choreography.moves.count == PatternArt.moveCount(for: pattern))
+    func choreographyIsForItsPattern(_ pattern: Pattern) {
+        #expect(PourChoreography.of(pattern).pattern == pattern)
     }
 
     /// Pour frame: the liquid is the unit circle centred on the origin.

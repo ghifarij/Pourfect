@@ -159,18 +159,9 @@ struct PracticeStoreTests {
         let tiles = GallerySection.sections(from: store.progress).flatMap(\.tiles)
         #expect(tiles.count == Pattern.allCases.count)
         #expect(tiles.allSatisfy { $0.state == .locked })
-        #expect(GalleryReveal.pending(tiles, revealed: []).isEmpty)
 
         #expect(store.streak.currentStreak == 3)
         #expect(store.streak.pouredToday)
-    }
-
-    @Test func setsTheImageLater() throws {
-        let store = makeStore()
-        let outcome = try store.record(F.result(.heart, score: 80))
-        #expect(store.entry(id: outcome.pour.id)?.image == nil)
-        try store.setImage(Data([9]), forPour: outcome.pour.id)
-        #expect(makeStore().entry(id: outcome.pour.id)?.image == Data([9]))
     }
 
     // MARK: Reminders

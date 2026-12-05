@@ -2,11 +2,11 @@
 
 Session-by-session history is in git (`git log docs/PROGRESS.md`) and in `docs/DECISIONS.md`. This file keeps only where things stand and what comes next.
 
-## Home picker back, Home pour guided (`feat/home-picker`, PR #9, 2026-12-05)
+## Dead-code cleanup (`chore/cleanup`, 2026-12-05)
 
-- **Home:** a pattern menu above the cup again (`Pourfect/Home/HomePatternPicker.swift`): one Section per tier, a Toggle row per pattern (name only) with the system checkmark, so every row lines up. The chosen pattern's progress shows under the menu's label. The pick is remembered (`home.pattern`); the default is the first unmastered pattern.
-- **Home pour:** the cup starts a guided pour of the picked pattern (the same guidance as the tutorial), and a pour of 70 or more counts toward its mastery. The free pour is parked (DEBUG `-startPour free` only). See DECISIONS "Home pours the picked pattern, guided".
-- **Verified:** the build is clean, all 562 unit tests pass. Simulator screenshots of the open menu (headers, aligned rows, picking) and a Home heart pour (guides, then a result card at 85 that counts toward Heart).
+- **Removed:** about 4,000 lines nothing reached: the parked free pour (`Pourfect/Pour/Free/`, `.free` judging, `-startPour free`), the old input pipeline (`PourInputDebugView`, `PourSession`, `GestureLogger`, `PourHapticCueMapper`, `PitcherController`, and more), helpers only tests used, and their tests. See DECISIONS "Dead-code cleanup".
+- **Build:** `PourfectTests` now depends on the app target, so a fresh build no longer fails. All merged branches are deleted; only `main` is left.
+- **Verified:** a build on fresh DerivedData has no warnings, and all 425 unit tests pass.
 
 ## Repo cleanup and README (`feat/guided-pour`, 2026-12-05)
 
@@ -16,16 +16,15 @@ Session-by-session history is in git (`git log docs/PROGRESS.md`) and in `docs/D
 
 ## Where things stand
 
-**Start here next session:** PR #8 (guided pour, art, README) is merged. PR #9 (`feat/home-picker`: Home picker, guided Home pour) is built, tested and pushed, and waits for the author. Make revisions on `feat/home-picker`; the author squash-merges #9, and later work branches from `main` (no stacked PRs).
+**Start here next session:** PRs #9 (Home picker) and #10 (Swift-only repo) are merged. The cleanup PR (`chore/cleanup`) waits for the author. Make revisions on `chore/cleanup`; later work branches from `main` (no stacked PRs).
 
-- **Home pours the picked pattern, guided:** a pattern menu above the cup; the pour has the full tutorial guidance and counts toward that pattern's mastery. The free pour (`Pourfect/Pour/Free/`) is parked behind DEBUG `-startPour free`.
+- **Home pours the picked pattern, guided:** a pattern menu above the cup; the pour has the full tutorial guidance and counts toward that pattern's mastery. The free pour is deleted.
 - **Gallery tutorials:** locked and started tiles open a guided two-stage pour (`Pourfect/Pour/Guided/`): fill high to the gauge's band and lift, then draw move by move along guide lines. Tutorials keep the streak but count for no pattern. Home shows "New here? Learn monk's head first" until the first finished tutorial.
 - **Pattern art:** all 9 patterns are drawn in `Pourfect/Gallery/PatternArt.swift`. The author approved ripple heart and simple tulip; winged heart, rosetta (traced from a vector reference) and 5-layer tulip (traced from a photo) wait for the author's judgement. `scripts/render_pattern_art.swift` renders every pattern to PNGs for review (build command at the top of the file).
 - **App shell:** onboarding, Home with streak, Gallery with mastery, Settings (reminders, Haptics), result card with Save to Photos. No sound.
-- **Debug launch arguments:** `-startPour home:<pattern rawValue>` opens a Home pour; `-startPour free` opens the parked free pour; `-startPour <pattern rawValue>` (e.g. `heart`, `rosetta`, `fiveLayerTulip`) opens a tutorial; `-pourDebugTools YES` adds the live readout (fill, move, progress, stray milk, FPS); `-seedPractice YES` seeds sample practice data.
-- **Tests:** 562 fast unit tests pass. UI tests wait until the author approves everything.
-- **Watch on device:** in the Simulator, FPS drops to about 36–47 while pouring with the art layer (60 when idle). Free-pour recognition thresholds are tuned on scripted hands only.
-- **Project quirk:** `PourfectTests` has no target dependency on the app, so `xcodebuild test` on fresh derived data fails until the app is built once. Xcode itself is unaffected.
+- **Debug launch arguments:** `-startPour home:<pattern rawValue>` opens a Home pour; `-startPour <pattern rawValue>` (e.g. `heart`, `rosetta`, `fiveLayerTulip`) opens a tutorial; `-pourDebugTools YES` adds the live readout (fill, move, progress, stray milk, FPS); `-seedPractice YES` seeds sample practice data.
+- **Tests:** 425 fast unit tests pass. UI tests wait until the author approves everything.
+- **Watch on device:** in the Simulator, FPS drops to about 36–47 while pouring with the art layer (60 when idle).
 
 ## Needs the author
 

@@ -42,15 +42,7 @@ nonisolated enum ScoreBand: String, Sendable, Equatable, CaseIterable {
 }
 
 nonisolated struct PourResult: Sendable, Equatable {
-    /// Why a pour counts for no pattern.
-    enum Miss: Sendable, Equatable {
-        /// A tutorial whose cup filled before the last move.
-        case unfinished
-        /// A free Home pour whose hand matched no pattern well enough.
-        case noMatch
-    }
-
-    /// nil = unfinished or no match (counts for the streak, not for mastery).
+    /// nil = unfinished (counts for the streak, not for mastery).
     var pattern: Pattern?
     /// The pattern that was poured, finished or not.
     var closest: Pattern
@@ -60,8 +52,6 @@ nonisolated struct PourResult: Sendable, Equatable {
     var score: Int
     var breakdown: ScoreBreakdown
     var tip: PourTip
-    /// Why `pattern` is nil; ignored when it isn't.
-    var miss: Miss = .unfinished
 
     static let goodScore = 70
 
@@ -70,13 +60,10 @@ nonisolated struct PourResult: Sendable, Equatable {
     /// Counts toward the pattern's mastery.
     var countsTowardMastery: Bool { pattern != nil && score >= Self.goodScore }
 
-    /// "Heart"; "Heart · unfinished" when a tutorial stopped before the pattern was done (its
-    /// cup filled up first); "Didn't match a pattern — closest to Heart" for a free pour.
+    /// "Heart"; "Heart · unfinished" when the pour stopped before the pattern was done (its
+    /// cup filled up first).
     var title: String {
         if let pattern { return pattern.displayName }
-        switch miss {
-        case .unfinished: return "\(closest.displayName) · unfinished"
-        case .noMatch: return "Didn't match a pattern — closest to \(closest.displayName)"
-        }
+        return "\(closest.displayName) · unfinished"
     }
 }

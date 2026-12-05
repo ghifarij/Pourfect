@@ -18,8 +18,6 @@ final class CoreMotionCupSource: CupMotionSource {
     /// The calibrated level hold. Settable so a saved calibration can be restored.
     var calibration: CupLevelCalibration = .identity
 
-    var isAvailable: Bool { manager.isDeviceMotionAvailable }
-
     private let manager: CMMotionManager
     private let tuning: PourTuning
     private var gravityFilter: GravityLowPass

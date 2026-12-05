@@ -14,7 +14,7 @@
 //
 //  It is also the renderer's `ArtOverlaySource`. Driven on the main actor by the display loop.
 //  Used for every pour in the app: Home's pour of the picked pattern (`PourRequest.Kind.pour`)
-//  and the tutorial (`.tutorial`). The parked free pour (DEBUG only) is `FreePourSession`.
+//  and the tutorial (`.tutorial`).
 //
 
 import CoreGraphics
@@ -23,7 +23,7 @@ import Observation
 import simd
 
 @Observable
-final class GuidedPourSession: PourScreenSession {
+final class GuidedPourSession: PourStepSource, ArtOverlaySource, PourStreamSource {
     let choreography: PourChoreography
     let tuning: PourTuning
 
@@ -42,7 +42,6 @@ final class GuidedPourSession: PourScreenSession {
     /// What the screen's chrome shows; changes only at a stage or move boundary.
     private(set) var hud = GuidedPourHUD()
 
-    @ObservationIgnored var reduceMotion = false
     @ObservationIgnored let motion: any CupMotionSource
     @ObservationIgnored var haptics: (any PourHapticsOutput)?
     @ObservationIgnored private var tracker: TouchStreamTracker
@@ -158,7 +157,7 @@ final class GuidedPourSession: PourScreenSession {
                                    reveal: art.states[0], guide: nil, outline: art.outline, front: 0,
                                    guideOpacity: 0, outlineOpacity: 0.35, guideDone: 0)
         }
-        return art.frame(for: engine, keyBase: generation * 100, showsGuides: true)
+        return art.frame(for: engine, keyBase: generation * 100)
     }
 
     // MARK: Debug
@@ -194,4 +193,41 @@ nonisolated struct GuidedPourHUD: Sendable, Equatable {
     }
 
     var isFilling: Bool { move == nil && ending == nil }
+}
+
+/// How a guided engine's stream turns into the simulation's jet and the haptics.
+private enum GuidedPourStream {
+    static func jet(for stream: GuidedPourEngine.Stream, tracker: TouchStreamTracker, tuning: PourTuning) -> JetFrame {
+        let (height, flow, floatShare): (Float, Float, Float)
+        switch stream {
+        case .none:
+            var idle = JetFrame.idle
+            idle.impact = tracker.impact
+            return idle
+        case .fill:
+            // High and fast: it dives under the crema.
+            (height, flow, floatShare) = (tuning.highPourHeight, PourChoreography.fillFlowRate, 0)
+        case .drawing:
+            // The art draws the milk; the simulation only feels a thin stream going under.
+            (height, flow, floatShare) = (tuning.lowPourHeight, 2.5, 0)
+        case .stray:
+            // A real low pour: white floats where it lands.
+            (height, flow, floatShare) = (tuning.lowPourHeight, PourChoreography.strayFlowRate, 1)
+        }
+        let radius = JetModel.streamRadius(flowRate: max(flow, 8), height: height,
+                                           footprintScale: tuning.streamFootprintScale)
+        return JetFrame(isPouring: true, impact: tracker.impact, impactVelocity: tracker.velocity, flowRate: flow,
+                        height: height, impactSpeed: JetModel.impactSpeed(height: height), streamRadius: radius,
+                        floatFraction: floatShare, sinkStrength: 0)
+    }
+
+    /// The continuous haptic for a stream; add transients for events on top.
+    static func cue(for stream: GuidedPourEngine.Stream) -> PourHapticCue {
+        switch stream {
+        case .none: .silent
+        case .fill: PourHapticCue(intensity: 0.42, sharpness: 0.35)
+        case .drawing: PourHapticCue(intensity: 0.22, sharpness: 0.2)
+        case .stray: PourHapticCue(intensity: 0.1, sharpness: 0.6)
+        }
+    }
 }

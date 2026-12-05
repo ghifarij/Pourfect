@@ -2,9 +2,8 @@
 //  PourDebugTools.swift
 //  Pourfect
 //
-//  DEBUG only: the stats readout (FPS, p95, GPU, thermal, the pour's own rows: the tutorial's
-//  move and deviation, or the free pour's leader and every pattern's live match), the
-//  haptic–gyro probe and a Set level button, for the author's device check. Shown with the
+//  DEBUG only: the stats readout (FPS, p95, GPU, thermal, the pour's own rows: the move and
+//  deviation), the haptic–gyro probe and a Set level button, for the author's device check. Shown with the
 //  `-pourDebugTools YES` launch argument, or long-press the pour screen's Start over button.
 //
 
@@ -12,7 +11,7 @@
 import SwiftUI
 
 struct PourDebugTools: View {
-    let session: any PourScreenSession
+    let session: GuidedPourSession
     let stats: SimulationStats
     let haptics: PourHaptics
     @State private var probe = HapticGyroProbe()

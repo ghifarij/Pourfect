@@ -9,7 +9,7 @@
 import Foundation
 
 extension PracticeStore {
-    /// An in-memory store with throwaway settings, optionally seeded with free pours of
+    /// An in-memory store with throwaway settings, optionally seeded with Home pours of
     /// `pattern` on consecutive days ending today.
     static func preview(pours: Int = 0, pattern: Pattern = .heart, score: Int = 82,
                         onboarded: Bool = true) -> PracticeStore {
@@ -32,7 +32,7 @@ extension PracticeStore {
 }
 
 extension MasteryOutcome {
-    /// A free pour of `pattern` that moved it from `before` to `before + 1` qualifying pours.
+    /// A Home pour of `pattern` that moved it from `before` to `before + 1` qualifying pours.
     static func preview(_ pattern: Pattern = .heart, before: Int, score: Int = 82) -> MasteryOutcome {
         let record = PourRecord(date: .now, pattern: pattern, closest: pattern, score: score)
         func progress(_ n: Int) -> PatternProgress {
